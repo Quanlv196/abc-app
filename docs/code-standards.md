@@ -1,0 +1,119 @@
+# Chuẩn mã nguồn
+
+> Cập nhật: 2026-12-14 · Áp dụng cho mọi code trong `src/`, `scripts/`. Nguyên tắc chung: **YAGNI · KISS · DRY**.
+
+## 1. Nguyên tắc chung
+
+| Nguyên tắc | Áp dụng cụ thể |
+|---|---|
+| YAGNI | Không viết nhánh cho tính năng chưa chốt (ví dụ `bonusSticker`, `nextStickerHint`, `distractorsOriginal`). Component tách khi lặp thực sự, không làm sẵn |
+| KISS | Ưu tiên hàm thuần, state đơn giản, không framework migration khi chưa cần |
+| DRY | Quy tắc sao dùng chung (`star-rules.ts`) cho cả bài tô và game; một loader Skia duy nhất |
+| Không mock giả | Code thật, dữ liệu thật từ `content/`; không test pass bằng dữ liệu giả |
+| Không tạo bản sao | Sửa file hiện có, không tạo `*-enhanced.ts`, `*-v2.ts` |
+
+## 2. Cấu trúc và đặt tên
+
+| Đối tượng | Quy ước | Ví dụ |
+|---|---|---|
+| File code (`.ts`, `.tsx`, `.mjs`, `.cjs`) | kebab-case, tên mô tả đủ nghĩa | `sw-update-manager.web.ts`, `build-web.mjs` |
+| Thư mục | kebab-case | `src/features/diagnostics/` |
+| Route Expo Router | theo tên màn/URL, đúng quy ước file-based | `src/app/(child)/trace/[id].tsx` |
+| Component React | PascalCase export | `DiagOverlay`, `SpikeTraceCanvasHost` |
+| Hàm, biến | camelCase | `applyUpdateIfSafe`, `buildId` |
+| Hằng số | UPPER_SNAKE_CASE | `MAX_LINES`, `DISTRACTOR_STRATEGY` |
+| Type, interface | PascalCase | `ProfileProgress`, `TraceEvaluator` |
+| Id nội dung | giữ nguyên từ data (telex, lowercase) | `letter-aw`, `number-0` |
+| Key JSON nội dung | giữ nguyên từ data, không đổi tên khi đưa vào code | `countObject`, `confusableWith` |
+
+- Kiểu file theo hậu tố nền tảng: `*.web.ts(x)` chỉ chạy trên web; file không có `.web` là bản native hoặc no-op (xem mục 5).
+- Thư mục theo feature (`src/features/<feature>/`). Code không phải route nằm ngoài `src/app/`.
+
+## 3. Kích thước file
+
+- Mỗi file code **< 200 dòng**. Vượt ngưỡng thì tách theo trách nhiệm (hàm, hook, component con).
+- Tài liệu Markdown: tối đa **800 dòng** (`docs.maxLoc`). Vượt thì tách thư mục có `index.md`.
+- Tách theo ranh giới: logic thuần, hook, component, cấu hình platform.
+
+## 4. TypeScript
+
+- `strict: true` và `noUncheckedIndexedAccess: true` (đã bật trong `tsconfig.json`). Không dùng `any`; khi cần, dùng `unknown` + type guard.
+- Validate dữ liệu ngoài (JSON nội dung, localStorage, backup) bằng hàm kiểm tra tay. Dev: throw; prod: bỏ item lỗi và ghi `diag`.
+- Không dùng `as` để ép kiểu dữ liệu ngoài; dùng type guard.
+- Import alias `@/` cho `src/`, `@/assets/` cho `assets/`.
+- Kiểm tra: `npm run typecheck` phải pass trước khi commit.
+
+## 5. Nền tảng (native và web)
+
+| Quy tắc | Lý do |
+|---|---|
+| Code riêng web: đặt trong file `*.web.ts(x)`; file base là no-op hoặc bản native | Metro chọn file theo platform; tránh `if (Platform.OS)` rải rác |
+| Chỉ `src/features/tracing/skia/` và host `*.web.tsx` được chạm Skia (sau P2) | Skia web phải lazy load `canvaskit.wasm` qua `WithSkiaWeb` |
+| Không `import` trực tiếp Skia ở đầu file root hoặc route không cần vẽ | Static export chạy trong Node; tránh chạm Skia lúc render server |
+| Không dùng `require()` động | Metro cần import tĩnh; asset registry được sinh bằng script |
+| Lưu trữ: AsyncStorage (zustand persist), không MMKV | MMKV không có trong Expo Go |
+
+## 6. Expo và React Native
+
+- Thêm thư viện bằng `npx expo install <pkg>` (đúng phiên bản theo SDK). Không dùng `npm install` cho package Expo.
+- Route Expo Router: chỉ trong `src/app/`. `_layout.tsx` định nghĩa navigator.
+- Chạm (touch) và phản hồi: `touch-action: none` ở vùng tô; `overscroll-behavior: none`; không scroll/zoom bằng cử chỉ trong bài học.
+- Hiệu ứng: Reanimated trên UI thread cho tô chữ; web không có UI thread thật nên giữ tiến độ trong ref/shared value, không React state mỗi `move`.
+- Không tự sửa `ios/`, `android/` (native generated). Cấu hình qua `app.json`.
+
+## 7. Bảo mật và CSP
+
+- **Không inline script** trong `+html.tsx`. Hành vi web đặt trong `web-boot.web.ts`. Script inline sinh ra bởi Expo export được hash vào CSP bởi `build-web.mjs`.
+- Không thêm nguồn bên thứ ba (CDN, font từ Google Fonts runtime, analytics). Font và âm thanh đóng gói trong bundle.
+- Không dùng `eval`, `new Function`. CanvasKit dùng `'wasm-unsafe-eval'`.
+- Không log secret, token, hay nội dung tiến độ đầy đủ ra `diag`.
+- Không commit `.env*`, token Cloudflare, file `*.zip`, `data-source/`. Trước push đầu: secret scan.
+- Bắt lỗi: mọi hàm I/O (localStorage, Cache, Workbox, audio) có `try/catch`; lỗi phải đi qua `diag()` hoặc state lỗi có màn xử lý, không nuốt im lặng (trừ quota/private mode, đã ghi chú).
+
+## 8. Dependencies và lockfile
+
+- Tooling (workbox-cli, wrangler, cloudflared, sharp, và các devDeps khác) **ghim exact** (`-E`, không `^`/`~`).
+- Commit `package-lock.json`. Cài bằng `npm ci`.
+- Không chạy script cài đặt không cần thiết (install scripts của esbuild/workerd chưa approve là chủ đích, không cần cho Pages deploy).
+- Trước khi thêm dependency: kiểm tra có chạy trên Safari iPad (PWA) và Expo Go không; nếu thư viện có native code không có trong Expo Go thì loại.
+
+## 9. Kiểm thử
+
+| Loại | Công cụ | Phạm vi |
+|---|---|---|
+| Unit (logic thuần) | jest-expo (kế hoạch P0) | Evaluator tô, generator, reducer, timer, cổng, sao, normalize/sanitize |
+| Integrity dữ liệu | `content-integrity.test.ts` (kế hoạch P0) | Mọi asset trong registry tồn tại; số lượng 29/11/35/137; ref hợp lệ |
+| Golden fixture | `fixtures/progress-v*.json` (kế hoạch P1) | Đổi shape tiến độ phải bump version + thêm fixture |
+| Hệ thống | Giả lập CF local + Chrome headless (đã làm cho spike) | Header, CSP, 308/404, hydrate, SW |
+| QA thủ công | iPad Safari (PWA từ icon) | Audio, tô, offline, update, kịch bản gián đoạn |
+
+- Không E2E (không có simulator iOS trên Windows).
+- Logic thuần có unit test; UI không có test tự động trong MVP trừ khi cần.
+- Không xóa hoặc skip test để build pass. Test fail phải sửa nguyên nhân.
+
+## 10. Chuẩn giao diện bé (UX)
+
+| Quy tắc | Giá trị |
+|---|---|
+| Vùng chạm tối thiểu | 64px |
+| Khoảng cách tối thiểu giữa phần tử | 16px |
+| Số lựa chọn trên một màn | ≤ 3 |
+| Bo góc | 24px, nút dạng pill |
+| Cột nội dung tối đa | 600px (iPad căn giữa) |
+| Phản hồi | Mỗi nút có âm; sai không gắt (rung nhẹ, không âm báo lỗi lớn) |
+| Chữ | Bé không cần đọc chữ để đi qua màn; luôn có âm và hình |
+
+Chi tiết nguyên tắc thiết kế: [design-system/design-principles.md](./design-system/design-principles.md).
+
+## 11. Commit và quy trình
+
+- Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`. Không nhắc AI trong message.
+- Mỗi commit tập trung một thay đổi. Chạy lint, typecheck, test trước commit/push.
+- Không push khi test fail.
+- Sau mỗi tính năng: cập nhật [project-roadmap.md](./project-roadmap.md) và [project-changelog.md](./project-changelog.md).
+
+## 12. Ghi chú comment
+
+- Comment giải thích **vì sao** (ràng buộc Safari, CSP, CF Pages, SDK), không lặp lại code.
+- Mỗi file có một comment đầu nêu vai trò và ràng buộc chính nếu có.
+- Đánh dấu rõ code spike bằng `SPIKE`; code tạm có ngày và điều kiện xóa.
