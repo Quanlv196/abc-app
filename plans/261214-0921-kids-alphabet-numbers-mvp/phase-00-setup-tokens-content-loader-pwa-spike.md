@@ -7,7 +7,7 @@
 - Docs (context7 lúc làm): Expo Router static rendering/`+html.tsx`; Skia web `WithSkiaWeb`; expo-audio; Workbox `generateSW` + `workbox-window`; Cloudflare Pages `_headers`, `404.html`, branch deploy
 
 ## Overview
-- Priority: P1 (chặn mọi phase) · Status: pending · Effort: **24h** <!-- audit -->
+- Priority: P1 (chặn mọi phase) · Status: **In progress** (còn GO/NO-GO iPad, deploy preview, secret scan, commit đầu) · Effort: **24h** <!-- audit -->
 - Thứ tự mới <!-- audit -->: (0) .gitignore + secret scan trước commit đầu → (1) ghi version Expo Go → (2) **spike PWA timebox 4–6h trong app trần** → GO/NO-GO (chỉ theo PWA) → (3) setup đầy đủ, import data, registry + integrity test, tokens/fonts, Figma snapshots, manifest/icons/headers/CSP, diagnostics overlay, build/deploy scripts, chốt URL production.
 
 ## Key Insights
@@ -169,18 +169,28 @@ Delete
 11. `build-web.mjs` <!-- audit -->: set `EXPO_PUBLIC_BUILD_ID=<git short sha>-<yyyymmdd>` → `expo export -p web` → `workbox generateSW` → in tổng size precache → với `--prod`: fail nếu tồn tại `dist/dev`. npm scripts: `build:web`, `deploy:preview` (`wrangler pages deploy dist --branch preview`), `deploy:prod` (`npm audit --omit=dev` trước, branch production). Token: `CLOUDFLARE_API_TOKEN` scoped *Pages:Edit*, set env mỗi phiên, không lưu repo; bật 2FA tài khoản CF; tắt CF Web Analytics.
 12. Ghi README: SDK/Expo Go version, URL **production** chính thức + URL preview, lệnh dev/build/deploy, kết quả spike. Firewall: rule Private profile chỉ TCP 8081, ưu tiên `npx expo start --lan` thay `--tunnel`. <!-- audit -->
 
-## Todo List
-- [ ] .gitignore trước commit đầu; secret scan trước push đầu
-- [ ] Tắt auto-update iPad, ghi Expo Go version/SDK
-- [ ] Tạo app SDK-XX
-- [ ] Spike: deps tối thiểu, headers/CSP/robots/404/manifest/icon, canvas c, audio probe a–e, SW update, cloudflared tunnel
-- [ ] Deploy preview, GO/NO-GO ghi README
-- [ ] Setup đầy đủ (deps, TS, lint, jest), lockfile + npm ci
-- [ ] Importer allow-list + sha verify + import-info
-- [ ] Registry + content-integrity test
-- [ ] Figma quota check, tokens/fonts, snapshots 14 node
-- [ ] Diagnostics overlay
-- [ ] build-web.mjs, deploy scripts, scoped token, URL production chốt
+## Todo List (cập nhật 2026-12-14)
+- [x] `.gitignore` đã có (file tồn tại, chưa commit)
+- [ ] Secret scan trước push đầu (chưa chạy)
+- [ ] Tắt auto-update iPad, ghi Expo Go version/SDK vào README (chưa có version)
+- [x] Tạo app Expo SDK 58 (theo report test 1409/1435)
+- [~] Spike: code có (`dev/spike.tsx`, `sw-update-manager.web.ts`, diag, `_headers`, `404.html`, `robots.txt`, manifest); checklist GO 5 mục CHƯA chạy trên iPad
+- [ ] Deploy preview (`wrangler`), GO/NO-GO ghi README
+- [x] Setup đầy đủ: deps ghim exact, TS strict, ESLint 0 error, jest-expo
+- [ ] Commit `package-lock.json` + kiểm `npm ci` (chưa có bằng chứng)
+- [x] Importer allow-list + sha verify + `import-info.json` (285 file import; zip đã move `data-source/`)
+- [x] Registry 274 asset + `content-integrity.test.ts`
+- [x] Tokens/fonts: `tokens.ts`, `typography.tsx` (từ Figma `0:1`)
+- [~] Figma: quota đã hết; `0:1` + màn 01 đầy đủ; 02–13 PARTIAL (chỉ metadata), xem `docs/design-system/figma-snapshots/README.md`
+- [x] Diagnostics overlay (`?debug=1`)
+- [~] `build-web.mjs` + scripts `build:web`, `deploy:preview`, `deploy:prod` có sẵn; chưa deploy thật
+- [ ] Token Cloudflare scoped *Pages:Edit* (chỉ env, không lưu repo; bật 2FA)
+- [ ] URL production chốt + ghi README (project `be-vui-hoc-ajbu5m` trong script; chưa deploy)
+
+**Lệch plan (ghi nhận)**
+- Jest config nằm trong `package.json` (preset `jest-expo`), không có `jest.config.js`.
+- Audio web = Web Audio (`audio-player-service.web.ts`) chọn trong phiên dù spike iPad chưa chạy.
+- Figma snapshot 02–13 chỉ metadata do quota; màn 02–07 của P1 dựa trên snapshot PARTIAL.
 
 ## Success Criteria
 - Mọi GO item pass trên PWA preview; `tsc`, lint, `npm test` (integrity) pass.

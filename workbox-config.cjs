@@ -5,7 +5,7 @@
  */
 module.exports = {
   globDirectory: 'dist/',
-  globPatterns: ['**/*.{html,js,css,json,wasm,png,ttf,woff2,mp3,ico,webmanifest,txt}'],
+  globPatterns: ['**/*.{html,js,css,json,wasm,png,ttf,woff2,mp3,wav,ico,webmanifest,txt}'],
   globIgnores: ['404.html', 'sw.js', 'workbox-*.js'],
   swDest: 'dist/sw.js',
   maximumFileSizeToCacheInBytes: 15 * 1024 * 1024, // canvaskit.wasm ~8MB

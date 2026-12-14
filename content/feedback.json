@@ -1,0 +1,540 @@
+{
+ "version": "1.2.0",
+ "rules": {
+  "pickVoice": "random_no_repeat",
+  "voiceDelayMs": 250,
+  "note": "Phát hiệu ứng âm thanh (sfx) trước, lời khen theo sau khoảng 250 ms. Không lặp lại cùng một câu hai lần liền."
+ },
+ "sfx": {
+  "tap": {
+   "file": "assets/audio/sfx/tap.mp3",
+   "duration": 0.21
+  },
+  "correct": {
+   "file": "assets/audio/sfx/correct.mp3",
+   "duration": 1.02
+  },
+  "wrong-soft": {
+   "file": "assets/audio/sfx/wrong-soft.mp3",
+   "duration": 0.6
+  },
+  "hint": {
+   "file": "assets/audio/sfx/hint.mp3",
+   "duration": 0.63
+  },
+  "star": {
+   "file": "assets/audio/sfx/star.mp3",
+   "duration": 0.73
+  },
+  "sticker-unlock": {
+   "file": "assets/audio/sfx/sticker-unlock.mp3",
+   "duration": 1.99
+  },
+  "lesson-complete": {
+   "file": "assets/audio/sfx/lesson-complete.mp3",
+   "duration": 2.85
+  },
+  "confetti": {
+   "file": "assets/audio/sfx/confetti.mp3",
+   "duration": 0.65
+  },
+  "trace-done": {
+   "file": "assets/audio/sfx/trace-done.mp3",
+   "duration": 0.6
+  },
+  "page-flip": {
+   "file": "assets/audio/sfx/page-flip.mp3",
+   "duration": 0.24
+  }
+ },
+ "images": {
+  "mascot-happy": {
+   "svg": "assets/images/feedback/mascot-happy.svg",
+   "png": "assets/images/feedback/mascot-happy.png"
+  },
+  "mascot-cheer": {
+   "svg": "assets/images/feedback/mascot-cheer.svg",
+   "png": "assets/images/feedback/mascot-cheer.png"
+  },
+  "mascot-encourage": {
+   "svg": "assets/images/feedback/mascot-encourage.svg",
+   "png": "assets/images/feedback/mascot-encourage.png"
+  },
+  "mascot-thinking": {
+   "svg": "assets/images/feedback/mascot-thinking.svg",
+   "png": "assets/images/feedback/mascot-thinking.png"
+  },
+  "mascot-sleep": {
+   "svg": "assets/images/feedback/mascot-sleep.svg",
+   "png": "assets/images/feedback/mascot-sleep.png"
+  },
+  "mascot-wave": {
+   "svg": "assets/images/feedback/mascot-wave.svg",
+   "png": "assets/images/feedback/mascot-wave.png"
+  },
+  "confetti-burst": {
+   "svg": "assets/images/feedback/confetti-burst.svg",
+   "png": "assets/images/feedback/confetti-burst.png"
+  },
+  "stars-1": {
+   "svg": "assets/images/feedback/stars-1.svg",
+   "png": "assets/images/feedback/stars-1.png"
+  },
+  "stars-2": {
+   "svg": "assets/images/feedback/stars-2.svg",
+   "png": "assets/images/feedback/stars-2.png"
+  },
+  "stars-3": {
+   "svg": "assets/images/feedback/stars-3.svg",
+   "png": "assets/images/feedback/stars-3.png"
+  }
+ },
+ "badges": {
+  "gioi-qua": {
+   "text": "Giỏi quá!",
+   "svg": "assets/images/badges/gioi-qua.svg",
+   "png": "assets/images/badges/gioi-qua.png"
+  },
+  "tuyet-voi": {
+   "text": "Tuyệt vời!",
+   "svg": "assets/images/badges/tuyet-voi.svg",
+   "png": "assets/images/badges/tuyet-voi.png"
+  },
+  "dung-roi": {
+   "text": "Đúng rồi!",
+   "svg": "assets/images/badges/dung-roi.svg",
+   "png": "assets/images/badges/dung-roi.png"
+  },
+  "co-len-nao": {
+   "text": "Cố lên nào!",
+   "svg": "assets/images/badges/co-len-nao.svg",
+   "png": "assets/images/badges/co-len-nao.png"
+  },
+  "hoan-thanh": {
+   "text": "Hoàn thành!",
+   "svg": "assets/images/badges/hoan-thanh.svg",
+   "png": "assets/images/badges/hoan-thanh.png"
+  }
+ },
+ "sets": {
+  "correct": {
+   "description": "Bé trả lời đúng một câu",
+   "sfx": [
+    "correct",
+    "star"
+   ],
+   "voices": [
+    {
+     "id": "correct.dung-roi",
+     "file": "assets/audio/feedback/dung-roi.mp3",
+     "text": "Đúng rồi!",
+     "duration": 0.94
+    },
+    {
+     "id": "correct.gioi-qua",
+     "file": "assets/audio/feedback/gioi-qua.mp3",
+     "text": "Giỏi quá!",
+     "duration": 0.94
+    },
+    {
+     "id": "correct.tuyet-voi",
+     "file": "assets/audio/feedback/tuyet-voi.mp3",
+     "text": "Tuyệt vời!",
+     "duration": 0.86
+    },
+    {
+     "id": "correct.lam-tot-lam",
+     "file": "assets/audio/feedback/lam-tot-lam.mp3",
+     "text": "Bé làm tốt lắm!",
+     "duration": 1.46
+    },
+    {
+     "id": "correct.chinh-xac",
+     "file": "assets/audio/feedback/chinh-xac.mp3",
+     "text": "Chính xác rồi!",
+     "duration": 1.25
+    },
+    {
+     "id": "correct.hoan-ho",
+     "file": "assets/audio/feedback/hoan-ho.mp3",
+     "text": "Hoan hô! Bé giỏi quá!",
+     "duration": 2.53
+    },
+    {
+     "id": "correct.sieu-qua",
+     "file": "assets/audio/feedback/sieu-qua.mp3",
+     "text": "Siêu quá!",
+     "duration": 0.91
+    },
+    {
+     "id": "correct.thong-minh",
+     "file": "assets/audio/feedback/thong-minh.mp3",
+     "text": "Bé thông minh quá!",
+     "duration": 1.41
+    }
+   ],
+   "image": {
+    "svg": "assets/images/feedback/mascot-happy.svg",
+    "png": "assets/images/feedback/mascot-happy.png"
+   },
+   "badges": [
+    {
+     "text": "Đúng rồi!",
+     "svg": "assets/images/badges/dung-roi.svg",
+     "png": "assets/images/badges/dung-roi.png"
+    },
+    {
+     "text": "Giỏi quá!",
+     "svg": "assets/images/badges/gioi-qua.svg",
+     "png": "assets/images/badges/gioi-qua.png"
+    },
+    {
+     "text": "Tuyệt vời!",
+     "svg": "assets/images/badges/tuyet-voi.svg",
+     "png": "assets/images/badges/tuyet-voi.png"
+    }
+   ],
+   "animation": "answer card bounce + 1 sao bay vào bộ đếm",
+   "durationMs": 1400
+  },
+  "encourage": {
+   "description": "Bé chọn sai, động viên nhẹ nhàng (không dùng âm báo lỗi gắt)",
+   "sfx": [
+    "wrong-soft",
+    "hint"
+   ],
+   "voices": [
+    {
+     "id": "encourage.gan-dung-roi",
+     "file": "assets/audio/feedback/gan-dung-roi.mp3",
+     "text": "Gần đúng rồi, thử lại nhé!",
+     "duration": 2.3
+    },
+    {
+     "id": "encourage.khong-sao",
+     "file": "assets/audio/feedback/khong-sao.mp3",
+     "text": "Không sao đâu, mình thử lại nào!",
+     "duration": 2.51
+    },
+    {
+     "id": "encourage.nghe-ky",
+     "file": "assets/audio/feedback/nghe-ky.mp3",
+     "text": "Bé nghe lại thật kỹ nào!",
+     "duration": 1.83
+    },
+    {
+     "id": "encourage.co-len",
+     "file": "assets/audio/feedback/co-len.mp3",
+     "text": "Cố lên nào!",
+     "duration": 1.15
+    },
+    {
+     "id": "encourage.sap-duoc-roi",
+     "file": "assets/audio/feedback/sap-duoc-roi.mp3",
+     "text": "Sắp được rồi!",
+     "duration": 1.15
+    },
+    {
+     "id": "encourage.nhin-ky",
+     "file": "assets/audio/feedback/nhin-ky.mp3",
+     "text": "Bé nhìn thật kỹ nào!",
+     "duration": 1.67
+    }
+   ],
+   "image": {
+    "svg": "assets/images/feedback/mascot-encourage.svg",
+    "png": "assets/images/feedback/mascot-encourage.png"
+   },
+   "badges": [
+    {
+     "text": "Cố lên nào!",
+     "svg": "assets/images/badges/co-len-nao.svg",
+     "png": "assets/images/badges/co-len-nao.png"
+    }
+   ],
+   "animation": "lắc nhẹ thẻ đã chọn, gợi ý đáp án đúng sau lần sai thứ 2",
+   "durationMs": 1200
+  },
+  "thinking": {
+   "description": "Bé chưa chạm gì sau 8 giây",
+   "sfx": [
+    "hint"
+   ],
+   "voices": [
+    {
+     "id": "encourage.nghe-ky",
+     "file": "assets/audio/feedback/nghe-ky.mp3",
+     "text": "Bé nghe lại thật kỹ nào!",
+     "duration": 1.83
+    },
+    {
+     "id": "encourage.nhin-ky",
+     "file": "assets/audio/feedback/nhin-ky.mp3",
+     "text": "Bé nhìn thật kỹ nào!",
+     "duration": 1.67
+    }
+   ],
+   "image": {
+    "svg": "assets/images/feedback/mascot-thinking.svg",
+    "png": "assets/images/feedback/mascot-thinking.png"
+   },
+   "idleSeconds": 8
+  },
+  "traceDone": {
+   "description": "Bé tô xong một chữ/số",
+   "sfx": [
+    "trace-done",
+    "star"
+   ],
+   "voices": [
+    {
+     "id": "correct.dung-roi",
+     "file": "assets/audio/feedback/dung-roi.mp3",
+     "text": "Đúng rồi!",
+     "duration": 0.94
+    },
+    {
+     "id": "correct.gioi-qua",
+     "file": "assets/audio/feedback/gioi-qua.mp3",
+     "text": "Giỏi quá!",
+     "duration": 0.94
+    },
+    {
+     "id": "correct.tuyet-voi",
+     "file": "assets/audio/feedback/tuyet-voi.mp3",
+     "text": "Tuyệt vời!",
+     "duration": 0.86
+    },
+    {
+     "id": "correct.lam-tot-lam",
+     "file": "assets/audio/feedback/lam-tot-lam.mp3",
+     "text": "Bé làm tốt lắm!",
+     "duration": 1.46
+    },
+    {
+     "id": "correct.chinh-xac",
+     "file": "assets/audio/feedback/chinh-xac.mp3",
+     "text": "Chính xác rồi!",
+     "duration": 1.25
+    },
+    {
+     "id": "correct.hoan-ho",
+     "file": "assets/audio/feedback/hoan-ho.mp3",
+     "text": "Hoan hô! Bé giỏi quá!",
+     "duration": 2.53
+    },
+    {
+     "id": "correct.sieu-qua",
+     "file": "assets/audio/feedback/sieu-qua.mp3",
+     "text": "Siêu quá!",
+     "duration": 0.91
+    },
+    {
+     "id": "correct.thong-minh",
+     "file": "assets/audio/feedback/thong-minh.mp3",
+     "text": "Bé thông minh quá!",
+     "duration": 1.41
+    }
+   ],
+   "image": {
+    "svg": "assets/images/feedback/mascot-cheer.svg",
+    "png": "assets/images/feedback/mascot-cheer.png"
+   }
+  },
+  "lessonDone": {
+   "description": "Hoàn thành bài học",
+   "sfx": [
+    "lesson-complete",
+    "confetti"
+   ],
+   "voices": [
+    {
+     "id": "lesson.hoan-thanh",
+     "file": "assets/audio/feedback/hoan-thanh.mp3",
+     "text": "Hoàn thành rồi! Bé giỏi lắm!",
+     "duration": 3.13
+    },
+    {
+     "id": "lesson.choi-tiep",
+     "file": "assets/audio/feedback/choi-tiep.mp3",
+     "text": "Mình chơi tiếp nhé!",
+     "duration": 1.72
+    }
+   ],
+   "starVoices": {
+    "3": "lesson.ba-sao",
+    "2": "lesson.hai-sao",
+    "1": "lesson.mot-sao"
+   },
+   "starImages": {
+    "3": {
+     "svg": "assets/images/feedback/stars-3.svg",
+     "png": "assets/images/feedback/stars-3.png"
+    },
+    "2": {
+     "svg": "assets/images/feedback/stars-2.svg",
+     "png": "assets/images/feedback/stars-2.png"
+    },
+    "1": {
+     "svg": "assets/images/feedback/stars-1.svg",
+     "png": "assets/images/feedback/stars-1.png"
+    }
+   },
+   "image": {
+    "svg": "assets/images/feedback/mascot-cheer.svg",
+    "png": "assets/images/feedback/mascot-cheer.png"
+   },
+   "confetti": {
+    "svg": "assets/images/feedback/confetti-burst.svg",
+    "png": "assets/images/feedback/confetti-burst.png"
+   },
+   "badges": [
+    {
+     "text": "Hoàn thành!",
+     "svg": "assets/images/badges/hoan-thanh.svg",
+     "png": "assets/images/badges/hoan-thanh.png"
+    }
+   ],
+   "durationMs": 3000
+  },
+  "stickerUnlock": {
+   "description": "Mở được sticker mới (màn 13 trong Figma)",
+   "sfx": [
+    "sticker-unlock",
+    "confetti"
+   ],
+   "voices": [
+    {
+     "id": "sticker.sticker-moi",
+     "file": "assets/audio/feedback/sticker-moi.mp3",
+     "text": "Bé nhận được sticker mới!",
+     "duration": 2.01
+    },
+    {
+     "id": "sticker.xem-bo-suu-tap",
+     "file": "assets/audio/feedback/xem-bo-suu-tap.mp3",
+     "text": "Cùng xem bộ sưu tập sticker của bé nào!",
+     "duration": 3.06
+    },
+    {
+     "id": "sticker.sap-co-sticker",
+     "file": "assets/audio/feedback/sap-co-sticker.mp3",
+     "text": "Thêm vài ngôi sao nữa là có sticker mới rồi!",
+     "duration": 3.4
+    },
+    {
+     "id": "sticker.du-bo",
+     "file": "assets/audio/feedback/du-bo.mp3",
+     "text": "Bé đã sưu tập đủ cả bộ rồi!",
+     "duration": 2.46
+    }
+   ],
+   "sayStickerName": true,
+   "image": {
+    "svg": "assets/images/feedback/mascot-cheer.svg",
+    "png": "assets/images/feedback/mascot-cheer.png"
+   },
+   "confetti": {
+    "svg": "assets/images/feedback/confetti-burst.svg",
+    "png": "assets/images/feedback/confetti-burst.png"
+   },
+   "sequence": [
+    "sfx.sticker-unlock",
+    "sticker.sticker-moi",
+    "sticker.nameAudio"
+   ],
+   "durationMs": 3500
+  },
+  "milestone": {
+   "description": "Đạt cột mốc lớn, đi kèm sticker Cột mốc",
+   "sfx": [
+    "lesson-complete",
+    "confetti"
+   ],
+   "voices": [
+    {
+     "id": "milestone.bai-dau-tien",
+     "file": "assets/audio/feedback/bai-dau-tien.mp3",
+     "text": "Bé đã học xong bài đầu tiên!",
+     "duration": 2.14
+    },
+    {
+     "id": "milestone.muoi-chu",
+     "file": "assets/audio/feedback/muoi-chu.mp3",
+     "text": "Bé đã học xong mười chữ cái!",
+     "duration": 2.14
+    },
+    {
+     "id": "milestone.ca-bang-chu",
+     "file": "assets/audio/feedback/ca-bang-chu.mp3",
+     "text": "Bé đã học xong cả bảng chữ cái!",
+     "duration": 2.22
+    },
+    {
+     "id": "milestone.so-0-10",
+     "file": "assets/audio/feedback/so-0-10.mp3",
+     "text": "Bé đã học xong các số từ không đến mười!",
+     "duration": 2.87
+    },
+    {
+     "id": "milestone.nam-ngay",
+     "file": "assets/audio/feedback/nam-ngay.mp3",
+     "text": "Bé học năm ngày liền rồi, giỏi quá!",
+     "duration": 2.82
+    },
+    {
+     "id": "milestone.tram-sao",
+     "file": "assets/audio/feedback/tram-sao.mp3",
+     "text": "Bé đã có một trăm ngôi sao!",
+     "duration": 2.19
+    },
+    {
+     "id": "milestone.quay-lai",
+     "file": "assets/audio/feedback/quay-lai.mp3",
+     "text": "Chào mừng bé quay lại!",
+     "duration": 1.78
+    }
+   ],
+   "image": {
+    "svg": "assets/images/feedback/mascot-cheer.svg",
+    "png": "assets/images/feedback/mascot-cheer.png"
+   },
+   "confetti": {
+    "svg": "assets/images/feedback/confetti-burst.svg",
+    "png": "assets/images/feedback/confetti-burst.png"
+   },
+   "badges": [
+    {
+     "text": "Tuyệt vời!",
+     "svg": "assets/images/badges/tuyet-voi.svg",
+     "png": "assets/images/badges/tuyet-voi.png"
+    }
+   ]
+  },
+  "welcomeBack": {
+   "description": "Bé mở app lại sau một ngày",
+   "voices": [
+    {
+     "id": "milestone.quay-lai",
+     "file": "assets/audio/feedback/quay-lai.mp3",
+     "text": "Chào mừng bé quay lại!",
+     "duration": 1.78
+    }
+   ],
+   "image": {
+    "svg": "assets/images/feedback/mascot-wave.svg",
+    "png": "assets/images/feedback/mascot-wave.png"
+   }
+  },
+  "bedtime": {
+   "description": "Hết thời gian học phụ huynh đặt",
+   "image": {
+    "svg": "assets/images/feedback/mascot-sleep.svg",
+    "png": "assets/images/feedback/mascot-sleep.png"
+   },
+   "sfx": [
+    "page-flip"
+   ]
+  }
+ }
+}

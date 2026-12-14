@@ -1,0 +1,9 @@
+/**
+ * Hrefs of nested index routes. Expo typed routes are generated differently by
+ * `expo start` ("/letters") and `expo export` ("/letters/index"); the runtime URL is the
+ * same. Casting here keeps `tsc` stable whichever command generated `.expo/types` last.
+ */
+import type { Href } from 'expo-router';
+
+export const LETTERS_MAP_HREF = '/letters' as Href;
+export const NUMBERS_MAP_HREF = '/numbers' as Href;

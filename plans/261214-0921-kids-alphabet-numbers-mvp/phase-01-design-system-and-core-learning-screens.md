@@ -6,7 +6,7 @@
 - Figma snapshots `docs/design-system/figma-snapshots/` (P0): 01 `6:13`, 02 `6:43`, 03 `6:83`, 04 `6:128`, 05 `7:127`, 07 `7:179`, `0:1`
 
 ## Overview
-- Priority: P1 · Status: pending · Effort: **34h** <!-- audit -->
+- Priority: P1 · Status: **Implemented — chờ QA iPad** · Effort: **34h** <!-- audit -->
 - Content types + runtime validator nhẹ, ref resolver (chỉ ref màn 01–07 dùng), audio service 2 kênh có generation token, feedback player, progress store với đường lỗi hydrate/khôi phục, guard "mở từ icon" (web), màn 01, 02 (bản cuối), 03 (đủ 4 lối vào), 04, 05, 07, bản đồ số.
 
 ## Key Insights
@@ -129,16 +129,42 @@ Modify
 8. Màn UI — mỗi màn: đọc snapshot P0 (gọi lại `get_design_context` chỉ khi thiếu chi tiết) → adapt tokens/components → so screenshot. Thứ tự 01, 02, 03 (+coming-soon), 04 + bản đồ số, 05, 07. `generateStaticParams()` cho `[id]`.
 9. Test iPad trên PWA (deploy preview); Expo Go không bắt buộc.
 
-## Todo List
-- [ ] Types + validator + loader + tests (countObject null)
-- [ ] Resolver phạm vi 01–07 + tests
-- [ ] Audio service 2 kênh + token + unlock + tests
-- [ ] Feedback player + no-repeat test
-- [ ] Progress types/normalize/sanitize/reducers + fixture test
-- [ ] Store guarded + hydrate error path + recovery screen + gate timeout
-- [ ] Standalone guard (web)
-- [ ] Màn 01, 02, 03 (+coming-soon), 04, bản đồ số, 05, 07
-- [ ] QA iPad PWA preview
+## Todo List (cập nhật 2026-12-14)
+- [x] Types + validator + loader + tests (countObject null) — `content-loader.test.ts`
+- [x] Resolver phạm vi 01–07 + tests — `content-ref-resolver.test.ts`
+- [x] Audio service 2 kênh + token + unlock + tests — `audio-player-service.test.ts` (Low N3 còn mở)
+- [x] Feedback player + no-repeat test — `pick-voice-no-repeat.test.ts`
+- [x] Progress types/normalize/sanitize/reducers + fixture test
+- [x] Store guarded + hydrate error path + recovery screen + gate timeout (gate timeout chưa có test riêng)
+- [x] Standalone guard (web) — smoke OK; nhánh standalone positive chưa test
+- [x] Màn 01, 02, 03 (+coming-soon), 04, bản đồ số, 05, 07 — smoke 38/38; 02–07 dựa snapshot PARTIAL
+- [ ] QA iPad PWA preview (chưa làm — việc của user)
+
+## Sync 2026-12-14
+
+**Bằng chứng**
+- Tester `tester-261214-1409` (jest 62/62, smoke 22/22) và `tester-261214-1435-phase-01-retest` (jest 12 suite / 67 test, tsc 0, smoke 38/38, 0 CSP violation, 0 console error).
+- Review: `code-reviewer-261214-1409` 7.5 → `code-reviewer-261214-1435-phase-01-re-review` 8.7 → `code-reviewer-261214-1453-phase-01-final-review` **9.5 APPROVED** (0 Critical/High/Medium; 3 Low mới).
+- Test: jest 12 suite / 72 test pass (reviewer vòng 3 chạy lại xác nhận), tsc 0, lint 0 error.
+
+**Lệch plan**
+- Tile bản đồ 64px, gap 16 (thay 62/8 của Figma; theo rule touch ≥ 64, spacing ≥ 16).
+- `coming-soon` ở root (`src/app/coming-soon.tsx`), không `(child)/`.
+- Thêm `claim/releaseIfOwner` cho audio theo màn (blur → stop đúng owner).
+- Recovery chặn ghi khi backup thất bại (không mất dữ liệu cũ).
+- Màn 03 có thêm thẻ Sticker (4 lối vào, cuộn).
+
+**Đã fix (verify ở review vòng 3)**
+- M-N1: sfx chờ `runningContext()` (resume ≤ 300ms) → chạm đầu có tiếng.
+- M-N2: `persisted === undefined` chỉ là fresh install khi `wasLastReadEmpty()`; có test JSON `null`, envelope thiếu `state`, bare root, trùng id.
+- N3–N7: `ownerSeq` tách riêng; prune trước khi ghi; cờ `updateApplyAttempted`; sha content JSON khi manifest liệt kê; label "x/y bé đọc được".
+- R1 (Low vòng 3): importer báo thiếu cả content JSON có trong manifest.
+
+**Còn mở (không chặn)**
+- R2 → P2: sfx đang chờ resume/decode vẫn có thể phát sau `stopAll()`; truyền `isCurrent` cho backend.
+- R3 + N8 → P5: `countRawProfiles` parse lặp (DRY); `replaceAll` không chờ persist.
+- N9, L6, L9 giữ chủ ý: thiếu test tích hợp router; `needsUnlock` giữ theo plan; native dev only.
+- Chưa test trên iPad thật: audio thật, standalone thật, unlock sau idle, chuỗi 04 → 05.
 
 ## Success Criteria
 - Tests pass: loader/validator, resolver, audio token, no-repeat, normalize/sanitize, fixture, hydrate lỗi không tạo profile.

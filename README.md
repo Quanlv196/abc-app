@@ -4,6 +4,31 @@ Expo (SDK 58, Expo Router, TS strict) app dạy 29 chữ cái tiếng Việt + s
 Bé dùng bản **PWA** (static export, "Thêm vào MH chính" trên iPad, offline bằng Workbox).
 Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-kids-alphabet-numbers-mvp/plan.md](plans/261214-0921-kids-alphabet-numbers-mvp/plan.md).
 
+**Trạng thái (2026-12-14):**
+
+| Phase | Trạng thái |
+|---|---|
+| P0 Setup, importer, registry, tokens, spike PWA | Đang làm: còn test iPad (GO/NO-GO) và deploy preview (chờ token Cloudflare) |
+| P1 Content, audio, tiến độ, màn 01–05, 07, bản đồ số | Implemented, chờ QA iPad |
+
+Kiểm trên Chrome headless qua `serve:dist`: smoke 38/38 pass. Chưa có kết quả trên Safari iPad và chưa có audio thật.
+Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Tổng quan và PDR](docs/project-overview-pdr.md) | Mục tiêu, phạm vi MVP, FR/NFR, quyết định đã chốt |
+| [Tóm tắt codebase](docs/codebase-summary.md) | Cấu trúc thư mục hiện tại, vai trò module, scripts |
+| [Chuẩn mã nguồn](docs/code-standards.md) | Đặt tên, TypeScript, schema tiến độ, CSP, kiểm thử, commit |
+| [Kiến trúc hệ thống](docs/system-architecture.md) | PWA, Service Worker, CSP, nội dung, audio, tiến độ và recovery, deploy |
+| [Design tokens](docs/design-system/tokens.md) | Màu, font, bóng, kích thước từ Figma `0:1`, lệch so với Figma |
+| [Component catalog](docs/design-system/components.md) | Component dùng chung và hành vi chung |
+| [Lộ trình](docs/project-roadmap.md) | 7 phase P0–P6, milestones, GO/NO-GO |
+| [Build và deploy](docs/deployment-guide.md) | Lệnh build, tunnel iPad, deploy preview/prod, rollback |
+| [Nhật ký thay đổi](docs/project-changelog.md) | Thay đổi theo ngày |
+| [Nguyên tắc thiết kế](docs/design-system/design-principles.md) | Chuẩn UX cho bé |
+
 ## Môi trường
 
 | Mục | Giá trị |
@@ -22,7 +47,11 @@ npm ci                   # cài đúng lockfile
 npm run start:lan        # dev server cho Expo Go (ưu tiên --lan, không --tunnel)
 npm run web              # dev web
 npm run typecheck        # tsc --noEmit
-npm run lint             # expo lint
+npm run lint             # expo lint (0 error; 8 warning require() trong test, có chủ ý)
+npm test                 # jest (jest-expo), quét src/**/*.test.ts(x)
+npm run content:import   # giải nén data-source/abc-app-data-v1.3.0.zip → content/ (kiểm sha256, chống zip-slip)
+npm run content:registry # sinh src/content/asset-registry.generated.ts (chạy sau khi đổi content/ hoặc assets/audio)
+npm run sounds:ui        # sinh assets/audio/ui/tap-soft.wav (tiếng tap nút; --variant pop|wood, --preview <dir>)
 
 npm run build:web        # BUILD_ID → expo export (static) → workbox SW → hash inline script vào CSP
 npm run serve:dist       # phục vụ dist/ giống Cloudflare Pages (_headers, clean URL 308, 404) ở :3000
@@ -32,6 +61,8 @@ npm run deploy:preview   # build + wrangler pages deploy --branch preview
 npm run deploy:prod      # npm audit --omit=dev + build --prod (fail nếu còn route dev) + deploy main
 npm run icons:pwa        # sinh public/icons/* từ mascot
 ```
+
+Chi tiết deploy, header kiểm tra và rollback: [docs/deployment-guide.md](docs/deployment-guide.md).
 
 Deploy cần `CLOUDFLARE_API_TOKEN` (quyền **Cloudflare Pages: Edit** duy nhất) + `CLOUDFLARE_ACCOUNT_ID` trong env của phiên —
 không lưu vào repo. Bật 2FA tài khoản Cloudflare, tắt Web Analytics.

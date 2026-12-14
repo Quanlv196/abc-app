@@ -3,12 +3,16 @@
  * static HTML never contains it). Shows BUILD_ID, Cache Storage keys, storage
  * estimate/persistence and the diag ring buffer.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { useIsClient } from '@/lib/use-is-client';
 
 import { clearDiag, getDiagLines, isDebugEnabled, subscribeDiag } from './diag-log';
 
 const BUILD_ID = process.env.EXPO_PUBLIC_BUILD_ID ?? 'dev';
+const NO_LINES: readonly string[] = [];
+const subscribeLines = (onChange: () => void) => subscribeDiag(() => onChange());
 
 async function readWebEnvironment(): Promise<string> {
   const parts: string[] = [];
@@ -28,22 +32,19 @@ async function readWebEnvironment(): Promise<string> {
 }
 
 export function DiagOverlay() {
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useIsClient() && isDebugEnabled();
   const [open, setOpen] = useState(false); // starts as a small badge so it never covers the UI
-  const [lines, setLines] = useState<readonly string[]>([]);
+  const lines = useSyncExternalStore(subscribeLines, getDiagLines, () => NO_LINES);
   const [env, setEnv] = useState('');
 
-  const refreshEnv = useCallback(() => {
+  const refreshEnv = () => {
     readWebEnvironment().then(setEnv, () => setEnv('env read failed'));
-  }, []);
+  };
 
   useEffect(() => {
-    if (!isDebugEnabled()) return;
-    setEnabled(true);
-    setLines(getDiagLines());
-    refreshEnv();
-    return subscribeDiag(setLines);
-  }, [refreshEnv]);
+    if (!enabled) return;
+    readWebEnvironment().then(setEnv, () => setEnv('env read failed'));
+  }, [enabled]);
 
   if (!enabled) return null;
   if (!open) {
@@ -55,7 +56,7 @@ export function DiagOverlay() {
   }
 
   return (
-    <View style={styles.panel} pointerEvents="box-none">
+    <View style={[styles.panel, styles.boxNone]}>
       <View style={styles.toolbar}>
         <Text style={styles.title}>BUILD {BUILD_ID}</Text>
         <Pressable onPress={refreshEnv}><Text style={styles.btn}>refresh</Text></Pressable>
@@ -73,6 +74,7 @@ export function DiagOverlay() {
 }
 
 const styles = StyleSheet.create({
+  boxNone: { pointerEvents: 'box-none' },
   badge: { position: 'absolute', right: 8, bottom: 8, backgroundColor: '#000a', borderRadius: 8, padding: 8 },
   badgeText: { color: '#0f0', fontWeight: '700' },
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '35%', backgroundColor: '#000d', padding: 8 },

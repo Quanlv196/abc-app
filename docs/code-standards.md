@@ -22,7 +22,7 @@
 | Component React | PascalCase export | `DiagOverlay`, `SpikeTraceCanvasHost` |
 | Hàm, biến | camelCase | `applyUpdateIfSafe`, `buildId` |
 | Hằng số | UPPER_SNAKE_CASE | `MAX_LINES`, `DISTRACTOR_STRATEGY` |
-| Type, interface | PascalCase | `ProfileProgress`, `TraceEvaluator` |
+| Type, interface | PascalCase | Ví dụ kế hoạch: `ProfileProgress`, `TraceEvaluator` (chưa có trong code) |
 | Id nội dung | giữ nguyên từ data (telex, lowercase) | `letter-aw`, `number-0` |
 | Key JSON nội dung | giữ nguyên từ data, không đổi tên khi đưa vào code | `countObject`, `confusableWith` |
 
@@ -38,10 +38,23 @@
 ## 4. TypeScript
 
 - `strict: true` và `noUncheckedIndexedAccess: true` (đã bật trong `tsconfig.json`). Không dùng `any`; khi cần, dùng `unknown` + type guard.
-- Validate dữ liệu ngoài (JSON nội dung, localStorage, backup) bằng hàm kiểm tra tay. Dev: throw; prod: bỏ item lỗi và ghi `diag`.
-- Không dùng `as` để ép kiểu dữ liệu ngoài; dùng type guard.
+- Validate dữ liệu ngoài (JSON nội dung, localStorage, backup) bằng hàm kiểm tra tay (`content-validator.ts`, `normalize-profile.ts`), không thêm schema lib khi chưa cần.
+- Dữ liệu nội dung (`content/*.json`) lỗi: `diag` và bỏ item. Dữ liệu **tiến độ** lỗi shape: không bỏ im lặng, vào recovery (xem mục 4a).
+- Không dùng `as` để ép kiểu dữ liệu ngoài; dùng type guard. Ngoại lệ đã có chủ ý: `as Href` ở `index-route-hrefs.ts` (typed routes).
 - Import alias `@/` cho `src/`, `@/assets/` cho `assets/`.
+- **TypeScript 6:** `tsconfig.json` khai báo `types` tường minh (hiện `["jest", "node"]`). TS 6 không tự nạp mọi `@types/*`; thêm `@types/*` mới thì thêm vào đây, nếu không `tsc` báo thiếu tên toàn cục.
 - Kiểm tra: `npm run typecheck` phải pass trước khi commit.
+
+### 4a. Schema tiến độ (`abc-progress`)
+
+| Việc | Quy tắc |
+|---|---|
+| Đổi shape `ProgressRoot` / `ProfileProgress` | Bump `PROGRESS_VERSION` trong `progress-types.ts` |
+| Cùng lúc | Viết `migrate` trong `progress-store.ts` (hiện là nhánh trả nguyên dạng cho v2+) |
+| Cùng lúc | Thêm golden fixture `fixtures/progress-v<N>.json` và cập nhật `progress-fixture.test.ts` |
+| Lưu dữ liệu | Không ghi thẳng `localStorage`/AsyncStorage; đi qua `progress-store` và `guarded-progress-storage` |
+| Thao tác phá dữ liệu (restore, bắt đầu lại, thay toàn bộ) | Gọi `ensureRawBackup()` trước |
+| Thêm id nội dung mới vào tiến độ | `sanitizeProgress` phải biết id đó (`getKnownContentIds`), nếu không sẽ bị bỏ khi hydrate |
 
 ## 5. Nền tảng (native và web)
 
@@ -60,6 +73,11 @@
 - Chạm (touch) và phản hồi: `touch-action: none` ở vùng tô; `overscroll-behavior: none`; không scroll/zoom bằng cử chỉ trong bài học.
 - Hiệu ứng: Reanimated trên UI thread cho tô chữ; web không có UI thread thật nên giữ tiến độ trong ref/shared value, không React state mỗi `move`.
 - Không tự sửa `ios/`, `android/` (native generated). Cấu hình qua `app.json`.
+- **Lint React Compiler:** không gọi `setState` đồng bộ trong `useEffect` (rule `react-hooks/set-state-in-effect`, eslint-plugin-react-hooks 7.x đi kèm `expo lint`). Thay bằng:
+  - `useSyncExternalStore` cho trạng thái từ store/ngoài React (ví dụ `diag-overlay.tsx`, `standalone-guard.tsx`);
+  - `useIsClient()` (`src/lib/use-is-client.ts`) cho UI chỉ chạy ở client, tránh hydration mismatch.
+- Đăng ký listener DOM/AudioContext ở module hoặc effect có cleanup; không để listener chồng khi remount.
+- Không đổi `useScreenAudio` thành blur → `stopAll()` đơn thuần: sẽ giết intro của màn vừa push (xem [system-architecture.md](./system-architecture.md#62-generation-token-và-ownership-theo-màn)).
 
 ## 7. Bảo mật và CSP
 
@@ -81,14 +99,17 @@
 
 | Loại | Công cụ | Phạm vi |
 |---|---|---|
-| Unit (logic thuần) | jest-expo (kế hoạch P0) | Evaluator tô, generator, reducer, timer, cổng, sao, normalize/sanitize |
-| Integrity dữ liệu | `content-integrity.test.ts` (kế hoạch P0) | Mọi asset trong registry tồn tại; số lượng 29/11/35/137; ref hợp lệ |
-| Golden fixture | `fixtures/progress-v*.json` (kế hoạch P1) | Đổi shape tiến độ phải bump version + thêm fixture |
+| Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate), layout bản đồ, ngày local |
+| Integrity dữ liệu | `src/content/content-integrity.test.ts` | Mọi asset trong registry tồn tại; số lượng 29/11/35/137; `confusableWith` và `unlock.lessonId` trỏ đúng |
+| Golden fixture | `src/features/progress/fixtures/progress-v1.json` | Đổi shape tiến độ phải bump version + thêm fixture |
 | Hệ thống | Giả lập CF local + Chrome headless (đã làm cho spike) | Header, CSP, 308/404, hydrate, SW |
 | QA thủ công | iPad Safari (PWA từ icon) | Audio, tô, offline, update, kịch bản gián đoạn |
 
 - Không E2E (không có simulator iOS trên Windows).
 - Logic thuần có unit test; UI không có test tự động trong MVP trừ khi cần.
+- **Vị trí:** test đặt cạnh file nguồn, tên `<ten>.test.ts(x)` trong cùng thư mục. Jest chỉ quét `src/**/*.test.ts(x)` (cấu hình `package.json` → `jest`).
+- Mock chỉ cho I/O hệ thống (AsyncStorage, AudioContext, expo-audio). Không mock chính logic đang test.
+- Test không được skip hoặc xóa để build pass. Test fail phải sửa nguyên nhân.
 - Không xóa hoặc skip test để build pass. Test fail phải sửa nguyên nhân.
 
 ## 10. Chuẩn giao diện bé (UX)
@@ -97,6 +118,7 @@
 |---|---|
 | Vùng chạm tối thiểu | 64px |
 | Khoảng cách tối thiểu giữa phần tử | 16px |
+| Bóng nút và thẻ | Bóng đặc (blur 0) qua `solidShadow(offsetY, color)` trong `tokens.ts`, truyền vào style `boxShadow`. Không dùng `shadowOffset`/`elevation` (sai look Figma, lệch giữa iOS và web) |
 | Số lựa chọn trên một màn | ≤ 3 |
 | Bo góc | 24px, nút dạng pill |
 | Cột nội dung tối đa | 600px (iPad căn giữa) |

@@ -1,0 +1,81 @@
+# Nhật ký thay đổi
+
+Định dạng: theo ngày, nhóm Added / Changed / Fixed / Security. Mốc phát hành chưa có tag git.
+Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0–1 bên dưới chưa commit.
+
+## 2026-12-14
+
+### Phase 0 — setup, importer, registry, tokens, snapshot (còn: test iPad, deploy)
+
+#### Added
+- Scaffold Expo SDK 58 (expo ~58.1.3, RN 0.88.2, React 19.3, TS 6, `strict` + `noUncheckedIndexedAccess`, React Compiler bật).
+- Setup: fonts Baloo 2 / Nunito, zustand, AsyncStorage, jest-expo (`npm test`), ESLint (`expo lint`: 0 error).
+- Importer gói data `scripts/import-content-package.mjs` (`npm run content:import`): kiểm sha256 zip, allow-list, ghi `content/import-info.json` (contentVersion 1.3.0).
+- Asset registry sinh tự động `scripts/generate-asset-registry.mjs` (`npm run content:registry`) → `src/content/asset-registry.generated.ts`; test `content-integrity.test.ts`.
+- `src/design-system/tokens.ts` lấy từ Figma `0:1`; component dùng chung (xem [design-system/components.md](./design-system/components.md)).
+- Snapshot Figma trong `docs/design-system/figma-snapshots/` (trạng thái partial, xem README của thư mục).
+- Spike PWA tại `/dev/spike`: canvas Skia tô nét, 2 backend audio, bảng GO items.
+- Lớp PWA: `web-boot` (chặn gesturestart, `audioSession.type = playback`, unlock audio mỗi gesture), `sw-update-manager` (update tại điểm an toàn, không `skipWaiting`).
+- Diagnostics: ring buffer 200 dòng, overlay `?debug=1`, bắt CSP violation.
+- `public/`: `_headers` (CSP, noindex, cache), `robots.txt`, `404.html`, `manifest.webmanifest`, icon PWA.
+- `scripts/build-web.mjs`, `scripts/serve-dist-like-cloudflare-pages.mjs`, `scripts/generate-pwa-icons.mjs`; npm scripts build, serve, tunnel, deploy preview/prod (có `npm audit` trước prod).
+- `.gitignore`: chặn secret, `dist/`, `data-source/`, `*.zip`, native folders.
+
+#### Changed (lệch so với plan)
+- `+html.tsx` dùng `useServerDocumentContext()` để render `headNodes`/`bodyNodes` (yêu cầu SDK 58).
+- Hash inline script được thêm vào CSP tự động lúc build.
+- `navigateFallback` đổi từ `/index.html` sang `/`.
+- Thay gói `serve` bằng script giả lập Cloudflare Pages của dự án.
+
+#### Security
+- Importer chống zip-slip: liệt kê entry trước khi giải nén, từ chối đường dẫn tuyệt đối, drive letter, `..`, backslash; từ chối symlink sau giải nén; asset phải có sha256 trong `manifest.json`; `finally` luôn dọn thư mục tạm.
+
+### Phase 1 — Implemented, chờ QA iPad
+
+#### Added
+- **Content layer**: `content-loader`, `content-validator` (kiểm tay, không schema lib), `content-ref-resolver` (`prompts.*`, `sfx.*`, `item.audio`, `item.example.audio`).
+- **Audio 2 kênh** (`src/features/audio/`): sfx (chồng lên nhau) và voice (latest-wins, chuỗi clip cách 200 ms); generation token; `claim()` / `releaseIfOwner()` theo màn; backend `expo-audio` (native) và Web Audio (web, một `AudioContext` + buffer cache).
+- **Feedback** (`feedback-player.ts`): sfx của set, voice chọn `random_no_repeat`, trễ `voiceDelayMs` = 250 ms, hủy khi rời màn.
+- **Progress store v1** (`src/features/progress/`): zustand persist, key `abc-progress`; chuẩn hóa và sanitize; action `addProfile`, `selectProfile`, `recordItemAttempt`, `replaceAll`.
+- **Guarded storage read-only**: khi lỗi hydrate hoặc version mới hơn, ghi bị chặn; backup raw `abc-progress.backup.<ts>` (tối đa 5, không trùng bản mới nhất).
+- **Recovery screen**: khôi phục từ backup, dán JSON, "Bắt đầu lại" (từ chối nếu không có backup).
+- **Hydration gate**: timeout 3 s → màn recovery; banner "Cần cập nhật app" khi dữ liệu từ version mới.
+- **Golden fixture** `fixtures/progress-v1.json` + test lossless.
+- **Standalone guard** (web): chỉ cho chạy từ icon Màn hình chính; ngoài ra hiện "Mở app từ biểu tượng nhé!". Cho qua khi `__DEV__` hoặc `?debug=1`.
+- **Màn**: 01 Chào mừng (`/`), 02 Chọn bé (`/profiles`), 03 Trang chủ (`/home`), 04 Bản đồ chữ (`/letters`), 05 Học một chữ (`/letters/[id]`), bản đồ số (`/numbers`), 07 Học một số (`/numbers/[id]`), `/coming-soon` (placeholder cho màn chưa làm).
+- Test: 12 suite, 72 test (đo khi cập nhật docs, xem mục Verified).
+
+#### Fixed (từ code review lần 1 và re-review)
+- H1: focus màn dựa trên context router; màn mới push không bị màn cũ blur làm mất intro (claim/release theo token).
+- H2: parse/migrate lỗi không tạo profile mặc định; JSON hợp lệ nhưng sai shape vào recovery thay vì ghi đè.
+- H3: backup raw trước mọi `replaceAll`; lỗi quota hiện thông báo thay vì im lặng.
+- M1: chờ `resume()` tối đa 300 ms; không xếp hàng sfx để phát dồn sau này.
+- M2: `visibilitychange: hidden` và `pagehide` dừng toàn bộ audio.
+- M3: sanitize id lấy từ JSON thô trước khi chuẩn hóa.
+- M4: importer kiểm entry trước khi giải nén; regex sha256 16–64 hex; `finally` dọn tạm.
+- M5: đếm đối tượng dùng ref theo màn; grid có `key` theo item để reset đúng.
+- M6: dedupe backup so với bản mới nhất, giữ tối đa 5.
+- M7: trạng thái diag và hydration đọc bằng `useSyncExternalStore`; `useIsClient` cho UI chỉ client.
+- Re-review M-N1, M-N2, N3–N7: đã fix; review vòng 3 (`code-reviewer-261214-1453-phase-01-final-review`) xác nhận, 9.5/10 APPROVED.
+- R1 (review vòng 3): importer báo thiếu cả content JSON được manifest liệt kê.
+
+#### Known open
+- H1 chưa có test tích hợp hook + router; N8: `replaceAll` không chờ persist ghi xong (quota đầy có thể báo thành công).
+- R2 (→ P2): sfx đang chờ resume/decode có thể phát sau `stopAll()`. R3 (→ P5): `countRawProfiles` parse JSON lặp.
+- Ca voice bị cancel chưa có log `cancelled`, nên chưa kiểm tự động được.
+- Chưa test trên iPad Safari thật, chưa test PWA standalone thật, chưa có audio thật (smoke chỉ headless Chrome).
+
+### Changed — âm tap của nút
+- Thay tiếng click `sfx.tap` của gói nội dung bằng tiếng gõ phím mềm (90ms, peak 0.5) do app tự sinh: `assets/audio/ui/tap-soft.wav`, script `npm run sounds:ui`. Lookup chung `getAudioModule`; tải sẵn khi khởi động web; SW precache thêm `.wav`. Review 8.5/10; đã sửa docs + kiểm tham số script.
+
+### Verified (2026-12-14)
+- `npm test` (jest): 12 suite, 72/72 test pass. (retest 14:35 ghi 67, sau đó thêm test cho M-N2/N3; reviewer vòng 3 chạy lại xác nhận 72).
+- `npm run typecheck`: 0 lỗi.
+- `npm run lint` (expo lint): 0 error, 8 warning `require()` trong test (có chủ ý).
+- Smoke headless Chrome qua `serve:dist`: 38/38 check pass; 0 console error, 0 CSP violation (báo cáo tester retest 14:35).
+
+### Pending
+- Test Safari iPad (GO/NO-GO spike và QA Phase 1): chưa có kết quả.
+- Deploy preview: chờ token Cloudflare.
+- Figma MCP hết quota: màn 02–13 trong snapshot thiếu màu, font, variant.
+- Secret scan trước push đầu tiên.

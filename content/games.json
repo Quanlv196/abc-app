@@ -1,0 +1,236 @@
+{
+ "games": [
+  {
+   "id": "game-listen-choose-letter",
+   "type": "listen_choose",
+   "title": "Nghe và chọn chữ",
+   "itemType": "letter",
+   "pool": "learned",
+   "minPool": 3,
+   "choices": 3,
+   "rounds": 5,
+   "distractors": "confusableWith",
+   "starsPerRound": 1,
+   "promptSequence": [
+    "prompts.which-letter",
+    "item.audio"
+   ],
+   "feedback": {
+    "correct": "feedback.sets.correct",
+    "wrong": "feedback.sets.encourage",
+    "roundDone": "feedback.sets.lessonDone",
+    "legacyPrompts": {
+     "correct": [
+      "prompts.correct-1",
+      "prompts.correct-2",
+      "prompts.correct-3"
+     ],
+     "wrong": "prompts.try-again"
+    }
+   }
+  },
+  {
+   "id": "game-listen-choose-number",
+   "type": "listen_choose",
+   "title": "Nghe và chọn số",
+   "itemType": "number",
+   "pool": "learned",
+   "minPool": 3,
+   "choices": 3,
+   "rounds": 5,
+   "distractors": "confusableWith",
+   "starsPerRound": 1,
+   "promptSequence": [
+    "prompts.which-number",
+    "item.audio"
+   ],
+   "feedback": {
+    "correct": "feedback.sets.correct",
+    "wrong": "feedback.sets.encourage",
+    "roundDone": "feedback.sets.lessonDone",
+    "legacyPrompts": {
+     "correct": [
+      "prompts.correct-1",
+      "prompts.correct-2",
+      "prompts.correct-3"
+     ],
+     "wrong": "prompts.try-again"
+    }
+   }
+  },
+  {
+   "id": "game-count-choose",
+   "type": "count_choose",
+   "title": "Đếm và chọn",
+   "itemType": "number",
+   "range": [
+    1,
+    10
+   ],
+   "choices": 3,
+   "rounds": 5,
+   "objectSource": "countObject",
+   "starsPerRound": 1,
+   "promptSequence": [
+    "prompts.count-and-choose"
+   ],
+   "feedback": {
+    "correct": "feedback.sets.correct",
+    "wrong": "feedback.sets.encourage",
+    "roundDone": "feedback.sets.lessonDone",
+    "legacyPrompts": {
+     "correct": [
+      "prompts.correct-1",
+      "prompts.correct-2",
+      "prompts.correct-3"
+     ],
+     "wrong": "prompts.try-again"
+    }
+   }
+  },
+  {
+   "id": "game-trace-letter",
+   "type": "trace",
+   "title": "Tô chữ",
+   "itemType": "letter",
+   "pool": "current_lesson",
+   "case": [
+    "lower",
+    "upper"
+   ],
+   "rounds": 2,
+   "difficulty": "normal",
+   "config": "content/tracing.json",
+   "promptSequence": [
+    "prompts.trace-letter",
+    "item.audio"
+   ],
+   "feedback": {
+    "strokeDone": "sfx.star",
+    "correct": "feedback.sets.traceDone",
+    "wrong": "feedback.sets.encourage"
+   }
+  },
+  {
+   "id": "game-trace-number",
+   "type": "trace",
+   "title": "Tô số",
+   "itemType": "number",
+   "pool": "current_lesson",
+   "rounds": 2,
+   "difficulty": "normal",
+   "config": "content/tracing.json",
+   "promptSequence": [
+    "prompts.trace-number",
+    "item.audio"
+   ],
+   "feedback": {
+    "strokeDone": "sfx.star",
+    "correct": "feedback.sets.traceDone",
+    "wrong": "feedback.sets.encourage"
+   }
+  }
+ ],
+ "rewards": {
+  "see": "content/rewards.json",
+  "starsPerLesson": 3,
+  "stickerEveryStars": 10
+ },
+ "prompts": {
+  "welcome": {
+   "file": "assets/audio/prompts/welcome.mp3",
+   "text": "Chào mừng bé đến với Bé Vui Học!",
+   "duration": 2.8
+  },
+  "who-is-learning": {
+   "file": "assets/audio/prompts/who-is-learning.mp3",
+   "text": "Ai đang học đấy nhỉ?",
+   "duration": 1.67
+  },
+  "home-question": {
+   "file": "assets/audio/prompts/home-question.mp3",
+   "text": "Hôm nay mình học gì nào?",
+   "duration": 2.19
+  },
+  "tap-speaker": {
+   "file": "assets/audio/prompts/tap-speaker.mp3",
+   "text": "Chạm vào cái loa để nghe lại nhé!",
+   "duration": 2.46
+  },
+  "trace-letter": {
+   "file": "assets/audio/prompts/trace-letter.mp3",
+   "text": "Bé đặt ngón tay vào chấm xanh rồi tô theo nét chữ nhé.",
+   "duration": 4.28
+  },
+  "trace-number": {
+   "file": "assets/audio/prompts/trace-number.mp3",
+   "text": "Mình cùng tô số nào!",
+   "duration": 1.83
+  },
+  "which-letter": {
+   "file": "assets/audio/prompts/which-letter.mp3",
+   "text": "Chữ nào là",
+   "duration": 1.46
+  },
+  "which-number": {
+   "file": "assets/audio/prompts/which-number.mp3",
+   "text": "Số nào là",
+   "duration": 1.49
+  },
+  "count-and-choose": {
+   "file": "assets/audio/prompts/count-and-choose.mp3",
+   "text": "Đếm xem có bao nhiêu nhé!",
+   "duration": 1.96
+  },
+  "count-together": {
+   "file": "assets/audio/prompts/count-together.mp3",
+   "text": "Mình cùng đếm nào!",
+   "duration": 1.8
+  },
+  "correct-1": {
+   "file": "assets/audio/prompts/correct-1.mp3",
+   "text": "Đúng rồi!",
+   "duration": 1.12
+  },
+  "correct-2": {
+   "file": "assets/audio/prompts/correct-2.mp3",
+   "text": "Giỏi quá!",
+   "duration": 1.15
+  },
+  "correct-3": {
+   "file": "assets/audio/prompts/correct-3.mp3",
+   "text": "Bé làm tốt lắm!",
+   "duration": 1.7
+  },
+  "try-again": {
+   "file": "assets/audio/prompts/try-again.mp3",
+   "text": "Gần đúng rồi, bé thử lại nhé!",
+   "duration": 3.0
+  },
+  "lesson-done": {
+   "file": "assets/audio/prompts/lesson-done.mp3",
+   "text": "Hoàn thành rồi! Bé được ba ngôi sao.",
+   "duration": 4.18
+  },
+  "new-sticker": {
+   "file": "assets/audio/prompts/new-sticker.mp3",
+   "text": "Bé nhận được một sticker mới!",
+   "duration": 2.56
+  },
+  "time-up": {
+   "file": "assets/audio/prompts/time-up.mp3",
+   "text": "Hết giờ học hôm nay rồi. Mình nghỉ ngơi thôi!",
+   "duration": 4.55
+  },
+  "letter-is": {
+   "file": "assets/audio/prompts/letter-is.mp3",
+   "text": "Đây là chữ",
+   "duration": 1.49
+  },
+  "number-is": {
+   "file": "assets/audio/prompts/number-is.mp3",
+   "text": "Đây là số",
+   "duration": 1.49
+  }
+ }
+}

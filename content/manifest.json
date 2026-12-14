@@ -1,0 +1,1659 @@
+{
+ "contentVersion": "1.3.0",
+ "generatedAt": "2026-12-11T10:16:13Z",
+ "locale": "vi-VN",
+ "voice": {
+  "engine": "edge-tts (dịch vụ đọc của Microsoft Edge, miễn phí)",
+  "name": "vi-VN-HoaiMyNeural",
+  "accent": "Miền Bắc",
+  "gender": "nữ",
+  "speed": "chậm hơn bình thường 10–35%",
+  "method": "âm chữ đơn lẻ được đọc trong câu rồi cắt riêng để giữ đúng thanh điệu"
+ },
+ "audioFormat": {
+  "container": "mp3",
+  "codec": "MPEG-1 Layer III",
+  "sampleRate": 44100,
+  "channels": 1,
+  "bitrate": "96k CBR",
+  "loudness": "-16 LUFS integrated, true peak -1.5 dBTP",
+  "silence": "trimmed, 150 ms padding at start and end"
+ },
+ "imageFormat": {
+  "svg": "512x512 viewBox, transparent background, flat style, shared palette, ground shadow, 40 px safe margin",
+  "png": "512x512 RGBA, rendered from the SVG"
+ },
+ "counts": {
+  "letters": 29,
+  "numbers": 11,
+  "prompts": 19,
+  "audioFiles": 163,
+  "images": 29,
+  "stickers": 35,
+  "feedbackImages": 10,
+  "badges": 5,
+  "sfx": 10,
+  "feedbackVoices": 30,
+  "stickerNameVoices": 35,
+  "traceStrokes": 137
+ },
+ "content": [
+  "content/letters.json",
+  "content/numbers.json",
+  "content/games.json",
+  "content/rewards.json",
+  "content/feedback.json",
+  "content/collection.json",
+  "content/tracing.json"
+ ],
+ "files": [
+  {
+   "path": "assets/audio/feedback/ba-sao.mp3",
+   "bytes": 27162,
+   "sha256": "c3e0bc3536fc7d40"
+  },
+  {
+   "path": "assets/audio/feedback/bai-dau-tien.mp3",
+   "bytes": 31865,
+   "sha256": "8654c18839c012c1"
+  },
+  {
+   "path": "assets/audio/feedback/ca-bang-chu.mp3",
+   "bytes": 32805,
+   "sha256": "43f0eb9dde31e64e"
+  },
+  {
+   "path": "assets/audio/feedback/chinh-xac.mp3",
+   "bytes": 21207,
+   "sha256": "6a1d5bece6a3cfd4"
+  },
+  {
+   "path": "assets/audio/feedback/choi-tiep.mp3",
+   "bytes": 26849,
+   "sha256": "4288e860285a61a8"
+  },
+  {
+   "path": "assets/audio/feedback/co-len.mp3",
+   "bytes": 19953,
+   "sha256": "a9cccc6d399c8093"
+  },
+  {
+   "path": "assets/audio/feedback/du-bo.mp3",
+   "bytes": 35626,
+   "sha256": "afd426b54830f40d"
+  },
+  {
+   "path": "assets/audio/feedback/dung-roi.mp3",
+   "bytes": 17445,
+   "sha256": "6fa4103a582941ba"
+  },
+  {
+   "path": "assets/audio/feedback/gan-dung-roi.mp3",
+   "bytes": 33745,
+   "sha256": "238238ea53ae5509"
+  },
+  {
+   "path": "assets/audio/feedback/gioi-qua.mp3",
+   "bytes": 17445,
+   "sha256": "eeb5d652a6793d0b"
+  },
+  {
+   "path": "assets/audio/feedback/hai-sao.mp3",
+   "bytes": 24968,
+   "sha256": "6f5aa3a1b7f8bfc9"
+  },
+  {
+   "path": "assets/audio/feedback/hoan-ho.mp3",
+   "bytes": 36567,
+   "sha256": "faa7b5a451629017"
+  },
+  {
+   "path": "assets/audio/feedback/hoan-thanh.mp3",
+   "bytes": 43776,
+   "sha256": "8efedc608563ed70"
+  },
+  {
+   "path": "assets/audio/feedback/khong-sao.mp3",
+   "bytes": 36253,
+   "sha256": "a28ef165e02ca918"
+  },
+  {
+   "path": "assets/audio/feedback/lam-tot-lam.mp3",
+   "bytes": 23714,
+   "sha256": "a5b2c0d7f885ad94"
+  },
+  {
+   "path": "assets/audio/feedback/mot-sao.mp3",
+   "bytes": 26849,
+   "sha256": "e2221684be2a4961"
+  },
+  {
+   "path": "assets/audio/feedback/muoi-chu.mp3",
+   "bytes": 31865,
+   "sha256": "13cf3dbe25d88b81"
+  },
+  {
+   "path": "assets/audio/feedback/nam-ngay.mp3",
+   "bytes": 40015,
+   "sha256": "a26f9ebe16f1635d"
+  },
+  {
+   "path": "assets/audio/feedback/nghe-ky.mp3",
+   "bytes": 28103,
+   "sha256": "f0294d71b81f0287"
+  },
+  {
+   "path": "assets/audio/feedback/nhin-ky.mp3",
+   "bytes": 26222,
+   "sha256": "c157ed800142b706"
+  },
+  {
+   "path": "assets/audio/feedback/quay-lai.mp3",
+   "bytes": 27476,
+   "sha256": "da7e4c29a32c0a7a"
+  },
+  {
+   "path": "assets/audio/feedback/sap-co-sticker.mp3",
+   "bytes": 46911,
+   "sha256": "eb1967867ae67d00"
+  },
+  {
+   "path": "assets/audio/feedback/sap-duoc-roi.mp3",
+   "bytes": 19953,
+   "sha256": "6c934d29e46b540e"
+  },
+  {
+   "path": "assets/audio/feedback/sieu-qua.mp3",
+   "bytes": 17131,
+   "sha256": "46fbc35338899358"
+  },
+  {
+   "path": "assets/audio/feedback/so-0-10.mp3",
+   "bytes": 40642,
+   "sha256": "452cce44864812af"
+  },
+  {
+   "path": "assets/audio/feedback/sticker-moi.mp3",
+   "bytes": 30297,
+   "sha256": "f5dfe36c0834cdfd"
+  },
+  {
+   "path": "assets/audio/feedback/thong-minh.mp3",
+   "bytes": 23087,
+   "sha256": "9d9d02c6e6ad7ed1"
+  },
+  {
+   "path": "assets/audio/feedback/tram-sao.mp3",
+   "bytes": 32491,
+   "sha256": "785d9c9c0973e195"
+  },
+  {
+   "path": "assets/audio/feedback/tuyet-voi.mp3",
+   "bytes": 16505,
+   "sha256": "226b200e63cf795d"
+  },
+  {
+   "path": "assets/audio/feedback/xem-bo-suu-tap.mp3",
+   "bytes": 42836,
+   "sha256": "3e7985415c1ad015"
+  },
+  {
+   "path": "assets/audio/letters/a.mp3",
+   "bytes": 19012,
+   "sha256": "548be4898d327813"
+  },
+  {
+   "path": "assets/audio/letters/aa.mp3",
+   "bytes": 19012,
+   "sha256": "1b0737fc9e298a06"
+  },
+  {
+   "path": "assets/audio/letters/aw.mp3",
+   "bytes": 19012,
+   "sha256": "acb8d869a6a3f105"
+  },
+  {
+   "path": "assets/audio/letters/b.mp3",
+   "bytes": 19012,
+   "sha256": "6ce7c0aee9118f02"
+  },
+  {
+   "path": "assets/audio/letters/c.mp3",
+   "bytes": 19012,
+   "sha256": "55599d406450f926"
+  },
+  {
+   "path": "assets/audio/letters/d.mp3",
+   "bytes": 19326,
+   "sha256": "13c8b6830e229fe5"
+  },
+  {
+   "path": "assets/audio/letters/dd.mp3",
+   "bytes": 19012,
+   "sha256": "c7edf43ccef5ac74"
+  },
+  {
+   "path": "assets/audio/letters/e.mp3",
+   "bytes": 19012,
+   "sha256": "15e16bd1810d7159"
+  },
+  {
+   "path": "assets/audio/letters/ee.mp3",
+   "bytes": 19639,
+   "sha256": "4ce4e7efa84a8870"
+  },
+  {
+   "path": "assets/audio/letters/g.mp3",
+   "bytes": 19012,
+   "sha256": "6a8baa1069bd342c"
+  },
+  {
+   "path": "assets/audio/letters/h.mp3",
+   "bytes": 17758,
+   "sha256": "59ac497903da14c8"
+  },
+  {
+   "path": "assets/audio/letters/i.mp3",
+   "bytes": 19012,
+   "sha256": "dd58244851cb0634"
+  },
+  {
+   "path": "assets/audio/letters/k.mp3",
+   "bytes": 19326,
+   "sha256": "b54e7931c9b274eb"
+  },
+  {
+   "path": "assets/audio/letters/l.mp3",
+   "bytes": 19639,
+   "sha256": "74d0ee9114ec05f1"
+  },
+  {
+   "path": "assets/audio/letters/m.mp3",
+   "bytes": 19953,
+   "sha256": "ed473c4e7ac82142"
+  },
+  {
+   "path": "assets/audio/letters/n.mp3",
+   "bytes": 19953,
+   "sha256": "60dec0cdfb57ac76"
+  },
+  {
+   "path": "assets/audio/letters/o.mp3",
+   "bytes": 18699,
+   "sha256": "4df5faa03f4e4880"
+  },
+  {
+   "path": "assets/audio/letters/oo.mp3",
+   "bytes": 19639,
+   "sha256": "b1c96f075b35b6ae"
+  },
+  {
+   "path": "assets/audio/letters/ow.mp3",
+   "bytes": 18385,
+   "sha256": "4556280ba68ca076"
+  },
+  {
+   "path": "assets/audio/letters/p.mp3",
+   "bytes": 17758,
+   "sha256": "c5efad02108fcce4"
+  },
+  {
+   "path": "assets/audio/letters/q.mp3",
+   "bytes": 14624,
+   "sha256": "574ff81c3fa13fd7"
+  },
+  {
+   "path": "assets/audio/letters/r.mp3",
+   "bytes": 19326,
+   "sha256": "540cb2e8d430b1d5"
+  },
+  {
+   "path": "assets/audio/letters/s.mp3",
+   "bytes": 18699,
+   "sha256": "9a24bf1acfdd0228"
+  },
+  {
+   "path": "assets/audio/letters/t.mp3",
+   "bytes": 18699,
+   "sha256": "4b7abeb262dbca33"
+  },
+  {
+   "path": "assets/audio/letters/u.mp3",
+   "bytes": 17758,
+   "sha256": "18626105a952a6bc"
+  },
+  {
+   "path": "assets/audio/letters/uw.mp3",
+   "bytes": 17758,
+   "sha256": "12a01025a1d196d2"
+  },
+  {
+   "path": "assets/audio/letters/v.mp3",
+   "bytes": 19326,
+   "sha256": "2e4285462c851f5e"
+  },
+  {
+   "path": "assets/audio/letters/x.mp3",
+   "bytes": 18699,
+   "sha256": "a92fa22a46f46b72"
+  },
+  {
+   "path": "assets/audio/letters/y.mp3",
+   "bytes": 24655,
+   "sha256": "453a593e2bb9bf15"
+  },
+  {
+   "path": "assets/audio/numbers/0.mp3",
+   "bytes": 15564,
+   "sha256": "d83ec48c656be814"
+  },
+  {
+   "path": "assets/audio/numbers/1.mp3",
+   "bytes": 15564,
+   "sha256": "73f9f4988b852ccb"
+  },
+  {
+   "path": "assets/audio/numbers/10.mp3",
+   "bytes": 17445,
+   "sha256": "6e4c72f5d1102126"
+  },
+  {
+   "path": "assets/audio/numbers/2.mp3",
+   "bytes": 16818,
+   "sha256": "7358e8e1ba99a005"
+  },
+  {
+   "path": "assets/audio/numbers/3.mp3",
+   "bytes": 16818,
+   "sha256": "809d17b881fe7910"
+  },
+  {
+   "path": "assets/audio/numbers/4.mp3",
+   "bytes": 16505,
+   "sha256": "ed873c99b671e023"
+  },
+  {
+   "path": "assets/audio/numbers/5.mp3",
+   "bytes": 16818,
+   "sha256": "d27aeaa73856fb3f"
+  },
+  {
+   "path": "assets/audio/numbers/6.mp3",
+   "bytes": 16505,
+   "sha256": "1372a69f4dd37c15"
+  },
+  {
+   "path": "assets/audio/numbers/7.mp3",
+   "bytes": 17758,
+   "sha256": "6009aec68472e3ae"
+  },
+  {
+   "path": "assets/audio/numbers/8.mp3",
+   "bytes": 16191,
+   "sha256": "cd361f4e174a5be9"
+  },
+  {
+   "path": "assets/audio/numbers/9.mp3",
+   "bytes": 15878,
+   "sha256": "e48e8b34cece6480"
+  },
+  {
+   "path": "assets/audio/prompts/correct-1.mp3",
+   "bytes": 19639,
+   "sha256": "34239fa86b198129"
+  },
+  {
+   "path": "assets/audio/prompts/correct-2.mp3",
+   "bytes": 19953,
+   "sha256": "3ae13f942972e259"
+  },
+  {
+   "path": "assets/audio/prompts/correct-3.mp3",
+   "bytes": 26536,
+   "sha256": "4aa71a46f9d6d7b8"
+  },
+  {
+   "path": "assets/audio/prompts/count-and-choose.mp3",
+   "bytes": 29670,
+   "sha256": "75471ffdeb2947ab"
+  },
+  {
+   "path": "assets/audio/prompts/count-together.mp3",
+   "bytes": 27789,
+   "sha256": "211bc25764671be0"
+  },
+  {
+   "path": "assets/audio/prompts/home-question.mp3",
+   "bytes": 32491,
+   "sha256": "822e3930392e4271"
+  },
+  {
+   "path": "assets/audio/prompts/lesson-done.mp3",
+   "bytes": 56315,
+   "sha256": "9af33bfc22237c82"
+  },
+  {
+   "path": "assets/audio/prompts/letter-is.mp3",
+   "bytes": 24028,
+   "sha256": "ba352ddc0ca81ed1"
+  },
+  {
+   "path": "assets/audio/prompts/new-sticker.mp3",
+   "bytes": 36880,
+   "sha256": "4c762037466215b7"
+  },
+  {
+   "path": "assets/audio/prompts/number-is.mp3",
+   "bytes": 24028,
+   "sha256": "7cbe4f4d72b1e9e2"
+  },
+  {
+   "path": "assets/audio/prompts/tap-speaker.mp3",
+   "bytes": 35626,
+   "sha256": "3a6b7004637bb927"
+  },
+  {
+   "path": "assets/audio/prompts/time-up.mp3",
+   "bytes": 60704,
+   "sha256": "1dcd6e7c0d858077"
+  },
+  {
+   "path": "assets/audio/prompts/trace-letter.mp3",
+   "bytes": 57569,
+   "sha256": "994ee78e144bd18f"
+  },
+  {
+   "path": "assets/audio/prompts/trace-number.mp3",
+   "bytes": 28103,
+   "sha256": "6499e91cb55e051e"
+  },
+  {
+   "path": "assets/audio/prompts/try-again.mp3",
+   "bytes": 42209,
+   "sha256": "278e8c257745467a"
+  },
+  {
+   "path": "assets/audio/prompts/welcome.mp3",
+   "bytes": 39701,
+   "sha256": "950500ecf20375d6"
+  },
+  {
+   "path": "assets/audio/prompts/which-letter.mp3",
+   "bytes": 23714,
+   "sha256": "5815588a9217c6e3"
+  },
+  {
+   "path": "assets/audio/prompts/which-number.mp3",
+   "bytes": 24028,
+   "sha256": "f9c4e4af405a653c"
+  },
+  {
+   "path": "assets/audio/prompts/who-is-learning.mp3",
+   "bytes": 26222,
+   "sha256": "9d10420b6b89b7fb"
+  },
+  {
+   "path": "assets/audio/sfx/confetti.mp3",
+   "bytes": 13997,
+   "sha256": "a9aebd4e6e1f2765"
+  },
+  {
+   "path": "assets/audio/sfx/correct.mp3",
+   "bytes": 18385,
+   "sha256": "d90903939b7387ad"
+  },
+  {
+   "path": "assets/audio/sfx/hint.mp3",
+   "bytes": 13683,
+   "sha256": "e5e28f5658061c3d"
+  },
+  {
+   "path": "assets/audio/sfx/lesson-complete.mp3",
+   "bytes": 40328,
+   "sha256": "d3fd824e125d0add"
+  },
+  {
+   "path": "assets/audio/sfx/page-flip.mp3",
+   "bytes": 8981,
+   "sha256": "00dc9fa6ddca4cb3"
+  },
+  {
+   "path": "assets/audio/sfx/star.mp3",
+   "bytes": 14937,
+   "sha256": "72f79be95365792d"
+  },
+  {
+   "path": "assets/audio/sfx/sticker-unlock.mp3",
+   "bytes": 29984,
+   "sha256": "c7589bb7a809c6fb"
+  },
+  {
+   "path": "assets/audio/sfx/tap.mp3",
+   "bytes": 8668,
+   "sha256": "e49fd71ead6c466e"
+  },
+  {
+   "path": "assets/audio/sfx/trace-done.mp3",
+   "bytes": 13370,
+   "sha256": "96c85710d3e12725"
+  },
+  {
+   "path": "assets/audio/sfx/wrong-soft.mp3",
+   "bytes": 13370,
+   "sha256": "6e75eea6ebbf9656"
+  },
+  {
+   "path": "assets/audio/stickers/ao.mp3",
+   "bytes": 23087,
+   "sha256": "c331d79e15dcff30"
+  },
+  {
+   "path": "assets/audio/stickers/bong-hoa.mp3",
+   "bytes": 24655,
+   "sha256": "1f8e8fc46bb05aa7"
+  },
+  {
+   "path": "assets/audio/stickers/cai-am.mp3",
+   "bytes": 24655,
+   "sha256": "465f94f186f26dd1"
+  },
+  {
+   "path": "assets/audio/stickers/cai-no.mp3",
+   "bytes": 24655,
+   "sha256": "4ff04e7acd70cc64"
+  },
+  {
+   "path": "assets/audio/stickers/cai-o.mp3",
+   "bytes": 24341,
+   "sha256": "8608dfe9c807ba2c"
+  },
+  {
+   "path": "assets/audio/stickers/cau-vong.mp3",
+   "bytes": 22774,
+   "sha256": "643b69183ee6864a"
+  },
+  {
+   "path": "assets/audio/stickers/cay-nam.mp3",
+   "bytes": 24028,
+   "sha256": "c6b32c17b9346dea"
+  },
+  {
+   "path": "assets/audio/stickers/chiec-la.mp3",
+   "bytes": 20266,
+   "sha256": "903db761fd5c1531"
+  },
+  {
+   "path": "assets/audio/stickers/con-ca.mp3",
+   "bytes": 21833,
+   "sha256": "c6fb5260015578a0"
+  },
+  {
+   "path": "assets/audio/stickers/con-cu.mp3",
+   "bytes": 23714,
+   "sha256": "e9dbe1f7965b5a32"
+  },
+  {
+   "path": "assets/audio/stickers/con-ech.mp3",
+   "bytes": 24028,
+   "sha256": "5e8472b419738b73"
+  },
+  {
+   "path": "assets/audio/stickers/con-ga.mp3",
+   "bytes": 25595,
+   "sha256": "05123caf9696883c"
+  },
+  {
+   "path": "assets/audio/stickers/con-meo.mp3",
+   "bytes": 22774,
+   "sha256": "d714028fbb63df20"
+  },
+  {
+   "path": "assets/audio/stickers/con-ong.mp3",
+   "bytes": 20266,
+   "sha256": "db21b7eeb1ca5c87"
+  },
+  {
+   "path": "assets/audio/stickers/con-rua.mp3",
+   "bytes": 24028,
+   "sha256": "9ae11eab67cf9943"
+  },
+  {
+   "path": "assets/audio/stickers/con-voi.mp3",
+   "bytes": 22460,
+   "sha256": "5d4553f2afc5a7a7"
+  },
+  {
+   "path": "assets/audio/stickers/cuc-pin.mp3",
+   "bytes": 24968,
+   "sha256": "1a11ca4d8a677aa2"
+  },
+  {
+   "path": "assets/audio/stickers/cup-vang.mp3",
+   "bytes": 20580,
+   "sha256": "41b68d5ffb0d6d38"
+  },
+  {
+   "path": "assets/audio/stickers/dong-ho.mp3",
+   "bytes": 22774,
+   "sha256": "2046150eae237d05"
+  },
+  {
+   "path": "assets/audio/stickers/dua-hau.mp3",
+   "bytes": 24968,
+   "sha256": "acb52360b66f93ae"
+  },
+  {
+   "path": "assets/audio/stickers/em-be.mp3",
+   "bytes": 22774,
+   "sha256": "1b3a05dd06b3b63e"
+  },
+  {
+   "path": "assets/audio/stickers/hon-bi.mp3",
+   "bytes": 26849,
+   "sha256": "966101c4fdab13eb"
+  },
+  {
+   "path": "assets/audio/stickers/huy-chuong.mp3",
+   "bytes": 23714,
+   "sha256": "21dcb84b9a2bd775"
+  },
+  {
+   "path": "assets/audio/stickers/mat-trang.mp3",
+   "bytes": 20266,
+   "sha256": "e273b5516d690a5c"
+  },
+  {
+   "path": "assets/audio/stickers/may-bay.mp3",
+   "bytes": 24655,
+   "sha256": "334722860be2331f"
+  },
+  {
+   "path": "assets/audio/stickers/ngoi-sao.mp3",
+   "bytes": 24968,
+   "sha256": "14f01dce7595f3b0"
+  },
+  {
+   "path": "assets/audio/stickers/qua-bong.mp3",
+   "bytes": 23714,
+   "sha256": "9a26ef228007c8ea"
+  },
+  {
+   "path": "assets/audio/stickers/qua-tao.mp3",
+   "bytes": 21520,
+   "sha256": "5c5ea6bf41049cb8"
+  },
+  {
+   "path": "assets/audio/stickers/qua-trung.mp3",
+   "bytes": 24655,
+   "sha256": "9f52b37b9308104c"
+  },
+  {
+   "path": "assets/audio/stickers/que-kem.mp3",
+   "bytes": 21833,
+   "sha256": "4a2cc2c89a469a40"
+  },
+  {
+   "path": "assets/audio/stickers/tau-thuy.mp3",
+   "bytes": 24028,
+   "sha256": "2723cc5494b1aeb7"
+  },
+  {
+   "path": "assets/audio/stickers/ten-lua.mp3",
+   "bytes": 24655,
+   "sha256": "68ac3613d3ea1284"
+  },
+  {
+   "path": "assets/audio/stickers/trai-tim.mp3",
+   "bytes": 23401,
+   "sha256": "996cd08d48526dd1"
+  },
+  {
+   "path": "assets/audio/stickers/vuong-mien.mp3",
+   "bytes": 20893,
+   "sha256": "dcc1b573b32deb2b"
+  },
+  {
+   "path": "assets/audio/stickers/xe-o-to.mp3",
+   "bytes": 24341,
+   "sha256": "efcb6a17454782d3"
+  },
+  {
+   "path": "assets/audio/words/bong-hoa.mp3",
+   "bytes": 21207,
+   "sha256": "791cef53c558ebcb"
+  },
+  {
+   "path": "assets/audio/words/cai-am.mp3",
+   "bytes": 19326,
+   "sha256": "317f4a5b3a23f65c"
+  },
+  {
+   "path": "assets/audio/words/cai-ao.mp3",
+   "bytes": 19953,
+   "sha256": "f076eb9dcaebfff6"
+  },
+  {
+   "path": "assets/audio/words/cai-no.mp3",
+   "bytes": 20580,
+   "sha256": "b0d8a2715f94e6d8"
+  },
+  {
+   "path": "assets/audio/words/cai-o.mp3",
+   "bytes": 19639,
+   "sha256": "954286ed16a752d4"
+  },
+  {
+   "path": "assets/audio/words/cay-kem.mp3",
+   "bytes": 18385,
+   "sha256": "fdfe85fa722ca8ca"
+  },
+  {
+   "path": "assets/audio/words/cay-nam.mp3",
+   "bytes": 19953,
+   "sha256": "4dfe1e9b09e2581c"
+  },
+  {
+   "path": "assets/audio/words/chiec-la.mp3",
+   "bytes": 19326,
+   "sha256": "9946d4ed644f4c65"
+  },
+  {
+   "path": "assets/audio/words/con-ca.mp3",
+   "bytes": 20580,
+   "sha256": "5a2143640272004c"
+  },
+  {
+   "path": "assets/audio/words/con-cu.mp3",
+   "bytes": 19953,
+   "sha256": "25acd7240b62c21d"
+  },
+  {
+   "path": "assets/audio/words/con-ech.mp3",
+   "bytes": 19012,
+   "sha256": "924e559463676826"
+  },
+  {
+   "path": "assets/audio/words/con-ga.mp3",
+   "bytes": 20893,
+   "sha256": "9aa12c364e636b26"
+  },
+  {
+   "path": "assets/audio/words/con-meo.mp3",
+   "bytes": 20580,
+   "sha256": "2ca2b2d6a57f1a51"
+  },
+  {
+   "path": "assets/audio/words/con-ong.mp3",
+   "bytes": 19953,
+   "sha256": "e48235e184c440e6"
+  },
+  {
+   "path": "assets/audio/words/con-rua.mp3",
+   "bytes": 20893,
+   "sha256": "4098db4e1fb4c496"
+  },
+  {
+   "path": "assets/audio/words/con-voi.mp3",
+   "bytes": 20580,
+   "sha256": "45e8be56a668674f"
+  },
+  {
+   "path": "assets/audio/words/cuc-pin.mp3",
+   "bytes": 19326,
+   "sha256": "b64f25460c4d511b"
+  },
+  {
+   "path": "assets/audio/words/dong-ho.mp3",
+   "bytes": 21207,
+   "sha256": "6beadf6cf823c22d"
+  },
+  {
+   "path": "assets/audio/words/dua-hau.mp3",
+   "bytes": 19326,
+   "sha256": "96f357d3ca07eedf"
+  },
+  {
+   "path": "assets/audio/words/em-be.mp3",
+   "bytes": 19639,
+   "sha256": "5801faf97f08cb4d"
+  },
+  {
+   "path": "assets/audio/words/hon-bi.mp3",
+   "bytes": 20580,
+   "sha256": "19b10b37677661c4"
+  },
+  {
+   "path": "assets/audio/words/mat-trang.mp3",
+   "bytes": 20266,
+   "sha256": "ed08e36a9266bbdc"
+  },
+  {
+   "path": "assets/audio/words/may-bay.mp3",
+   "bytes": 19953,
+   "sha256": "ec20a07b4f515432"
+  },
+  {
+   "path": "assets/audio/words/ngoi-sao.mp3",
+   "bytes": 20266,
+   "sha256": "14bd3168235a8c09"
+  },
+  {
+   "path": "assets/audio/words/qua-bong.mp3",
+   "bytes": 20266,
+   "sha256": "ab90c43ce5bef656"
+  },
+  {
+   "path": "assets/audio/words/qua-tao.mp3",
+   "bytes": 20580,
+   "sha256": "bd66be814e848ef1"
+  },
+  {
+   "path": "assets/audio/words/qua-trung.mp3",
+   "bytes": 20266,
+   "sha256": "d2d933e86cef4a17"
+  },
+  {
+   "path": "assets/audio/words/tau-thuy.mp3",
+   "bytes": 21207,
+   "sha256": "50e343888a37e092"
+  },
+  {
+   "path": "assets/audio/words/xe-o-to.mp3",
+   "bytes": 23714,
+   "sha256": "591628ba81884e4a"
+  },
+  {
+   "path": "assets/images/badges/co-len-nao.png",
+   "bytes": 19396,
+   "sha256": "38b92681584ed129"
+  },
+  {
+   "path": "assets/images/badges/co-len-nao.svg",
+   "bytes": 19201,
+   "sha256": "dbe9a711d7ffe60a"
+  },
+  {
+   "path": "assets/images/badges/dung-roi.png",
+   "bytes": 20110,
+   "sha256": "e36b9bd696eb42f6"
+  },
+  {
+   "path": "assets/images/badges/dung-roi.svg",
+   "bytes": 18503,
+   "sha256": "9f4a8b0d2212345d"
+  },
+  {
+   "path": "assets/images/badges/gioi-qua.png",
+   "bytes": 18148,
+   "sha256": "08ddc18235f2e779"
+  },
+  {
+   "path": "assets/images/badges/gioi-qua.svg",
+   "bytes": 18183,
+   "sha256": "28d6f29e62576ddd"
+  },
+  {
+   "path": "assets/images/badges/hoan-thanh.png",
+   "bytes": 18899,
+   "sha256": "75b15427b66790d4"
+  },
+  {
+   "path": "assets/images/badges/hoan-thanh.svg",
+   "bytes": 27414,
+   "sha256": "a07f15178912085c"
+  },
+  {
+   "path": "assets/images/badges/tuyet-voi.png",
+   "bytes": 18778,
+   "sha256": "d9554518a65e2cd8"
+  },
+  {
+   "path": "assets/images/badges/tuyet-voi.svg",
+   "bytes": 18781,
+   "sha256": "df84a850f1ae4947"
+  },
+  {
+   "path": "assets/images/feedback/confetti-burst.png",
+   "bytes": 24119,
+   "sha256": "803300264d74ee2b"
+  },
+  {
+   "path": "assets/images/feedback/confetti-burst.svg",
+   "bytes": 11256,
+   "sha256": "415a60da28eb52c2"
+  },
+  {
+   "path": "assets/images/feedback/mascot-cheer.png",
+   "bytes": 28918,
+   "sha256": "155f57e2a0b648ef"
+  },
+  {
+   "path": "assets/images/feedback/mascot-cheer.svg",
+   "bytes": 9032,
+   "sha256": "eed34bfa0f3f21e4"
+  },
+  {
+   "path": "assets/images/feedback/mascot-encourage.png",
+   "bytes": 28012,
+   "sha256": "d5f73665113830a7"
+  },
+  {
+   "path": "assets/images/feedback/mascot-encourage.svg",
+   "bytes": 8870,
+   "sha256": "6eaa6ab40a58e372"
+  },
+  {
+   "path": "assets/images/feedback/mascot-happy.png",
+   "bytes": 30336,
+   "sha256": "46a716dc3247e2ab"
+  },
+  {
+   "path": "assets/images/feedback/mascot-happy.svg",
+   "bytes": 9126,
+   "sha256": "487d2673b43d6844"
+  },
+  {
+   "path": "assets/images/feedback/mascot-sleep.png",
+   "bytes": 26275,
+   "sha256": "72902903d099c6c4"
+  },
+  {
+   "path": "assets/images/feedback/mascot-sleep.svg",
+   "bytes": 10189,
+   "sha256": "c28741a07e155525"
+  },
+  {
+   "path": "assets/images/feedback/mascot-thinking.png",
+   "bytes": 31883,
+   "sha256": "9040784610a32000"
+  },
+  {
+   "path": "assets/images/feedback/mascot-thinking.svg",
+   "bytes": 10352,
+   "sha256": "1952ecc03ac43297"
+  },
+  {
+   "path": "assets/images/feedback/mascot-wave.png",
+   "bytes": 29170,
+   "sha256": "93c12cef4ff0ac3d"
+  },
+  {
+   "path": "assets/images/feedback/mascot-wave.svg",
+   "bytes": 8935,
+   "sha256": "fc4f654226c9ba42"
+  },
+  {
+   "path": "assets/images/feedback/stars-1.png",
+   "bytes": 31597,
+   "sha256": "e747b8743373bf4a"
+  },
+  {
+   "path": "assets/images/feedback/stars-1.svg",
+   "bytes": 8545,
+   "sha256": "6a175f98acd640dd"
+  },
+  {
+   "path": "assets/images/feedback/stars-2.png",
+   "bytes": 32092,
+   "sha256": "6ad4f277273d144f"
+  },
+  {
+   "path": "assets/images/feedback/stars-2.svg",
+   "bytes": 8545,
+   "sha256": "d8ea577f4f8ec3ba"
+  },
+  {
+   "path": "assets/images/feedback/stars-3.png",
+   "bytes": 27621,
+   "sha256": "420f99179f171f18"
+  },
+  {
+   "path": "assets/images/feedback/stars-3.svg",
+   "bytes": 8545,
+   "sha256": "d616a44295ca4735"
+  },
+  {
+   "path": "assets/images/words/ao.png",
+   "bytes": 14924,
+   "sha256": "4b467aab158f685b"
+  },
+  {
+   "path": "assets/images/words/ao.svg",
+   "bytes": 8344,
+   "sha256": "45617ee205b4df6c"
+  },
+  {
+   "path": "assets/images/words/bong-hoa.png",
+   "bytes": 21728,
+   "sha256": "419b8374a2459024"
+  },
+  {
+   "path": "assets/images/words/bong-hoa.svg",
+   "bytes": 8861,
+   "sha256": "a89fdfc98bbd594a"
+  },
+  {
+   "path": "assets/images/words/cai-am.png",
+   "bytes": 23430,
+   "sha256": "a1780b48473bde64"
+  },
+  {
+   "path": "assets/images/words/cai-am.svg",
+   "bytes": 8849,
+   "sha256": "16cf2e139aa24786"
+  },
+  {
+   "path": "assets/images/words/cai-no.png",
+   "bytes": 21574,
+   "sha256": "110abfd1ab740c11"
+  },
+  {
+   "path": "assets/images/words/cai-no.svg",
+   "bytes": 8454,
+   "sha256": "97442c341102beb1"
+  },
+  {
+   "path": "assets/images/words/cai-o.png",
+   "bytes": 21576,
+   "sha256": "2461dce781b8a85a"
+  },
+  {
+   "path": "assets/images/words/cai-o.svg",
+   "bytes": 8402,
+   "sha256": "b06841c41383bfc3"
+  },
+  {
+   "path": "assets/images/words/cay-nam.png",
+   "bytes": 20684,
+   "sha256": "474d430b90377f11"
+  },
+  {
+   "path": "assets/images/words/cay-nam.svg",
+   "bytes": 8704,
+   "sha256": "bb47f81954bc17ee"
+  },
+  {
+   "path": "assets/images/words/chiec-la.png",
+   "bytes": 24102,
+   "sha256": "f464fbbe2ce9c3ab"
+  },
+  {
+   "path": "assets/images/words/chiec-la.svg",
+   "bytes": 8310,
+   "sha256": "594c2c23e233f65c"
+  },
+  {
+   "path": "assets/images/words/con-ca.png",
+   "bytes": 22027,
+   "sha256": "bcc07bbbdf7204f2"
+  },
+  {
+   "path": "assets/images/words/con-ca.svg",
+   "bytes": 8495,
+   "sha256": "d2d7817ee4132d25"
+  },
+  {
+   "path": "assets/images/words/con-cu.png",
+   "bytes": 27516,
+   "sha256": "fca334b936e6b942"
+  },
+  {
+   "path": "assets/images/words/con-cu.svg",
+   "bytes": 8655,
+   "sha256": "6fbd09efa77cd2c6"
+  },
+  {
+   "path": "assets/images/words/con-ech.png",
+   "bytes": 26812,
+   "sha256": "4f6638c869d68551"
+  },
+  {
+   "path": "assets/images/words/con-ech.svg",
+   "bytes": 8724,
+   "sha256": "0860002683324dac"
+  },
+  {
+   "path": "assets/images/words/con-ga.png",
+   "bytes": 25935,
+   "sha256": "41af9893f387c0a0"
+  },
+  {
+   "path": "assets/images/words/con-ga.svg",
+   "bytes": 8733,
+   "sha256": "c04a7d511fc6adb7"
+  },
+  {
+   "path": "assets/images/words/con-meo.png",
+   "bytes": 23907,
+   "sha256": "157c88356935d3cc"
+  },
+  {
+   "path": "assets/images/words/con-meo.svg",
+   "bytes": 8798,
+   "sha256": "922f384bea41384a"
+  },
+  {
+   "path": "assets/images/words/con-ong.png",
+   "bytes": 27507,
+   "sha256": "029d409b76952585"
+  },
+  {
+   "path": "assets/images/words/con-ong.svg",
+   "bytes": 8813,
+   "sha256": "462caa32da9d1645"
+  },
+  {
+   "path": "assets/images/words/con-rua.png",
+   "bytes": 21691,
+   "sha256": "784f8f19dd392dba"
+  },
+  {
+   "path": "assets/images/words/con-rua.svg",
+   "bytes": 8600,
+   "sha256": "8cabebf76abdb826"
+  },
+  {
+   "path": "assets/images/words/con-voi.png",
+   "bytes": 23692,
+   "sha256": "85246e536d3237f0"
+  },
+  {
+   "path": "assets/images/words/con-voi.svg",
+   "bytes": 8558,
+   "sha256": "e3e02a0a2b2b6abb"
+  },
+  {
+   "path": "assets/images/words/cuc-pin.png",
+   "bytes": 14260,
+   "sha256": "5a5e5e88c4825e37"
+  },
+  {
+   "path": "assets/images/words/cuc-pin.svg",
+   "bytes": 8305,
+   "sha256": "7b5af6cde8c5ed4d"
+  },
+  {
+   "path": "assets/images/words/dong-ho.png",
+   "bytes": 25127,
+   "sha256": "ec3156a37d61494c"
+  },
+  {
+   "path": "assets/images/words/dong-ho.svg",
+   "bytes": 8594,
+   "sha256": "5b43277c5d9933b7"
+  },
+  {
+   "path": "assets/images/words/dua-hau.png",
+   "bytes": 21124,
+   "sha256": "0333e6a1547f6e65"
+  },
+  {
+   "path": "assets/images/words/dua-hau.svg",
+   "bytes": 8483,
+   "sha256": "13a0dbf0f67f4e55"
+  },
+  {
+   "path": "assets/images/words/em-be.png",
+   "bytes": 20662,
+   "sha256": "980caf55811b2be7"
+  },
+  {
+   "path": "assets/images/words/em-be.svg",
+   "bytes": 8618,
+   "sha256": "60b1a18cf820514f"
+  },
+  {
+   "path": "assets/images/words/hon-bi.png",
+   "bytes": 27929,
+   "sha256": "bb02b2e2ba95096f"
+  },
+  {
+   "path": "assets/images/words/hon-bi.svg",
+   "bytes": 8770,
+   "sha256": "c62b80b44ed0946c"
+  },
+  {
+   "path": "assets/images/words/mat-trang.png",
+   "bytes": 20207,
+   "sha256": "3c5dc024bff29545"
+  },
+  {
+   "path": "assets/images/words/mat-trang.svg",
+   "bytes": 8577,
+   "sha256": "f39000573010ef74"
+  },
+  {
+   "path": "assets/images/words/may-bay.png",
+   "bytes": 17157,
+   "sha256": "9a0254305a0df52e"
+  },
+  {
+   "path": "assets/images/words/may-bay.svg",
+   "bytes": 8481,
+   "sha256": "02477adb0b949991"
+  },
+  {
+   "path": "assets/images/words/ngoi-sao.png",
+   "bytes": 27174,
+   "sha256": "d4a6135d9afc6a7a"
+  },
+  {
+   "path": "assets/images/words/ngoi-sao.svg",
+   "bytes": 8565,
+   "sha256": "8e3c3f38a1e97942"
+  },
+  {
+   "path": "assets/images/words/qua-bong.png",
+   "bytes": 28046,
+   "sha256": "37f029b54835addf"
+  },
+  {
+   "path": "assets/images/words/qua-bong.svg",
+   "bytes": 8330,
+   "sha256": "145e9926a0eb138f"
+  },
+  {
+   "path": "assets/images/words/qua-tao.png",
+   "bytes": 22083,
+   "sha256": "3d75c9897ead39d8"
+  },
+  {
+   "path": "assets/images/words/qua-tao.svg",
+   "bytes": 8370,
+   "sha256": "e56ce8fe25673592"
+  },
+  {
+   "path": "assets/images/words/qua-trung.png",
+   "bytes": 25043,
+   "sha256": "9653a788371d7e62"
+  },
+  {
+   "path": "assets/images/words/qua-trung.svg",
+   "bytes": 8583,
+   "sha256": "ec7df7ec75d29d4c"
+  },
+  {
+   "path": "assets/images/words/que-kem.png",
+   "bytes": 21589,
+   "sha256": "31e263522b35fff6"
+  },
+  {
+   "path": "assets/images/words/que-kem.svg",
+   "bytes": 8752,
+   "sha256": "cc5af020d42c5698"
+  },
+  {
+   "path": "assets/images/words/tau-thuy.png",
+   "bytes": 17017,
+   "sha256": "4d07eaf38aca7f70"
+  },
+  {
+   "path": "assets/images/words/tau-thuy.svg",
+   "bytes": 8498,
+   "sha256": "88ad75cc0bcb9245"
+  },
+  {
+   "path": "assets/images/words/xe-o-to.png",
+   "bytes": 19523,
+   "sha256": "071916c1186aebf9"
+  },
+  {
+   "path": "assets/images/words/xe-o-to.svg",
+   "bytes": 8559,
+   "sha256": "631275967cf8934a"
+  },
+  {
+   "path": "assets/stickers/ao-locked.png",
+   "bytes": 21279,
+   "sha256": "857742e866cf5602"
+  },
+  {
+   "path": "assets/stickers/ao.png",
+   "bytes": 23414,
+   "sha256": "d229f894eb86e1b9"
+  },
+  {
+   "path": "assets/stickers/bong-hoa-locked.png",
+   "bytes": 33464,
+   "sha256": "c8fa54ef4c2452e3"
+  },
+  {
+   "path": "assets/stickers/bong-hoa.png",
+   "bytes": 39426,
+   "sha256": "41f028f088715049"
+  },
+  {
+   "path": "assets/stickers/cai-am-locked.png",
+   "bytes": 34198,
+   "sha256": "12c59faba2adc9c8"
+  },
+  {
+   "path": "assets/stickers/cai-am.png",
+   "bytes": 41033,
+   "sha256": "c9a9874e62fe9767"
+  },
+  {
+   "path": "assets/stickers/cai-no-locked.png",
+   "bytes": 31353,
+   "sha256": "b0765afde7997cd9"
+  },
+  {
+   "path": "assets/stickers/cai-no.png",
+   "bytes": 35068,
+   "sha256": "10a670ecac525a23"
+  },
+  {
+   "path": "assets/stickers/cai-o-locked.png",
+   "bytes": 33033,
+   "sha256": "a80f3ad889f578c7"
+  },
+  {
+   "path": "assets/stickers/cai-o.png",
+   "bytes": 38767,
+   "sha256": "199e51ee5729733e"
+  },
+  {
+   "path": "assets/stickers/cau-vong-locked.png",
+   "bytes": 36279,
+   "sha256": "b6847aee84483be4"
+  },
+  {
+   "path": "assets/stickers/cau-vong.png",
+   "bytes": 42003,
+   "sha256": "236793ab6bca4a4a"
+  },
+  {
+   "path": "assets/stickers/cay-nam-locked.png",
+   "bytes": 23363,
+   "sha256": "4fb6da7380ab9d40"
+  },
+  {
+   "path": "assets/stickers/cay-nam.png",
+   "bytes": 30552,
+   "sha256": "f6206dc078cfb9db"
+  },
+  {
+   "path": "assets/stickers/chiec-la-locked.png",
+   "bytes": 25338,
+   "sha256": "7b0e6d1f659ce125"
+  },
+  {
+   "path": "assets/stickers/chiec-la.png",
+   "bytes": 32720,
+   "sha256": "7b8005d9974ac662"
+  },
+  {
+   "path": "assets/stickers/con-ca-locked.png",
+   "bytes": 28827,
+   "sha256": "84b9445c76922db5"
+  },
+  {
+   "path": "assets/stickers/con-ca.png",
+   "bytes": 34625,
+   "sha256": "fcfd32ba99a7b95c"
+  },
+  {
+   "path": "assets/stickers/con-cu-locked.png",
+   "bytes": 30531,
+   "sha256": "b9e0c76f6b639286"
+  },
+  {
+   "path": "assets/stickers/con-cu.png",
+   "bytes": 42781,
+   "sha256": "546a8264535288e0"
+  },
+  {
+   "path": "assets/stickers/con-ech-locked.png",
+   "bytes": 29860,
+   "sha256": "38c58e3081af2172"
+  },
+  {
+   "path": "assets/stickers/con-ech.png",
+   "bytes": 42187,
+   "sha256": "f7fb6532e08b1c75"
+  },
+  {
+   "path": "assets/stickers/con-ga-locked.png",
+   "bytes": 33933,
+   "sha256": "fb3db4989575a9bf"
+  },
+  {
+   "path": "assets/stickers/con-ga.png",
+   "bytes": 42730,
+   "sha256": "b08ffcc1bc1e1c40"
+  },
+  {
+   "path": "assets/stickers/con-meo-locked.png",
+   "bytes": 28119,
+   "sha256": "77833b0b5e6a158d"
+  },
+  {
+   "path": "assets/stickers/con-meo.png",
+   "bytes": 37418,
+   "sha256": "28a06668b23ef6e7"
+  },
+  {
+   "path": "assets/stickers/con-ong-locked.png",
+   "bytes": 31256,
+   "sha256": "36908d0eef2d25a4"
+  },
+  {
+   "path": "assets/stickers/con-ong.png",
+   "bytes": 41570,
+   "sha256": "506d1f65374e83e0"
+  },
+  {
+   "path": "assets/stickers/con-rua-locked.png",
+   "bytes": 31606,
+   "sha256": "514961f0b9d1c26d"
+  },
+  {
+   "path": "assets/stickers/con-rua.png",
+   "bytes": 36721,
+   "sha256": "1fe983e5321add88"
+  },
+  {
+   "path": "assets/stickers/con-voi-locked.png",
+   "bytes": 33456,
+   "sha256": "950275d6b5b4c08a"
+  },
+  {
+   "path": "assets/stickers/con-voi.png",
+   "bytes": 38763,
+   "sha256": "e2e00e6fea3e52cf"
+  },
+  {
+   "path": "assets/stickers/cuc-pin-locked.png",
+   "bytes": 16809,
+   "sha256": "3d738e6330995c66"
+  },
+  {
+   "path": "assets/stickers/cuc-pin.png",
+   "bytes": 19355,
+   "sha256": "20848e0ee6dc8279"
+  },
+  {
+   "path": "assets/stickers/cup-vang-locked.png",
+   "bytes": 33494,
+   "sha256": "ee48d666750cd9eb"
+  },
+  {
+   "path": "assets/stickers/cup-vang.png",
+   "bytes": 36715,
+   "sha256": "077fb093c18df60d"
+  },
+  {
+   "path": "assets/stickers/dong-ho-locked.png",
+   "bytes": 34004,
+   "sha256": "0c8af761292a1af0"
+  },
+  {
+   "path": "assets/stickers/dong-ho.png",
+   "bytes": 42753,
+   "sha256": "9d424c1b4a65d99b"
+  },
+  {
+   "path": "assets/stickers/dua-hau-locked.png",
+   "bytes": 20895,
+   "sha256": "7d04829f587574b6"
+  },
+  {
+   "path": "assets/stickers/dua-hau.png",
+   "bytes": 29027,
+   "sha256": "eb851c4d836ba985"
+  },
+  {
+   "path": "assets/stickers/em-be-locked.png",
+   "bytes": 33429,
+   "sha256": "22cd382337ec48e8"
+  },
+  {
+   "path": "assets/stickers/em-be.png",
+   "bytes": 38489,
+   "sha256": "329ea10b2c438134"
+  },
+  {
+   "path": "assets/stickers/hon-bi-locked.png",
+   "bytes": 31714,
+   "sha256": "c75a7ef627f457d2"
+  },
+  {
+   "path": "assets/stickers/hon-bi.png",
+   "bytes": 41918,
+   "sha256": "8ce785a741f59802"
+  },
+  {
+   "path": "assets/stickers/huy-chuong-locked.png",
+   "bytes": 30135,
+   "sha256": "bbf8ab4326362486"
+  },
+  {
+   "path": "assets/stickers/huy-chuong.png",
+   "bytes": 35787,
+   "sha256": "90b0add6dd0179aa"
+  },
+  {
+   "path": "assets/stickers/mat-trang-locked.png",
+   "bytes": 40739,
+   "sha256": "9a04a3a4c37896d5"
+  },
+  {
+   "path": "assets/stickers/mat-trang.png",
+   "bytes": 44551,
+   "sha256": "0f30322fa2b64247"
+  },
+  {
+   "path": "assets/stickers/may-bay-locked.png",
+   "bytes": 27594,
+   "sha256": "594477d199af18b2"
+  },
+  {
+   "path": "assets/stickers/may-bay.png",
+   "bytes": 30949,
+   "sha256": "531083ab1cd2ef15"
+  },
+  {
+   "path": "assets/stickers/ngoi-sao-locked.png",
+   "bytes": 26404,
+   "sha256": "2a120a89d79a58ee"
+  },
+  {
+   "path": "assets/stickers/ngoi-sao.png",
+   "bytes": 36363,
+   "sha256": "c49ef7ffc5067cc3"
+  },
+  {
+   "path": "assets/stickers/qua-bong-locked.png",
+   "bytes": 29590,
+   "sha256": "15e83606a3b086cc"
+  },
+  {
+   "path": "assets/stickers/qua-bong.png",
+   "bytes": 41048,
+   "sha256": "c5d00acca505501b"
+  },
+  {
+   "path": "assets/stickers/qua-tao-locked.png",
+   "bytes": 35831,
+   "sha256": "9404b976d5259a5a"
+  },
+  {
+   "path": "assets/stickers/qua-tao.png",
+   "bytes": 39506,
+   "sha256": "c2649cd0f516574c"
+  },
+  {
+   "path": "assets/stickers/qua-trung-locked.png",
+   "bytes": 28602,
+   "sha256": "31fc1e1ff0675a24"
+  },
+  {
+   "path": "assets/stickers/qua-trung.png",
+   "bytes": 37343,
+   "sha256": "a0613bd3651f709a"
+  },
+  {
+   "path": "assets/stickers/que-kem-locked.png",
+   "bytes": 28287,
+   "sha256": "e8139b922d540c7f"
+  },
+  {
+   "path": "assets/stickers/que-kem.png",
+   "bytes": 34150,
+   "sha256": "2f5cdc704fb5d82a"
+  },
+  {
+   "path": "assets/stickers/tau-thuy-locked.png",
+   "bytes": 25876,
+   "sha256": "3c759d1c8b2d603a"
+  },
+  {
+   "path": "assets/stickers/tau-thuy.png",
+   "bytes": 29362,
+   "sha256": "12bffced58eb889c"
+  },
+  {
+   "path": "assets/stickers/ten-lua-locked.png",
+   "bytes": 26196,
+   "sha256": "30bff6611b14e33d"
+  },
+  {
+   "path": "assets/stickers/ten-lua.png",
+   "bytes": 33456,
+   "sha256": "3900278818b1dbfa"
+  },
+  {
+   "path": "assets/stickers/trai-tim-locked.png",
+   "bytes": 30038,
+   "sha256": "c5d08704ad085593"
+  },
+  {
+   "path": "assets/stickers/trai-tim.png",
+   "bytes": 34987,
+   "sha256": "0bf907d48f84f194"
+  },
+  {
+   "path": "assets/stickers/vuong-mien-locked.png",
+   "bytes": 28357,
+   "sha256": "68696d3014efb0f3"
+  },
+  {
+   "path": "assets/stickers/vuong-mien.png",
+   "bytes": 34179,
+   "sha256": "18fdf7733ce37dc8"
+  },
+  {
+   "path": "assets/stickers/xe-o-to-locked.png",
+   "bytes": 29425,
+   "sha256": "bfa0d8c1ad9f3c69"
+  },
+  {
+   "path": "assets/stickers/xe-o-to.png",
+   "bytes": 36545,
+   "sha256": "1e8519122a227309"
+  }
+ ],
+ "stickerFormat": "PNG 512x512 RGBA, viền trắng 14 px, bóng mềm; bản -locked là bóng xám #D8D2E0 cho ô chưa mở",
+ "sfxFormat": "MP3 mono 44.1 kHz 96 kbps, -20 LUFS, tự tổng hợp bằng numpy (không bản quyền)",
+ "badgeFormat": "SVG/PNG 640x240, chữ đã chuyển thành đường nét (font Baloo 2 ExtraBold, OFL)"
+}

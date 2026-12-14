@@ -1,0 +1,53 @@
+{
+  "state": {
+    "activeProfileId": "p-bin",
+    "profiles": [
+      {
+        "profileId": "p-bin",
+        "name": "Bin",
+        "avatarColor": "#FF8A3D",
+        "createdAt": "2026-12-01T19:00:00.000Z",
+        "totalStars": 26,
+        "streakDays": 3,
+        "lastActiveDate": "2026-12-11",
+        "lessons": {
+          "letter-a": { "bestStars": 3, "completedAt": "2026-12-09T12:10:00.000Z" },
+          "letter-aw": { "bestStars": 2, "completedAt": "2026-12-09T12:17:00.000Z" },
+          "number-3": { "bestStars": 1, "completedAt": "2026-12-10T12:00:00.000Z" }
+        },
+        "stickers": [
+          { "id": "sticker-huy-chuong", "unlockedAt": "2026-12-09T12:15:00.000Z", "seen": true },
+          { "id": "sticker-ao", "unlockedAt": "2026-12-09T12:18:00.000Z", "seen": false }
+        ],
+        "pendingCelebrations": ["sticker-ao"],
+        "items": {
+          "letter-a": { "attempts": 7, "mistakes": 1 },
+          "number-3": { "attempts": 4, "mistakes": 2 }
+        },
+        "confusions": { "letter-a|letter-aw": 2 },
+        "traceDifficulty": "normal"
+      },
+      {
+        "profileId": "p-na",
+        "name": "Na",
+        "avatarColor": "#4DA3FF",
+        "createdAt": "2026-12-05T19:00:00.000Z",
+        "totalStars": 0,
+        "streakDays": 0,
+        "lastActiveDate": null,
+        "lessons": {},
+        "stickers": [],
+        "pendingCelebrations": [],
+        "items": {},
+        "confusions": {},
+        "traceDifficulty": "easy"
+      }
+    ],
+    "settings": { "dailyLimitMinutes": 20, "sfxEnabled": true },
+    "device": { "dailySeconds": { "2026-12-11": 845 }, "extraSeconds": {} },
+    "appliedSessions": ["s-1", "s-2"],
+    "parentGate": { "fails": 0, "cooldownUntil": null },
+    "lastBackupAt": null
+  },
+  "version": 1
+}

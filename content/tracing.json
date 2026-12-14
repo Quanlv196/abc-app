@@ -1,0 +1,103 @@
+{
+ "version": "1.3.0",
+ "box": {
+  "width": 100,
+  "height": 100,
+  "note": "Mọi toạ độ nằm trong ô 100x100, gốc ở góc trên trái, y hướng xuống. App nhân với kích thước ô tô thực tế."
+ },
+ "guides": {
+  "top": 26.2,
+  "mid": 50.8,
+  "base": 83.6,
+  "bottom": 98.36,
+  "note": "top = đầu chữ hoa và nét cao (b, d, h...), mid = đường giữa chữ thường, base = đường kẻ chân, bottom = đuôi dưới (g, p, q, y). Dấu mũ, dấu trăng của chữ hoa nằm phía trên top."
+ },
+ "strokeFields": {
+  "order": "thứ tự nét, bắt đầu từ 1",
+  "kind": "line | curve | mixed | dot",
+  "d": "đường SVG chuẩn (M, L, C tuyệt đối) để vẽ chữ mờ và nét đã tô",
+  "points": "32 điểm cách đều nhau dọc theo nét, dùng để chấm điểm ngón tay",
+  "start / end": "điểm bắt đầu (chấm xanh có số) và điểm kết thúc (mũi tên)",
+  "startDir": "vectơ hướng đi lúc bắt đầu, để vẽ mũi tên gợi ý",
+  "length": "độ dài nét theo đơn vị ô",
+  "center": "chỉ có ở nét dot (chấm chữ i): bé chạm vào trong bán kính dotRadius là xong"
+ },
+ "rules": {
+  "tolerance": 12,
+  "toleranceEasy": 16,
+  "startRadius": 10,
+  "dotRadius": 10,
+  "completeAt": 0.85,
+  "maxSkip": 0.15,
+  "allowReverse": false,
+  "resetStrokeOnFail": true,
+  "failAfterOffPathMs": 400,
+  "hintAfterFails": 2,
+  "idleHintSeconds": 6,
+  "note": "Ngón tay phải bắt đầu trong startRadius quanh start. Khi kéo, tìm điểm gần nhất trong points phía trước tiến độ hiện tại; nếu cách nét <= tolerance thì tiến độ tăng (không cho nhảy quá maxSkip độ dài). Lệch xa quá failAfterOffPathMs thì xoá nét đang tô. Tiến độ >= completeAt thì nét xong, tô kín cả nét và chuyển nét kế. Sai hintAfterFails lần thì chạy hoạt ảnh bàn tay mẫu."
+ },
+ "stars": {
+  "rule": [
+   {
+    "failsMax": 0,
+    "stars": 3
+   },
+   {
+    "failsMax": 2,
+    "stars": 2
+   },
+   {
+    "failsMax": null,
+    "stars": 1
+   }
+  ]
+ },
+ "style": {
+  "guideStroke": {
+   "color": "#E9E4F0",
+   "width": 9
+  },
+  "childStroke": {
+   "colors": [
+    "#FF8A3D",
+    "#4DA3FF",
+    "#5CC46E",
+    "#FF7AA8",
+    "#9B6BFF"
+   ],
+   "width": 9
+  },
+  "startDot": {
+   "color": "#5CC46E",
+   "radius": 4.5,
+   "showNumber": true
+  },
+  "arrow": {
+   "color": "#8A7F96"
+  },
+  "guideLines": {
+   "color": "#E6DFF0",
+   "dash": [
+    2,
+    2
+   ]
+  }
+ },
+ "feedback": {
+  "strokeDone": "sfx.star",
+  "glyphDone": "feedback.sets.traceDone",
+  "offPath": "sfx.wrong-soft",
+  "idle": "feedback.sets.thinking"
+ },
+ "prompts": {
+  "letter": "prompts.trace-letter",
+  "number": "prompts.trace-number"
+ },
+ "counts": {
+  "letters": 29,
+  "lowerGlyphs": 29,
+  "upperGlyphs": 29,
+  "numbers": 11,
+  "strokes": 137
+ }
+}

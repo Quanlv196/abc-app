@@ -1,86 +1,106 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-14 · Trạng thái: nền PWA và build/deploy đã có (spike). Lớp học, tiến độ, nội dung là **kế hoạch** (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-14 · Trạng thái: PWA, build/deploy, nội dung, audio, tiến độ và màn 01–07 đã có (Phase 1 chờ QA iPad). Chưa có: trace engine, games, sticker, khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
-App là **static site** (không server). Bé dùng PWA cài từ Safari trên iPad. Không có backend.
+App là **static site** (không server, không backend). Bé dùng PWA cài từ Safari trên iPad. Dữ liệu tiến độ nằm trong storage của origin.
 
 ```
 ┌──────────────────────── Phát triển (Windows) ────────────────────────┐
-│  src/ + assets/ + content/ ──► npm run build:web                      │
-│                                 ├─ expo export -p web  → dist/        │
-│                                 ├─ workbox generateSW  → dist/sw.js   │
-│                                 └─ hash inline script  → dist/_headers│
+│  data-source/*.zip ──► npm run content:import ──► content/*.json      │
+│  content/ + assets/ ──► npm run content:registry ──► asset-registry   │
+│  src/ ──► npm run build:web                                           │
+│            ├─ expo export -p web  → dist/                             │
+│            ├─ workbox generateSW  → dist/sw.js                        │
+│            └─ hash inline script  → CSP trong dist/_headers           │
 └──────────────────────────────────┬────────────────────────────────────┘
                                    │ wrangler pages deploy
                                    ▼
 ┌──────────── Cloudflare Pages: be-vui-hoc-ajbu5m ─────────────────────┐
-│  production (branch main)  https://be-vui-hoc-ajbu5m.pages.dev        │
-│  preview    (branch preview) https://preview.be-vui-hoc-ajbu5m.pages.dev│
+│  production (branch main)     https://be-vui-hoc-ajbu5m.pages.dev     │
+│  preview    (branch preview)  https://preview.be-vui-hoc-ajbu5m.pages.dev│
 │  Header: CSP, noindex, cache immutable (/_expo/static, /assets)       │
 └──────────────────────────────────┬────────────────────────────────────┘
-                                   │ HTTPS (1 lần tải, sau đó offline)
+                                   │ HTTPS (tải một lần, sau đó offline)
                                    ▼
 ┌──────────────────────── iPad (Safari, PWA từ icon) ───────────────────┐
 │  Service worker (Workbox precache)  ◄── Cache Storage                  │
-│  React app (Expo Router)            ◄── localStorage (tiến độ)          │
-│  Skia/CanvasKit (wasm, lazy)  ·  Web Audio / HTMLAudio (âm thanh)      │
+│  StandaloneGuard → HydrationGate → Expo Router                         │
+│  Progress store (zustand persist)   ◄── localStorage (web) / AsyncStorage│
+│  Audio: expo-audio (native) · Web Audio (web)                          │
+│  Skia/CanvasKit (wasm, lazy, chỉ spike đến P2)                         │
 └────────────────────────────────────────────────────────────────────────┘
 ```
+
+## Contents
+- [Lớp ứng dụng](#2-lớp-ứng-dụng)
+- [Vòng đời PWA và Service Worker](#3-vòng-đời-pwa-và-service-worker)
+- [Header và CSP](#4-header-và-csp)
+- [Nội dung và registry](#5-nội-dung-và-registry)
+- [Âm thanh](#6-âm-thanh)
+- [Lưu trữ tiến độ](#7-lưu-trữ-tiến-độ)
+- [Standalone guard](#8-standalone-guard)
+- [Typed routes](#typed-routes)
+- [Route](#9-route)
+- [Chẩn đoán](#10-chẩn-đoán-diagnostics)
+- [Build và deploy](#11-build-và-deploy)
+- [Quyết định kiến trúc và giới hạn](#12-quyết-định-kiến-trúc-và-giới-hạn)
 
 ## 2. Lớp ứng dụng
 
 ```
-src/app/            Route (Expo Router, file-based). Không chứa logic nghiệp vụ.
+src/app/            Route (Expo Router). Không chứa logic nghiệp vụ.
    │
-src/features/*      Logic theo tính năng: pwa, diagnostics, (kế hoạch) audio, progress,
-   │                tracing, games, rewards, session-timer, parent-gate
+src/features/*      Logic theo tính năng: audio, feedback, progress, pwa, diagnostics,
+   │                learning-map, learning-item, home, navigation
    │
-src/content/        Loader + validator + ref resolver + asset registry (kế hoạch)
-src/design-system/  Token, component dùng chung (kế hoạch)
+src/content/        Loader, validator, ref resolver, asset registry (sinh)
+src/design-system/  Token, AppText, component dùng chung
 ```
 
-Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic thuần (evaluator, generator, reducer) không import React hay Skia.
+Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic thuần (service audio, normalize, sanitize, layout ô) không import React hay Skia.
 
 ## 3. Vòng đời PWA và Service Worker
 
 ### 3.1 Cài đặt và precache
 
-- `workbox generateSW` sinh `dist/sw.js` precache các file `html, js, css, json, wasm, png, ttf, woff2, mp3, ico, webmanifest, txt` (trừ `404.html`, `sw.js`, `workbox-*.js`).
-- `manifestTransforms` đổi `index.html` → `/` và `/x.html` → `/x`. Lý do: Cloudflare Pages trả 308 cho `/x.html`; precache không được lưu redirect.
-- `navigateFallback: '/'`: URL này phải đã có trong precache (hiện có).
-- Giới hạn một file 15MB (`canvaskit.wasm` ~8MB). Precache hiện 40 URL, ~11,2MB.
+- `workbox generateSW` sinh `dist/sw.js`, precache `html, js, css, json, wasm, png, ttf, woff2, mp3, ico, webmanifest, txt` (trừ `404.html`, `sw.js`, `workbox-*.js`).
+- `manifestTransforms` đổi `index.html` → `/` và `/x.html` → `/x`. Cloudflare Pages trả 308 cho `/x.html`, precache không được lưu redirect.
+- `navigateFallback: '/'`: URL này phải đã có trong precache.
+- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 40 URL, ~11,2 MB (đo ở P0; đã thêm audio/ảnh P1 thì cần đo lại).
 
 ### 3.2 Cập nhật an toàn
 
-Cấu hình **không** có `skipWaiting` và `clientsClaim`. Bản mới nằm ở trạng thái `waiting` cho đến khi app gọi `applyUpdateIfSafe()` ở điểm an toàn.
+Cấu hình **không** có `skipWaiting` và `clientsClaim`. Bản mới nằm ở `waiting` cho đến khi app gọi `applyUpdateIfSafe()` ở điểm an toàn.
 
 ```mermaid
 sequenceDiagram
-    participant App as React app (web-boot)
+    participant App as React app (sw-update-manager)
     participant WB as Workbox (window)
     participant SW as sw.js (waiting)
     App->>WB: register('/sw.js')
     WB->>SW: install + precache bản mới
     SW-->>WB: event 'waiting' (không tự kích hoạt)
     WB-->>App: hasWaitingUpdate() = true
-    Note over App: Chỉ tại điểm an toàn:<br/>Trang chủ mount, cold start, khu phụ huynh
-    App->>WB: applyUpdateIfSafe() → messageSkipWaiting()
+    Note over App: Chỉ tại điểm an toàn: màn 01 (cold start, "Bắt đầu"), khu phụ huynh
+    App->>WB: applyUpdateIfSafe() → wb.messageSkipWaiting()
     SW-->>WB: event 'controlling'
     WB-->>App: location.reload() (chỉ khi isUpdate)
 ```
 
-Điểm an toàn: màn Trang chủ (mount), cold start, khu phụ huynh. **Không** gọi giữa bài học hoặc trò chơi.
+- Điểm an toàn hiện có: màn 01 (mount khi cold start, và nút "Bắt đầu"). Khu phụ huynh (P5) sẽ thêm.
+- Chỉ áp dụng **một lần** mỗi page load (`updateApplyAttempted`). Nếu không reload, nút "Bắt đầu" tiếp tục bình thường, không kẹt ở màn 01.
+- **Không** gọi giữa bài học hoặc trò chơi.
 
 ### 3.3 Điều kiện offline
 
-- Mở lần đầu cần mạng. Sau đó app chạy offline từ Cache Storage.
-- Xóa icon trên màn hình chính hoặc đổi origin làm mất dữ liệu localStorage. Chi tiết và cách sao lưu: [deployment-guide.md](./deployment-guide.md) (mục hướng dẫn phụ huynh, kế hoạch P6).
+- Mở lần đầu cần mạng. Sau đó chạy offline từ Cache Storage.
+- Xóa icon trên màn hình chính hoặc đổi origin làm mất dữ liệu localStorage. Đổi origin = mất dữ liệu bé (xem [deployment-guide.md](./deployment-guide.md)).
 
 ## 4. Header và CSP
 
-Nguồn: `public/_headers` (Cloudflare Pages áp dụng). Tóm tắt:
+Nguồn: `public/_headers` (Cloudflare Pages áp dụng).
 
 | Header | Giá trị chính | Lý do |
 |---|---|---|
@@ -90,127 +110,232 @@ Nguồn: `public/_headers` (Cloudflare Pages áp dụng). Tóm tắt:
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | Không cần quyền |
 | `Cache-Control` | `/sw.js` no-cache; `/_expo/static/*` và `/assets/*` immutable 1 năm | Bản mới SW luôn được kiểm tra; file hash-named cache lâu |
 
-Hash inline script: `build-web.mjs` quét `dist/**/*.html`, tính `sha256` từng `<script>` không có `src`, nối vào `script-src`. Nếu không tìm thấy `script-src` trong `_headers` thì build fail.
+Hash inline script: `build-web.mjs` quét `dist/**/*.html`, tính sha256 từng `<script>` không có `src`, nối vào `script-src`. Không tìm thấy `script-src` trong `_headers` thì build fail.
 
-**Lưu ý iPadOS:** CSP `'wasm-unsafe-eval'` cần Safari 16+. Nếu iPadOS cũ hơn, xem phương án trong plan (cân nhắc `'unsafe-eval'`).
+**Lưu ý iPadOS:** `'wasm-unsafe-eval'` cần Safari 16+.
 
-## 5. Vẽ và tô chữ (Skia)
-
-- `@shopify/react-native-skia` 2.14.0 trên web dùng CanvasKit (`public/canvaskit.wasm`).
-- Spike hiện tại: `WithSkiaWeb` với `opts={{ locateFile: f => '/' + f }}`, render sau mount, import canvas bằng `getComponent={() => import(...)}`.
-- Kế hoạch P2: **một loader Skia duy nhất**, mọi module chạm Skia nằm trong `src/features/tracing/skia/` và chỉ load lazy. Kiểm tra: `grep -rln "react-native-skia" src` chỉ trả về host `tracing-canvas-host*.tsx` và thư mục `skia/`.
-- Gesture: `react-native-gesture-handler` v3, `maxPointers(1)`. Ngón thứ hai bị bỏ qua (không fail nét).
-- Vệt mực: Reanimated shared value + `Skia.PathBuilder`, bật bằng `inkEnabled`.
-
-Engine chấm nét (kế hoạch P2) là hàm thuần TS, port từ `code/trace-engine.js` trong gói data, có `cancel()` và auto-continue.
-
-## 6. Âm thanh (kế hoạch P1, đã probe ở spike)
-
-Hai backend được probe trong spike:
-
-| Backend | Cách | Trạng thái |
-|---|---|---|
-| `expo` | `expo-audio` (HTMLAudioElement trên web) | Đã probe, chờ kết quả iPad |
-| `webaudio` | Một `AudioContext` dùng chung, resume trong gesture, `decodeAudioData` | Đã probe, chờ kết quả iPad |
-
-Quyết định backend cho P1 chờ kết quả GO items a–e trên iPad (xem [roadmap](./project-roadmap.md#milestones)).
-
-Thiết kế đích (kế hoạch P1):
-
-- Hai kênh: **sfx** (bắn rồi quên) và **voice** (độc quyền, latest-wins).
-- **Generation token**: `stopAll()` tăng token; mọi timer và bước chuỗi kiểm token trước khi phát.
-- `play()` reject → đánh dấu `needsUnlock`; unlock lại ở lần chạm kế.
-- Mọi lần chạm chạy `addUserGestureUnlock()` (đã có trong `web-boot`).
-- `navigator.audioSession.type = 'playback'` (Safari 16.4+, đã set).
-
-## 7. Lưu trữ tiến độ (kế hoạch P1)
-
-| Thành phần | Thiết kế |
-|---|---|
-| Kho | zustand `persist` + AsyncStorage; web dùng localStorage. Tên khóa `abc-progress`, `version: 1` |
-| Hydrate | Timeout ~3s; kiểm lại `hasHydrated()` sau khi subscribe |
-| Lỗi parse/migrate | Copy chuỗi gốc sang `abc-progress.backup.<ts>`; hiện màn khôi phục; **không** tự tạo profile mặc định |
-| Version cao hơn hiện tại | Chỉ đọc (read-only) + thông báo "Cần cập nhật app" |
-| Chuẩn hóa | `normalizeProfile()` điền giá trị mặc định mỗi lần hydrate; `sanitizeProgress(content)` bỏ id lạ |
-| Idempotency | `appliedSessions` (ring ~20 id) để kết quả bài/game không ghi hai lần |
-| Thời gian dùng | Theo thiết bị (`device.dailySeconds`), không theo hồ sơ |
-
-Đổi shape dữ liệu phải: tăng `version`, viết migrate, thêm golden fixture trong test.
-
-## 8. Chẩn đoán (diagnostics)
-
-- `diag-log.ts`: ring buffer 200 dòng, lưu `localStorage['abc-diag']`.
-- Bắt tự động: `error`, `unhandledrejection`, `console.error`, `console.warn`, `securitypolicyviolation`, `visibilitychange`, `pageshow`.
-- SW lifecycle: `installed`, `waiting`, `controlling`, `registered`.
-- Hiển thị: `DiagOverlay` chỉ khi có `?debug=1`: BUILD_ID, `caches.keys()`, `storage.estimate()`, `navigator.serviceWorker.controller`.
-- BUILD_ID = `<git short sha | nogit>-<yyyymmdd>`, đưa vào app qua `EXPO_PUBLIC_BUILD_ID`.
-
-Kế hoạch P5: toggle diagnostics ẩn trong khu phụ huynh (chạm 5 lần vào BUILD_ID).
-
-## 9. Nội dung (kế hoạch P0–P1)
+## 5. Nội dung và registry
 
 ```
-abc-app-data.zip (gitignored, đặt trong data-source/)
+data-source/abc-app-data-v1.3.0.zip   (gitignored)
    │  scripts/import-content-package.mjs
-   │   - sha256 zip, giải nén tạm
-   │   - bỏ entry có '..', đường dẫn tuyệt đối, symlink
-   │   - chỉ nhận content/*.json và asset khớp allow-list
-   │   - verify sha256 (prefix 16 hex) theo manifest.json
+   │   1. liệt kê entry trước khi giải nén; từ chối tuyệt đối, drive, "..", backslash
+   │   2. giải nén vào thư mục tạm; từ chối symlink; dọn tạm trong finally
+   │   3. content/*.json: phải parse; có trong manifest thì verify sha256
+   │   4. asset khớp allow-list: bắt buộc có trong manifest + sha256 (16–64 hex)
    ▼
 content/*.json + content/import-info.json   (commit vào repo)
    │  scripts/generate-asset-registry.mjs
-   │   - gom mọi chuỗi "assets/..." trong JSON; kiểm allow-list và tồn tại
+   │   - gom mọi chuỗi "assets/..." trong JSON; kiểm allow-list và tồn tại trên đĩa
    ▼
-src/content/asset-registry.generated.ts     (require() tĩnh cho Metro)
+src/content/asset-registry.generated.ts     (require() tĩnh cho Metro, getAsset(path))
    │
    ▼
-content-loader / validator  →  màn học, game, sticker
+content-loader / validator / ref-resolver → màn học, feedback, game (P3)
 ```
 
-Allow-list đường dẫn:
+Allow-list duy nhất: `scripts/content-asset-allow-list.mjs` (dùng cho importer và registry):
 
 ```
 ^assets/(audio/(letters|words|numbers|prompts|sfx|feedback|stickers)|images/(words|feedback|badges)|stickers)/[a-z0-9-]+\.(png|mp3)$
 ```
 
-Test `content-integrity.test.ts` (kế hoạch) kiểm asset trong registry, `confusableWith` và `unlock.lessonId` tồn tại, số lượng 29 chữ / 11 số / 35 sticker / 137 nét.
+Âm UI của app (`assets/audio/ui/*.wav`, sinh bởi `scripts/generate-ui-tap-sounds.mjs`) nằm ngoài allow-list nên importer/registry không đụng tới. Backend audio tra module qua `getAudioModule` (`src/features/audio/app-sound-assets.ts`): content registry trước, âm của app sau.
 
-## 10. Build và deploy
+Ref trong JSON (`content-ref-resolver.ts`):
+
+| Ref | Nguồn |
+|---|---|
+| `prompts.<key>` | `games.json` prompts |
+| `sfx.<key>` | `feedback.json` sfx |
+| `item.audio` | audio của item hiện tại (chữ hoặc số) |
+| `item.example.audio` | audio từ ví dụ của chữ |
+
+Ref không resolve: `diag('unresolved audio ref')` và bỏ qua, không throw.
+
+## 6. Âm thanh
+
+### 6.1 Hai kênh
+
+| Kênh | Hành vi | API |
+|---|---|---|
+| **sfx** | One-shot, chồng lên nhau và lên voice; không xếp hàng | `playSfx(file)` |
+| **voice** | Độc quyền, latest-wins; chuỗi clip cách `SEQUENCE_GAP_MS` = 200 ms | `playVoice(clips, gapMs)` → `'done' \| 'cancelled' \| 'failed'` |
+
+`speakRefs(refs, { item })` là đường gọi chuẩn của màn: resolve ref rồi gọi `playVoice`.
+
+Feedback (`playFeedback(setName)`): sfx của set phát ngay; voice chọn `random_no_repeat` (không lặp voice liền trước cùng set) phát sau `voiceDelayMs` = 250 ms bằng `runLater`, nên rời màn là hủy.
+
+### 6.2 Generation token và ownership theo màn
+
+| Token | Tăng khi | Tác dụng |
+|---|---|---|
+| `generation` | `stopAll()` | Mọi timer và bước chuỗi kiểm token trước khi phát; không có "phát muộn" |
+| `voiceSeq` | `playVoice` mới, `stopAll()` | Voice cũ dừng, trả `'cancelled'` |
+| `ownerSeq` | `claim()` | Tách khỏi `generation` để `stopAll()` (nền app) không làm mất quyền owner |
+
+Vòng đời màn (`useScreenAudio`):
+
+```
+màn được focus  → owner = claim()   (dừng mọi thứ, trả token) → onFocus() (intro)
+màn mất focus   → releaseIfOwner(owner)  (chỉ dừng nếu chưa có màn nào claim sau)
+```
+
+Lý do: expo-router push, màn mới focus **trước** khi màn cũ blur. Blur → stopAll đơn thuần sẽ giết intro của màn mới.
+
+### 6.3 Backend
+
+| Môi trường | File | Cách |
+|---|---|---|
+| Native | `audio-player-service.ts` + `expo-audio-backend.ts` | expo-audio |
+| Web / PWA | `audio-player-service.web.ts` + `web-audio-backend.ts` | Một `AudioContext` dùng chung; fetch + `decodeAudioData` một lần, cache theo path; lỗi fetch cho phép thử lại |
+
+Web backend:
+
+- `runningContext()`: nếu context chưa `running`, chờ `resume()` tối đa **300 ms** (Safari có thể treo `resume()` ngoài gesture). Vẫn chưa chạy thì throw "needs a tap".
+- `playOneShot` bị bỏ nếu không chạy được; không xếp hàng để phát dồn sau.
+- `unlock()` chạy trong **mọi** gesture (`addUserGestureUnlock`, capture phase): phát buffer 1 frame im lặng (iOS cũ) rồi `resume()`.
+- `visibilitychange: hidden` và `pagehide` → `stopAll()`. Quay lại `visible` → `resume()` nếu context chưa chạy.
+- `navigator.audioSession.type = 'playback'` được đặt trong `web-boot.web.ts` (chơi được khi công tắc im lặng, nếu Safari hỗ trợ).
+
+### 6.4 Lỗi và unlock
+
+- Play bị từ chối → `markRefused()`: `needsUnlock = true` và `diag('audio refused', ...)`.
+- Lần chạm kế tiếp gọi `unlock()` (qua `addUserGestureUnlock`), và nút "Bắt đầu" gọi `unlockAudioNow()` trực tiếp trong gesture.
+- Log "audio refused" trước gesture đầu của mỗi page load là hành vi đúng (AudioContext suspended), không phải lỗi.
+
+## 7. Lưu trữ tiến độ
+
+### 7.1 Kho và schema
+
+| Thành phần | Thiết kế |
+|---|---|
+| Kho | zustand `persist` qua `guardedStorage` (AsyncStorage; web dùng localStorage) |
+| Khóa | `abc-progress`, `version: 1` (`PROGRESS_VERSION`) |
+| Shape | `ProgressRoot`: `activeProfileId`, `profiles[]` (tối đa 3), `settings`, `device` (thời gian theo thiết bị), `appliedSessions` (ring 20), `parentGate`, `lastBackupAt` |
+| Khởi tạo | `createEmptyRoot()`; fresh install (storage trống thật) → một profile "Bé" qua `createFreshInstallRoot` |
+| Chuẩn hóa | `normalizeRoot` điền mặc định; `sanitizeProgress` bỏ id nội dung không còn tồn tại |
+
+Đổi shape: bump `PROGRESS_VERSION`, viết `migrate`, thêm golden fixture (`fixtures/progress-v<N>.json`). Quy tắc đầy đủ: [code-standards.md](./code-standards.md#4-typescript).
+
+### 7.2 Đường hydrate
+
+`merge` và `onRehydrateStorage` quyết định kết quả:
+
+| Tình huống | Kết quả |
+|---|---|
+| Storage trống (`wasLastReadEmpty`) | Fresh install: tạo một profile "Bé" và ghi |
+| Dữ liệu hợp lệ v1 | Chuẩn hóa + sanitize, không đổi |
+| JSON không parse, sai shape, mất profile khi chuẩn hóa | **Lỗi**: copy raw vào backup, bật read-only, vào recovery. Không tạo profile mặc định |
+| `persisted` không có `state` (null, bare root, envelope thiếu state) | **Lỗi** (không phải fresh install) |
+| `version` > 1 (app cũ hơn dữ liệu) | Read-only, `newerVersion = true`, hiện banner "Cần cập nhật app" |
+| `version` thấp hơn (vd 0) | `migrate` trả nguyên dạng; `merge` kiểm shape như bình thường |
+
+### 7.3 Trạng thái hydration
+
+`useHydrationStatus` (không lưu xuống đĩa) điều khiển `HydrationGate`:
+
+| Phase | Nghĩa | Giao diện | Chuyển sang |
+|---|---|---|---|
+| `hydrating` | Đang đọc storage | Nền cream trống | `ready` (đọc xong, không lỗi); `recovery` (lỗi); `timeout` (quá 3 s) |
+| `ready` | Dùng được | App; banner nếu `newerVersion` | — (`replaceAll` không có nhánh lỗi, xem Giới hạn) |
+| `recovery` | Dữ liệu không đọc được; đã sao lưu raw | `ProgressRecoveryScreen` | `ready` qua `replaceAll` (khôi phục hoặc bắt đầu lại) |
+| `timeout` | Chưa có kết quả sau 3 s | `ProgressRecoveryScreen` | `ready` nếu hydrate xong về sau (zustand vẫn hoàn tất) |
+
+Gate kiểm lại `persist.hasHydrated()` sau mount vì hydrate có thể xong trước khi subscribe.
+
+### 7.4 Ghi chặn và backup raw
+
+```
+hydrate lỗi
+  → setStorageReadOnly(true)            (trước mọi việc khác: bảo vệ blob gốc)
+  → backupRawValue('abc-progress')      (copy chuỗi gốc sang 'abc-progress.backup.<ts>')
+  → setHydrationStatus({ phase: 'recovery', backupKey })
+```
+
+- `setItem`/`removeItem` bị bỏ khi read-only: blob hỏng không bị đè bởi giá trị mặc định trong bộ nhớ.
+- `backupRawValue`: không tạo bản trùng với bản mới nhất; xóa bản cũ **trước** khi ghi (quota đầy là lúc cần backup); giữ tối đa `MAX_RAW_BACKUPS` = 5.
+- `replaceAll(root)` (khôi phục/bắt đầu lại): tắt read-only, ghi state, đặt `phase: 'ready'`. Mọi thao tác phá dữ liệu đi qua `ensureRawBackup()` trước.
+- Bắt đầu lại bị từ chối nếu không tạo được backup (vd quota đầy).
+
+### 7.5 Màn recovery
+
+Ba đường: khôi phục từ một backup (`findUsableBackups`, parse lenient, có số bé đọc được), dán JSON (`parseProgressJson`, nhận envelope `{state, version}` hoặc root trần), "Bắt đầu lại" (sau khi backup). Phiên bản mới hơn: `reason: 'newer-version'`, không ghi.
+
+## 8. Standalone guard
+
+Web-only (`src/features/pwa/standalone-guard.tsx`). Tiến độ lưu theo origin của app đã cài, nên mở trong tab Safari là dữ liệu khác.
+
+| Điều kiện | Quyết định |
+|---|---|
+| Native | `allow` |
+| `__DEV__` hoặc `?debug=1` | `allow` |
+| `navigator.standalone` hoặc `display-mode: standalone` | `allow` |
+| Khác | `block` → `OpenFromHomeScreenScreen` ("Mở app từ biểu tượng nhé!") |
+
+Quyết định được chốt một lần mỗi page load (`decided`). Snapshot server = `pending` → render `null`, nên HTML static và render hydrate đầu tiên giống nhau. Chưa test nhánh `display-mode: standalone` dương tính trên thiết bị thật (xem báo cáo tester).
+
+## Typed routes
+
+Expo Typed Routes sinh href khác nhau giữa `expo start` (`"/letters"`) và `expo export` (`"/letters/index"`). URL runtime giống nhau. `src/features/navigation/index-route-hrefs.ts` ép `LETTERS_MAP_HREF` và `NUMBERS_MAP_HREF` về `Href` để `tsc` ổn định, bất kể lệnh nào sinh `.expo/types` gần nhất. Dùng hằng này cho href của route index lồng nhau, không viết chuỗi trực tiếp.
+
+## 9. Route
+
+| Route | File | Màn (Figma) | Trạng thái |
+|---|---|---|---|
+| `/` | `src/app/index.tsx` | 01 Chào mừng (`6:13`) | Phase 1 |
+| `/profiles` | `src/app/profiles.tsx` | 02 Chọn bé (`6:43`) | Phase 1 |
+| `/home` | `src/app/(child)/home.tsx` | 03 Trang chủ (`6:83`) | Phase 1 |
+| `/letters` | `src/app/(child)/letters/index.tsx` | 04 Bản đồ chữ (`6:128`) | Phase 1 |
+| `/letters/[id]` | `src/app/(child)/letters/[id].tsx` | 05 Học một chữ (`7:127`) | Phase 1 |
+| `/numbers` | `src/app/(child)/numbers/index.tsx` | Bản đồ số (không có màn Figma riêng) | Phase 1 |
+| `/numbers/[id]` | `src/app/(child)/numbers/[id].tsx` | 07 Học một số (`7:179`) | Phase 1 |
+| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: tô chữ (06), game (08–09), sticker (12–13), phụ huynh (10–11) | Có |
+| `/dev/spike` | `src/app/dev/spike.tsx` | Spike | Xóa cuối P2 |
+
+Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
+
+Lưu ý: `/coming-soon` không tự claim audio, nên khi push từ màn trong `(child)` thì màn đó blur và release, audio dừng đúng.
+
+## 10. Chẩn đoán (diagnostics)
+
+- `diag-log.ts`: ring buffer 200 dòng, lưu `localStorage['abc-diag']`. Ghi lỗi localStorage bị nuốt, không làm vỡ app.
+- Bắt tự động: `error`, `unhandledrejection`, `console.error`, `console.warn`, `securitypolicyviolation`. Web-boot ghi thêm `visibilitychange` và `pageshow`.
+- Ghi từ app: SW lifecycle (`sw installed`, `sw waiting`, `sw controlling`), audio (`audio refused`, `webaudio unlocked`, `speakRefs failed`), progress (`progress hydrate failed`, `progress hydrate timeout`), standalone guard.
+- `DiagOverlay` chỉ khi `?debug=1`: BUILD_ID, `caches.keys()`, `storage.estimate()`, trạng thái SW. Đọc log qua `useSyncExternalStore`.
+- BUILD_ID = `<git short sha | nogit>-<yyyymmdd>`, đưa vào app qua `EXPO_PUBLIC_BUILD_ID`. Màn 01 hiện dòng `build <id>`.
+- Không log secret, token, hay nội dung tiến độ đầy đủ.
+
+## 11. Build và deploy
 
 | Bước | Lệnh | Việc làm |
 |---|---|---|
-| 1 | `npm run build:web` | `BUILD_ID`; xóa `dist/`; `expo export -p web` (static); `workbox generateSW`; hash inline script; kiểm file bắt buộc |
+| 1 | `npm run build:web` | `BUILD_ID`; xóa `dist/`; `expo export -p web`; `workbox generateSW`; hash inline script; kiểm file bắt buộc |
 | 2 | `npm run build:web:prod` | Như trên + fail nếu có `dist/dev` |
 | 3 | `npm run serve:dist` | Giả lập CF Pages ở `:3000` |
 | 4 | `npm run tunnel` | `cloudflared` quick tunnel → HTTPS cho iPad thử |
 | 5 | `npm run deploy:preview` | Build + `wrangler pages deploy dist --branch preview` |
 | 6 | `npm run deploy:prod` | `npm audit --omit=dev` + build prod + deploy `--branch main` |
 
-Chi tiết lệnh và kiểm tra sau deploy: [deployment-guide.md](./deployment-guide.md).
+File bắt buộc trong `dist/` (kiểm bởi `build-web.mjs`): `index.html`, `_headers`, `robots.txt`, `404.html`, `manifest.webmanifest`, `canvaskit.wasm`, `sw.js`. Chi tiết: [deployment-guide.md](./deployment-guide.md).
 
-Các file bắt buộc có trong `dist/` (kiểm bởi `build-web.mjs`): `index.html`, `_headers`, `robots.txt`, `404.html`, `manifest.webmanifest`, `canvaskit.wasm`, `sw.js`.
+## 12. Quyết định kiến trúc và giới hạn
 
-## 11. Route
-
-| Route | Trạng thái | Ghi chú |
+| # | Quyết định | Lý do |
 |---|---|---|
-| `/` | Có (tạm) | Trang chủ tạm; kế hoạch P1 thành màn 01 (chào mừng) |
-| `/dev/spike` | Có (spike) | Xóa cuối P2 |
-| Các route học, game, phần thưởng, phụ huynh | Kế hoạch | Xem [codebase-summary.md](./codebase-summary.md#6-cấu-trúc-dự-kiến-theo-plan) |
+| 1 | `+html.tsx` dùng `useServerDocumentContext()` | SDK 58 yêu cầu để render script/style của bundle |
+| 2 | Hash inline script vào CSP lúc build | Expo export có script inline; CSP không cho `unsafe-inline` |
+| 3 | `navigateFallback: '/'` | URL phải đã có trong precache sau `manifestTransforms` |
+| 4 | Script giả lập CF Pages thay `serve` | Kiểm được `_headers`, 308, 404 giống CF |
+| 5 | Không `skipWaiting`/`clientsClaim` | Không đổi bản giữa bài |
+| 6 | Web Audio cho web, không dùng HTMLAudio | Chạy từ timer sau unlock, chồng sfx và voice, resume sau nền (quyết định dựa trên spike; chờ xác nhận iPad) |
+| 7 | Store zustand, không MMKV | MMKV không có trong Expo Go |
+| 8 | Recovery thay vì ghi đè khi lỗi | Dữ liệu bé là không thể tái tạo |
 
-## 12. Quyết định kiến trúc và lệch so với plan
+Giới hạn đã biết:
 
-| # | Quyết định | Lý do | Nơi ghi |
-|---|---|---|---|
-| 1 | `+html.tsx` dùng `useServerDocumentContext()` để render `headNodes`/`bodyNodes` | SDK 58 yêu cầu; nếu không, HTML không có script và style của bundle | Đây |
-| 2 | Hash inline script được thêm vào CSP lúc build | Expo export có script inline; CSP không cho `unsafe-inline` | Đây, [deployment-guide.md](./deployment-guide.md) |
-| 3 | `navigateFallback: '/'` thay vì `/index.html` | URL phải đã có trong precache sau `manifestTransforms` | Đây |
-| 4 | Dùng script giả lập CF Pages thay gói `serve` | Kiểm được `_headers`, 308, 404 giống CF | Đây, [codebase-summary.md](./codebase-summary.md) |
-| 5 | Không có `skipWaiting`/`clientsClaim` | Không đổi bản giữa bài | Đây |
-
-## 13. Giới hạn đã biết
-
-- Chưa kiểm trên Safari iPad thật: audio, offline, update, mở từ icon (đang chờ user test).
-- Chưa cấu hình ESLint và jest (kế hoạch P0 bước 5).
-- Web không có UI thread thật (Reanimated chạy trên JS): giữ tiến độ tô ngoài React state.
+- Chưa kiểm trên Safari iPad thật: audio, offline, update, mở từ icon, standalone dương tính.
+- Chưa có E2E tự động; smoke test là script ngoài repo (headless Chrome).
+- Web không có UI thread thật (Reanimated chạy JS): giữ tiến độ tô ngoài React state (P2).
+- `replaceAll` không chờ persist xong: quota đầy có thể báo khôi phục thành công trong khi chưa lưu.
 - Giọng đọc edge-tts không chính thức: chỉ dùng trong gia đình.

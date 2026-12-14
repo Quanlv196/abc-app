@@ -1,0 +1,731 @@
+{
+ "version": "1.2.0",
+ "stars": {
+  "perLesson": 3,
+  "rule": [
+   {
+    "mistakesMax": 0,
+    "stars": 3
+   },
+   {
+    "mistakesMax": 2,
+    "stars": 2
+   },
+   {
+    "mistakesMax": null,
+    "stars": 1
+   }
+  ],
+  "note": "Bài nào học xong cũng được ít nhất 1 sao, bé không bao giờ bị 0 sao.",
+  "gameRoundStars": 1
+ },
+ "bonusSticker": {
+  "enabled": false,
+  "everyStars": 10,
+  "pool": "locked_word_stickers",
+  "pickOrder": "by_order",
+  "note": "Tùy chọn: cứ đủ 10 sao thì mở thêm 1 sticker động vật/đồ vật chưa có (theo thứ tự)."
+ },
+ "categories": [
+  {
+   "id": "dong-vat",
+   "name": "Bạn động vật",
+   "color": "pink"
+  },
+  {
+   "id": "do-vat",
+   "name": "Đồ vật quanh bé",
+   "color": "blue"
+  },
+  {
+   "id": "thien-nhien",
+   "name": "Thiên nhiên",
+   "color": "green"
+  },
+  {
+   "id": "do-an",
+   "name": "Đồ ăn",
+   "color": "orange"
+  },
+  {
+   "id": "cot-moc",
+   "name": "Cột mốc",
+   "color": "yellow"
+  }
+ ],
+ "stickers": [
+  {
+   "id": "sticker-ao",
+   "order": 1,
+   "name": "Chiếc áo màu xanh",
+   "category": "do-vat",
+   "image": "assets/stickers/ao.png",
+   "lockedImage": "assets/stickers/ao-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/ao.mp3",
+    "text": "Chiếc áo màu xanh",
+    "duration": 1.41
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-a",
+    "minStars": 2,
+    "description": "Học xong bài chữ A với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-mat-trang",
+   "order": 2,
+   "name": "Mặt trăng tròn",
+   "category": "thien-nhien",
+   "image": "assets/stickers/mat-trang.png",
+   "lockedImage": "assets/stickers/mat-trang-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/mat-trang.mp3",
+    "text": "Mặt trăng tròn",
+    "duration": 1.18
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-aw",
+    "minStars": 2,
+    "description": "Học xong bài chữ Ă với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-cai-am",
+   "order": 3,
+   "name": "Ấm trà vui vẻ",
+   "category": "do-vat",
+   "image": "assets/stickers/cai-am.png",
+   "lockedImage": "assets/stickers/cai-am-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/cai-am.mp3",
+    "text": "Ấm trà vui vẻ",
+    "duration": 1.54
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-aa",
+    "minStars": 2,
+    "description": "Học xong bài chữ Â với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-qua-bong",
+   "order": 4,
+   "name": "Quả bóng sắc màu",
+   "category": "do-vat",
+   "image": "assets/stickers/qua-bong.png",
+   "lockedImage": "assets/stickers/qua-bong-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/qua-bong.mp3",
+    "text": "Quả bóng sắc màu",
+    "duration": 1.46
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-b",
+    "minStars": 2,
+    "description": "Học xong bài chữ B với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-ca",
+   "order": 5,
+   "name": "Cá xanh tinh nghịch",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-ca.png",
+   "lockedImage": "assets/stickers/con-ca-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-ca.mp3",
+    "text": "Cá xanh tinh nghịch",
+    "duration": 1.31
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-c",
+    "minStars": 2,
+    "description": "Học xong bài chữ C với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-dua-hau",
+   "order": 6,
+   "name": "Miếng dưa hấu đỏ",
+   "category": "do-an",
+   "image": "assets/stickers/dua-hau.png",
+   "lockedImage": "assets/stickers/dua-hau-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/dua-hau.mp3",
+    "text": "Miếng dưa hấu đỏ",
+    "duration": 1.57
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-d",
+    "minStars": 2,
+    "description": "Học xong bài chữ D với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-dong-ho",
+   "order": 7,
+   "name": "Đồng hồ báo thức",
+   "category": "do-vat",
+   "image": "assets/stickers/dong-ho.png",
+   "lockedImage": "assets/stickers/dong-ho-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/dong-ho.mp3",
+    "text": "Đồng hồ báo thức",
+    "duration": 1.38
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-dd",
+    "minStars": 2,
+    "description": "Học xong bài chữ Đ với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-em-be",
+   "order": 8,
+   "name": "Em bé đáng yêu",
+   "category": "dong-vat",
+   "image": "assets/stickers/em-be.png",
+   "lockedImage": "assets/stickers/em-be-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/em-be.mp3",
+    "text": "Em bé đáng yêu",
+    "duration": 1.38
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-e",
+    "minStars": 2,
+    "description": "Học xong bài chữ E với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-ech",
+   "order": 9,
+   "name": "Ếch xanh hay hát",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-ech.png",
+   "lockedImage": "assets/stickers/con-ech-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-ech.mp3",
+    "text": "Ếch xanh hay hát",
+    "duration": 1.49
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-ee",
+    "minStars": 2,
+    "description": "Học xong bài chữ Ê với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-ga",
+   "order": 10,
+   "name": "Gà con lông vàng",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-ga.png",
+   "lockedImage": "assets/stickers/con-ga-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-ga.mp3",
+    "text": "Gà con lông vàng",
+    "duration": 1.62
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-g",
+    "minStars": 2,
+    "description": "Học xong bài chữ G với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-bong-hoa",
+   "order": 11,
+   "name": "Bông hoa tươi cười",
+   "category": "thien-nhien",
+   "image": "assets/stickers/bong-hoa.png",
+   "lockedImage": "assets/stickers/bong-hoa-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/bong-hoa.mp3",
+    "text": "Bông hoa tươi cười",
+    "duration": 1.54
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-h",
+    "minStars": 2,
+    "description": "Học xong bài chữ H với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hon-bi",
+   "order": 12,
+   "name": "Ba hòn bi lấp lánh",
+   "category": "do-vat",
+   "image": "assets/stickers/hon-bi.png",
+   "lockedImage": "assets/stickers/hon-bi-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hon-bi.mp3",
+    "text": "Ba hòn bi lấp lánh",
+    "duration": 1.72
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-i",
+    "minStars": 2,
+    "description": "Học xong bài chữ I với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-que-kem",
+   "order": 13,
+   "name": "Que kem mát lạnh",
+   "category": "do-an",
+   "image": "assets/stickers/que-kem.png",
+   "lockedImage": "assets/stickers/que-kem-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/que-kem.mp3",
+    "text": "Que kem mát lạnh",
+    "duration": 1.31
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-k",
+    "minStars": 2,
+    "description": "Học xong bài chữ K với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-chiec-la",
+   "order": 14,
+   "name": "Chiếc lá xanh",
+   "category": "thien-nhien",
+   "image": "assets/stickers/chiec-la.png",
+   "lockedImage": "assets/stickers/chiec-la-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/chiec-la.mp3",
+    "text": "Chiếc lá xanh",
+    "duration": 1.18
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-l",
+    "minStars": 2,
+    "description": "Học xong bài chữ L với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-meo",
+   "order": 15,
+   "name": "Mèo cam tinh nghịch",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-meo.png",
+   "lockedImage": "assets/stickers/con-meo-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-meo.mp3",
+    "text": "Mèo cam tinh nghịch",
+    "duration": 1.38
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-m",
+    "minStars": 2,
+    "description": "Học xong bài chữ M với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-cay-nam",
+   "order": 16,
+   "name": "Nấm đỏ chấm bi",
+   "category": "thien-nhien",
+   "image": "assets/stickers/cay-nam.png",
+   "lockedImage": "assets/stickers/cay-nam-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/cay-nam.mp3",
+    "text": "Nấm đỏ chấm bi",
+    "duration": 1.49
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-n",
+    "minStars": 2,
+    "description": "Học xong bài chữ N với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-ong",
+   "order": 17,
+   "name": "Chú ong vàng",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-ong.png",
+   "lockedImage": "assets/stickers/con-ong-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-ong.mp3",
+    "text": "Chú ong vàng",
+    "duration": 1.18
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-o",
+    "minStars": 2,
+    "description": "Học xong bài chữ O với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-cai-o",
+   "order": 18,
+   "name": "Cái ô màu xanh",
+   "category": "do-vat",
+   "image": "assets/stickers/cai-o.png",
+   "lockedImage": "assets/stickers/cai-o-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/cai-o.mp3",
+    "text": "Cái ô màu xanh",
+    "duration": 1.52
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-oo",
+    "minStars": 2,
+    "description": "Học xong bài chữ Ô với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-cai-no",
+   "order": 19,
+   "name": "Cái nơ màu hồng",
+   "category": "do-vat",
+   "image": "assets/stickers/cai-no.png",
+   "lockedImage": "assets/stickers/cai-no-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/cai-no.mp3",
+    "text": "Cái nơ màu hồng",
+    "duration": 1.54
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-ow",
+    "minStars": 2,
+    "description": "Học xong bài chữ Ơ với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-cuc-pin",
+   "order": 20,
+   "name": "Cục pin đầy năng lượng",
+   "category": "do-vat",
+   "image": "assets/stickers/cuc-pin.png",
+   "lockedImage": "assets/stickers/cuc-pin-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/cuc-pin.mp3",
+    "text": "Cục pin đầy năng lượng",
+    "duration": 1.57
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-p",
+    "minStars": 2,
+    "description": "Học xong bài chữ P với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-qua-tao",
+   "order": 21,
+   "name": "Quả táo đỏ",
+   "category": "do-an",
+   "image": "assets/stickers/qua-tao.png",
+   "lockedImage": "assets/stickers/qua-tao-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/qua-tao.mp3",
+    "text": "Quả táo đỏ",
+    "duration": 1.28
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-q",
+    "minStars": 2,
+    "description": "Học xong bài chữ Q với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-rua",
+   "order": 22,
+   "name": "Rùa con chậm chạp",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-rua.png",
+   "lockedImage": "assets/stickers/con-rua-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-rua.mp3",
+    "text": "Rùa con chậm chạp",
+    "duration": 1.49
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-r",
+    "minStars": 2,
+    "description": "Học xong bài chữ R với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-ngoi-sao",
+   "order": 23,
+   "name": "Ngôi sao tỏa sáng",
+   "category": "thien-nhien",
+   "image": "assets/stickers/ngoi-sao.png",
+   "lockedImage": "assets/stickers/ngoi-sao-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/ngoi-sao.mp3",
+    "text": "Ngôi sao tỏa sáng",
+    "duration": 1.57
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-s",
+    "minStars": 2,
+    "description": "Học xong bài chữ S với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-tau-thuy",
+   "order": 24,
+   "name": "Tàu thủy ra khơi",
+   "category": "do-vat",
+   "image": "assets/stickers/tau-thuy.png",
+   "lockedImage": "assets/stickers/tau-thuy-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/tau-thuy.mp3",
+    "text": "Tàu thủy ra khơi",
+    "duration": 1.49
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-t",
+    "minStars": 2,
+    "description": "Học xong bài chữ T với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-cu",
+   "order": 25,
+   "name": "Cú mèo thông thái",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-cu.png",
+   "lockedImage": "assets/stickers/con-cu-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-cu.mp3",
+    "text": "Cú mèo thông thái",
+    "duration": 1.46
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-u",
+    "minStars": 2,
+    "description": "Học xong bài chữ U với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-qua-trung",
+   "order": 26,
+   "name": "Quả trứng tròn xoe",
+   "category": "do-an",
+   "image": "assets/stickers/qua-trung.png",
+   "lockedImage": "assets/stickers/qua-trung-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/qua-trung.mp3",
+    "text": "Quả trứng tròn xoe",
+    "duration": 1.54
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-uw",
+    "minStars": 2,
+    "description": "Học xong bài chữ Ư với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-con-voi",
+   "order": 27,
+   "name": "Chú voi tai to",
+   "category": "dong-vat",
+   "image": "assets/stickers/con-voi.png",
+   "lockedImage": "assets/stickers/con-voi-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/con-voi.mp3",
+    "text": "Chú voi tai to",
+    "duration": 1.36
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-v",
+    "minStars": 2,
+    "description": "Học xong bài chữ V với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-xe-o-to",
+   "order": 28,
+   "name": "Xe ô tô đỏ",
+   "category": "do-vat",
+   "image": "assets/stickers/xe-o-to.png",
+   "lockedImage": "assets/stickers/xe-o-to-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/xe-o-to.mp3",
+    "text": "Xe ô tô đỏ",
+    "duration": 1.52
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-x",
+    "minStars": 2,
+    "description": "Học xong bài chữ X với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-may-bay",
+   "order": 29,
+   "name": "Máy bay bay cao",
+   "category": "do-vat",
+   "image": "assets/stickers/may-bay.png",
+   "lockedImage": "assets/stickers/may-bay-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/may-bay.mp3",
+    "text": "Máy bay bay cao",
+    "duration": 1.54
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "letter-y",
+    "minStars": 2,
+    "description": "Học xong bài chữ Y với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-huy-chuong",
+   "order": 30,
+   "name": "Huy chương đầu tiên",
+   "category": "cot-moc",
+   "image": "assets/stickers/huy-chuong.png",
+   "lockedImage": "assets/stickers/huy-chuong-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/huy-chuong.mp3",
+    "text": "Huy chương đầu tiên",
+    "duration": 1.46
+   },
+   "unlock": {
+    "type": "lessons_completed",
+    "count": 1,
+    "description": "Học xong bài đầu tiên",
+    "celebrateVoice": "milestone.bai-dau-tien"
+   }
+  },
+  {
+   "id": "sticker-cau-vong",
+   "order": 31,
+   "name": "Cầu vồng bảy màu",
+   "category": "cot-moc",
+   "image": "assets/stickers/cau-vong.png",
+   "lockedImage": "assets/stickers/cau-vong-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/cau-vong.mp3",
+    "text": "Cầu vồng bảy màu",
+    "duration": 1.38
+   },
+   "unlock": {
+    "type": "all_numbers_completed",
+    "description": "Học xong các số từ 0 đến 10",
+    "celebrateVoice": "milestone.so-0-10"
+   }
+  },
+  {
+   "id": "sticker-ten-lua",
+   "order": 32,
+   "name": "Tên lửa chăm chỉ",
+   "category": "cot-moc",
+   "image": "assets/stickers/ten-lua.png",
+   "lockedImage": "assets/stickers/ten-lua-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/ten-lua.mp3",
+    "text": "Tên lửa chăm chỉ",
+    "duration": 1.54
+   },
+   "unlock": {
+    "type": "streak_days",
+    "count": 5,
+    "description": "Học 5 ngày liền",
+    "celebrateVoice": "milestone.nam-ngay"
+   }
+  },
+  {
+   "id": "sticker-trai-tim",
+   "order": 33,
+   "name": "Trái tim ba sao",
+   "category": "cot-moc",
+   "image": "assets/stickers/trai-tim.png",
+   "lockedImage": "assets/stickers/trai-tim-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/trai-tim.mp3",
+    "text": "Trái tim ba sao",
+    "duration": 1.44
+   },
+   "unlock": {
+    "type": "three_star_lessons",
+    "count": 10,
+    "description": "10 bài đạt 3 sao",
+    "celebrateVoice": "lesson.ba-sao"
+   }
+  },
+  {
+   "id": "sticker-cup-vang",
+   "order": 34,
+   "name": "Cúp vàng vô địch",
+   "category": "cot-moc",
+   "image": "assets/stickers/cup-vang.png",
+   "lockedImage": "assets/stickers/cup-vang-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/cup-vang.mp3",
+    "text": "Cúp vàng vô địch",
+    "duration": 1.2
+   },
+   "unlock": {
+    "type": "all_letters_completed",
+    "description": "Học xong cả 29 chữ cái",
+    "celebrateVoice": "milestone.ca-bang-chu"
+   }
+  },
+  {
+   "id": "sticker-vuong-mien",
+   "order": 35,
+   "name": "Vương miện vàng",
+   "category": "cot-moc",
+   "image": "assets/stickers/vuong-mien.png",
+   "lockedImage": "assets/stickers/vuong-mien-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/vuong-mien.mp3",
+    "text": "Vương miện vàng",
+    "duration": 1.23
+   },
+   "unlock": {
+    "type": "total_stars",
+    "count": 100,
+    "description": "Có 100 ngôi sao",
+    "celebrateVoice": "milestone.tram-sao"
+   }
+  }
+ ],
+ "nextStickerHint": {
+  "text": "Còn {n} ngôi sao nữa là có sticker mới!",
+  "voice": "sticker.sap-co-sticker",
+  "showWhenStarsLeftAtMost": 5
+ },
+ "sfx": {
+  "unlock": "sfx.sticker-unlock",
+  "open": "sfx.page-flip",
+  "tap": "sfx.tap"
+ }
+}

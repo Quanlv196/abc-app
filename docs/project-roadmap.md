@@ -6,8 +6,8 @@
 
 | # | Phase | Trạng thái | Effort | Chi tiết |
 |---|---|---|---|---|
-| 0 | Repo hygiene, spike PWA (GO/NO-GO), setup, import data, registry, headers/CSP, diagnostics | **Đang làm** | 24h | [phase-00](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-00-setup-tokens-content-loader-pwa-spike.md) |
-| 1 | Content layer, audio 2 kênh, progress store, màn 01–05, 07, bản đồ số | Chưa bắt đầu | 34h | [phase-01](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-01-design-system-and-core-learning-screens.md) |
+| 0 | Repo hygiene, spike PWA (GO/NO-GO), setup, import data, registry, headers/CSP, diagnostics | **Đang làm** (còn test iPad, deploy) | 24h | [phase-00](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-00-setup-tokens-content-loader-pwa-spike.md) |
+| 1 | Content layer, audio 2 kênh, progress store, màn 01–05, 07, bản đồ số | **Implemented — chờ QA iPad** | 34h | [phase-01](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-01-design-system-and-core-learning-screens.md) |
 | 2 | Trace engine, màn 06, màn 09 cơ bản, sao lưu tối thiểu → **Release 1** | Chưa bắt đầu | 38h | [phase-02](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-02-tracing-engine-and-trace-screen.md) |
 | 3 | Trò chơi và question generator | Chưa bắt đầu | 16h | [phase-03](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-03-games-and-question-generator.md) |
 | 4 | Sticker, streak, màn 12, 13 | Chưa bắt đầu | 14h | [phase-04](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-04-rewards-stars-and-stickers.md) |
@@ -19,27 +19,49 @@
 
 **Đã xong**
 
-- `.gitignore` (chặn secret, `dist/`, `data-source/`, `*.zip`).
-- Scaffold Expo SDK 58 (expo ~58.1.3, RN 0.88.2, React 19.3, TS strict + `noUncheckedIndexedAccess`, React Compiler bật).
-- Spike PWA: route `/dev/spike`, canvas Skia, 2 backend audio.
-- Lớp PWA: SW update tại điểm an toàn, boot web, chặn zoom.
-- Diagnostics `?debug=1`.
-- Script build, serve giả lập CF, tunnel, deploy preview/prod.
-- Kiểm trên Chrome headless qua server giả lập CF: hydrate ~0.9s, 0 vi phạm CSP, CanvasKit load, trace 31 event ~18ms, SW ready precache 40 URL, 308/404 đúng.
-- `tsc` pass; export iOS bundle OK.
+- [x] `.gitignore` (chặn secret, `dist/`, `data-source/`, `*.zip`).
+- [x] Scaffold Expo SDK 58 (expo ~58.1.3, RN 0.88.2, React 19.3, TS 6 strict + `noUncheckedIndexedAccess`, React Compiler bật).
+- [x] Spike PWA: route `/dev/spike`, canvas Skia, 2 backend audio.
+- [x] Lớp PWA: SW update tại điểm an toàn, boot web, chặn zoom.
+- [x] Diagnostics `?debug=1`.
+- [x] Script build, serve giả lập CF, tunnel, deploy preview/prod.
+- [x] Setup: fonts Baloo 2 + Nunito, zustand, AsyncStorage, jest-expo (`npm test`), ESLint (`npm run lint`: 0 error).
+- [x] Importer gói data: allow-list, sha256, zip-slip, `content/import-info.json`.
+- [x] Asset registry sinh tự động + `content-integrity.test.ts`.
+- [x] Tokens từ Figma `0:1` (`src/design-system/tokens.ts`).
+- [x] Kiểm trên Chrome headless qua server giả lập CF: 0 vi phạm CSP, 308/404 đúng, SW precache.
+- [x] `tsc` pass; export iOS bundle OK.
 
 **Còn lại (theo plan)**
 
-- [ ] Test iPad: GO/NO-GO spike (xem bảng [milestones](#milestones)).
+- [ ] Test iPad: GO/NO-GO spike (xem bảng [milestones](#milestones)). Chặn M0.
 - [ ] Token Cloudflare (Pages:Edit) và deploy preview.
 - [ ] Ghi version Expo Go và Supported SDK vào README.
-- [ ] Setup đầy đủ: fonts, zustand, AsyncStorage, jest-expo, ESLint.
-- [ ] Importer gói data: allow-list, sha verify, `content/import-info.json`.
-- [ ] Asset registry sinh tự động + `content-integrity.test.ts`.
-- [ ] Tokens và fonts từ Figma (`tokens.ts`).
-- [ ] Snapshot Figma 13 màn + `0:1` vào `docs/design-system/figma-snapshots/`.
+- [~] Snapshot Figma 13 màn + `0:1`: **partial**. Figma MCP hết quota sau màn 01; màn 02–13 thiếu màu, font, variant, screenshot. Xem [figma-snapshots/README.md](./design-system/figma-snapshots/README.md).
 - [ ] Secret scan trước push đầu tiên.
-- [ ] Chưa có commit git nào.
+- [ ] Commit: repo có commit nền `f78e06a`; thay đổi P0–P1 chưa commit.
+
+## Phase 1: đã làm và còn lại
+
+**Đã làm (Implemented, chưa QA iPad)**
+
+- [x] Content layer: loader, validator, ref resolver, registry.
+- [x] Audio 2 kênh (sfx, voice latest-wins), generation token, ownership theo màn, Web Audio (web) và expo-audio (native).
+- [x] Feedback: sfx + voice `random_no_repeat`, trễ 250 ms.
+- [x] Progress store v1: hydrate an toàn, backup raw, read-only, recovery, timeout 3 s, golden fixture.
+- [x] Standalone guard (web chỉ chạy từ icon).
+- [x] Màn 01, 02, 03, 04, 05, 07, bản đồ số, `/coming-soon`.
+- [x] Review lần 1 (H1–H3, M1–M7) đã xử lý; re-review: 0 Critical, 0 High (các Medium còn mở đã thấy xử lý trong code).
+- [x] Smoke headless Chrome: 38/38 check.
+
+**Còn lại**
+
+- [ ] QA iPad Safari (PWA từ icon): audio thật, unlock sau nền/idle, standalone dương tính, lần chạm đầu có tiếng.
+- [ ] Test H1 tích hợp hook + router (push A→B, intro B không bị cancel).
+- [ ] Log `cancelled` cho `playVoice` để kiểm tự động ca voice không bị hủy ngay.
+- [ ] `replaceAll` chờ persist xong (quota đầy không báo thành công giả).
+- [ ] Đưa smoke sang E2E tự động (hiện là script ngoài repo).
+- [ ] Đối chiếu số test: báo cáo retest 67, lúc cập nhật docs 72.
 
 ## Milestones
 
@@ -55,7 +77,7 @@
 | GO item | Kết quả |
 |---|---|
 | Tô nét `c` mượt, không cuộn/zoom/bounce | Chờ iPad |
-| Audio (a) tự phát khi vào route sau `router.push` | Chờ iPad |
+| Audio (a) tự phát khi vào route sau `router.push` | Chờ iPad (code P1 đã có `useScreenAudio`) |
 | Audio (b) phát từ `setTimeout(6000)` | Chờ iPad |
 | Audio (c) chuỗi 3 clip | Chờ iPad |
 | Audio (d) sfx và voice chồng nhau | Chờ iPad |
@@ -68,14 +90,16 @@
 
 | Mục | Ảnh hưởng | Cách gỡ |
 |---|---|---|
-| Test iPad chưa có kết quả | Chặn P1 | User test theo checklist GO |
+| Test iPad chưa có kết quả | Chặn M0, QA P1 | User test theo checklist GO |
 | Token Cloudflare chưa có | Chặn deploy preview | User cấp token (scoped Pages:Edit) qua env phiên |
-| Gói data chưa import (zip vẫn ở thư mục gốc) | Chặn P1 | Thực hiện bước importer của P0 |
+| Figma MCP hết quota (Starter) | Snapshot màn 02–13 thiếu màu/font/variant | Nâng plan hoặc đợi reset quota; hoặc user xác nhận giá trị |
 | Expo Go chưa ghi version | Chỉ ảnh hưởng dev | Ghi README sau khi cài |
 | 15 file audio cần người nghe lại | Chặn P6 | User nghe, thay file, chạy `content:registry` |
+| Giọng đọc edge-tts không chính thức | Rủi ro pháp lý/ổn định nguồn | Chỉ dùng trong gia đình (xem [system-architecture.md](./system-architecture.md#12-quyết-định-kiến-trúc-và-giới-hạn)) |
 
 ## Lịch sử thay đổi
 
 | Ngày | Thay đổi |
 |---|---|
 | 2026-12-14 | Khởi tạo lộ trình từ plan MVP (đã audit và validate ngày 2026-12-14) |
+| 2026-12-14 | Cập nhật: P0 phần setup/importer/registry/tokens xong; P1 Implemented chờ QA iPad |

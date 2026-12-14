@@ -4,16 +4,16 @@
  * never touches Skia.
  */
 import { WithSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
-import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
+
+import { useIsClient } from '@/lib/use-is-client';
 
 import type { SpikeTraceCanvasProps } from './spike-trace-canvas';
 
 const skiaOpts = { locateFile: (file: string) => `/${file}` };
 
 export function SpikeTraceCanvasHost(props: SpikeTraceCanvasProps) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
   const fallback = <Text>Đang tải bảng tô…</Text>;
   if (!mounted) return fallback;
   return (
