@@ -1,4 +1,15 @@
-import { createFreshInstallRoot, createProfile, recordConfusion, recordItemAttempt, selectProfile } from './progress-actions';
+import {
+  addUsageSeconds,
+  createFreshInstallRoot,
+  createProfile,
+  deleteProfile,
+  extendToday,
+  recordConfusion,
+  recordItemAttempt,
+  selectProfile,
+  setTraceDifficulty,
+  updateSettings,
+} from './progress-actions';
 import { AVATAR_COLORS, createEmptyRoot } from './progress-defaults';
 import { sanitizeProgress } from './sanitize-progress';
 
@@ -60,5 +71,53 @@ describe('progress actions', () => {
     const root = createEmptyRoot();
     expect(recordItemAttempt(root, 'letter-a', true)).toBe(root);
     expect(recordConfusion(root, 'letter-a', 'letter-b')).toBe(root);
+  });
+});
+
+describe('parent area actions', () => {
+  const three = () => {
+    let root = createFreshInstallRoot('a', NOW);
+    for (const id of ['b', 'c']) root = createProfile(root, { profileId: id, name: id, now: NOW });
+    return root;
+  };
+
+  it('deleting the active profile hands over to the first one left, then to nobody', () => {
+    let root = deleteProfile(three(), 'a');
+    expect([root.profiles.map((p) => p.profileId), root.activeProfileId]).toEqual([['b', 'c'], 'b']);
+    root = deleteProfile(deleteProfile(root, 'b'), 'c');
+    expect([root.profiles, root.activeProfileId]).toEqual([[], null]);
+  });
+
+  it('deleting another profile keeps the active one; an unknown id changes nothing', () => {
+    const root = three();
+    expect(deleteProfile(root, 'b').activeProfileId).toBe('a');
+    expect(deleteProfile(root, 'x')).toBe(root);
+  });
+
+  it('a new profile takes the colour the deleted one freed', () => {
+    const root = createProfile(deleteProfile(three(), 'b'), { profileId: 'd', now: NOW });
+    expect(root.profiles.at(-1)!.avatarColor).toBe(AVATAR_COLORS[1]);
+  });
+
+  it('trace difficulty is per profile, settings are shared', () => {
+    const root = three();
+    const easy = setTraceDifficulty(root, 'b', 'easy');
+    expect(easy.profiles.map((p) => p.traceDifficulty)).toEqual(['normal', 'easy', 'normal']);
+    expect(setTraceDifficulty(easy, 'b', 'easy')).toBe(easy);
+    expect(updateSettings(root, { dailyLimitMinutes: 20 }).settings).toEqual({ dailyLimitMinutes: 20, sfxEnabled: true });
+  });
+
+  it('usage adds up per day', () => {
+    let root = addUsageSeconds(createEmptyRoot(), '2026-12-14', 15);
+    root = addUsageSeconds(addUsageSeconds(root, '2026-12-15', 15), '2026-12-15', 7);
+    expect(root.device.dailySeconds).toEqual({ '2026-12-14': 15, '2026-12-15': 22 });
+    expect(addUsageSeconds(root, '2026-12-15', 0)).toBe(root);
+  });
+
+  it('extensions add up on the same day and need a limit', () => {
+    const root = createEmptyRoot();
+    expect(extendToday(root, '2026-12-15', 10)).toBe(root);
+    const limited = extendToday(extendToday(updateSettings(root, { dailyLimitMinutes: 10 }), '2026-12-15', 10), '2026-12-15', 20);
+    expect(limited.device.extraSeconds).toEqual({ '2026-12-15': 1800 });
   });
 });

@@ -36,6 +36,14 @@ describe('progress backup', () => {
     expect(root()).toEqual(before);
   });
 
+  it('the copy already holds its own date as "last backup"', async () => {
+    const at = '2026-12-15T09:00:00.000Z';
+    const text = exportProgressJson(at);
+    expect(root().lastBackupAt).toBeNull(); // saved only once the copy really left the app
+    await importProgressJson(text);
+    expect(root().lastBackupAt).toBe(at);
+  });
+
   it.each([
     ['broken JSON', '{"state": {', 'invalid-json'],
     ['unrelated JSON', '{"hello": 1}', 'not-progress'],
@@ -114,6 +122,35 @@ describe('progress backup', () => {
     const full = normalizeRoot((fixture as { state?: unknown }).state ?? fixture);
     expect((await importProgressJson(JSON.stringify(full))).ok).toBe(true);
     expect(root().profiles).toHaveLength(full.profiles.length);
+  });
+
+  it('refuses a backup with an unreadable profile instead of silently dropping that child', async () => {
+    const good = normalizeRoot((fixture as { state?: unknown }).state ?? fixture).profiles[0]!;
+    const text = JSON.stringify({ state: { profiles: [good, { name: 'no id' }] }, version: PROGRESS_VERSION });
+    const before = root();
+    expect((await importProgressJson(text)).ok).toBe(false);
+    expect(root()).toEqual(before);
+  });
+
+  it('an import drops progress for content ids the bundle no longer has', async () => {
+    const full = normalizeRoot((fixture as { state?: unknown }).state ?? fixture);
+    const first = full.profiles[0]!;
+    const withStale = {
+      ...full,
+      profiles: [
+        {
+          ...first,
+          items: { ...first.items, 'letter-removed-in-update': { attempts: 3, mistakes: 1 } },
+          stickers: [...first.stickers, { id: 'sticker-removed-in-update', unlockedAt: '2026-12-10T10:00:00.000Z', seen: true }],
+        },
+        ...full.profiles.slice(1),
+      ],
+    };
+    expect((await importProgressJson(JSON.stringify(withStale))).ok).toBe(true);
+    const restored = root().profiles.find((p) => p.profileId === first.profileId)!;
+    expect(restored.items['letter-removed-in-update']).toBeUndefined();
+    expect(restored.stickers.map((s) => s.id)).not.toContain('sticker-removed-in-update');
+    expect(restored.items).toEqual(first.items);
   });
 
   it('after an import, the restored active profile keeps recording lessons', async () => {

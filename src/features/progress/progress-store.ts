@@ -55,7 +55,9 @@ export interface ProgressActions {
   ackAllCelebrations(): void;
   /** The child has left the album: no sticker is "new" any more. */
   markStickersSeen(): void;
-  /** Replace all data (recovery / restore). Clears read-only. */
+  /** Run a pure reducer of `progress-actions` (parent area, usage timer). */
+  update(reducer: (root: ProgressRoot) => ProgressRoot): void;
+  /** Replace all data without waiting for the disk. Restoring a copy: `replaceAllSaved`. Clears read-only. */
   replaceAll(root: ProgressRoot): void;
 }
 
@@ -127,6 +129,7 @@ export const useProgressStore = create<ProgressState>()(
         ackCelebration: (id) => apply((r) => updateActiveProfile(r, (p) => ackCelebration(p, id))),
         ackAllCelebrations: () => apply((r) => updateActiveProfile(r, ackAllCelebrations)),
         markStickersSeen: () => apply((r) => updateActiveProfile(r, markStickersSeen)),
+        update: apply,
         replaceAll: (root) => {
           setStorageReadOnly(false);
           set(sanitizeProgress(normalizeRoot(root)));

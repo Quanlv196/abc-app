@@ -1,5 +1,5 @@
 /**
- * Header row (screens 04–07, 12, backup): back button + title + star counter, or `right`.
+ * Header row (screens 04–07, 10–12): back button + title + star counter, or `right`.
  * Back falls back to the home screen when there is no history (deep link / reload).
  */
 import { router } from 'expo-router';

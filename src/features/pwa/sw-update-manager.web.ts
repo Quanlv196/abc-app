@@ -3,7 +3,7 @@
  *
  * The generated SW (workbox generateSW) does NOT skipWaiting/clientsClaim, so a new
  * deploy sits in `waiting` until we explicitly call `applyUpdateIfSafe()` — from the
- * home screen mount, cold start or parent area. NEVER call it mid-lesson.
+ * welcome screen or the parent gate. NEVER call it mid-lesson.
  */
 import { Workbox } from 'workbox-window';
 

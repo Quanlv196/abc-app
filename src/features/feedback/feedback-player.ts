@@ -9,11 +9,17 @@ import type { StickerDef } from '@/content/rewards-content-types';
 import { APP_SOUNDS } from '@/features/audio/app-sound-assets';
 import { audioPlayer } from '@/features/audio/audio-player-service';
 import { diag } from '@/features/diagnostics/diag-log';
+import { useProgressStore } from '@/features/progress/progress-store';
 
 import { pickVoiceNoRepeat } from './pick-voice-no-repeat';
 
 const lastVoiceBySet = new Map<string, string>();
 const SET_PREFIX = 'feedback.sets.';
+
+/** Every sound effect goes through here: the parent can switch them off (voices stay on). */
+const playSfx: typeof audioPlayer.playSfx = (file, options) => {
+  if (useProgressStore.getState().settings.sfxEnabled) audioPlayer.playSfx(file, options);
+};
 
 /** Returns how long the spoken part lasts from now (ms), 0 when nothing is spoken. */
 export function playFeedback(setName: string): number {
@@ -25,7 +31,7 @@ export function playFeedback(setName: string): number {
   }
   (set.sfx ?? []).forEach((key) => {
     const sfx = feedback.sfx[key];
-    if (sfx) audioPlayer.playSfx(sfx.file, { screenBound: true });
+    if (sfx) playSfx(sfx.file, { screenBound: true });
   });
   const voice = pickVoiceNoRepeat(set.voices ?? [], lastVoiceBySet.get(setName));
   if (!voice) return 0;
@@ -44,7 +50,7 @@ export function playFeedback(setName: string): number {
 export function playFeedbackRef(ref: string): number {
   if (ref.startsWith(SET_PREFIX)) return playFeedback(ref.slice(SET_PREFIX.length));
   const clip = resolveAudioRef(ref);
-  if (clip) audioPlayer.playSfx(clip.file, { screenBound: true });
+  if (clip) playSfx(clip.file, { screenBound: true });
   return 0;
 }
 
@@ -82,10 +88,15 @@ export function playStickerUnlock(sticker: StickerDef): void {
   celebrate('stickerUnlock', [...voices, ...(celebrateVoice ? [celebrateVoice] : [])], { sticker });
 }
 
+/** "Nghỉ thôi": a soft page turn, then "Hết giờ học hôm nay rồi. Mình nghỉ ngơi thôi!" */
+export function playBedtime(): void {
+  celebrate('bedtime', ['prompts.time-up']);
+}
+
 /**
  * Tap sound for buttons: the app-owned soft keyboard "thock" (replaces the package's
  * harsher `sfx.tap` click, which stays in content untouched).
  */
 export function playTapSfx(): void {
-  audioPlayer.playSfx(APP_SOUNDS.tap);
+  playSfx(APP_SOUNDS.tap);
 }

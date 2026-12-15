@@ -66,3 +66,44 @@ export function recordConfusion(root: ProgressRoot, target: string, picked: stri
     };
   });
 }
+
+/** Delete a profile and all its progress. When it was active, the first one left takes over. */
+export function deleteProfile(root: ProgressRoot, profileId: string): ProgressRoot {
+  const profiles = root.profiles.filter((p) => p.profileId !== profileId);
+  if (profiles.length === root.profiles.length) return root;
+  const activeProfileId = root.activeProfileId === profileId ? (profiles[0]?.profileId ?? null) : root.activeProfileId;
+  return { ...root, profiles, activeProfileId };
+}
+
+export function setTraceDifficulty(root: ProgressRoot, profileId: string, traceDifficulty: ProfileProgress['traceDifficulty']): ProgressRoot {
+  const profile = root.profiles.find((p) => p.profileId === profileId);
+  if (!profile || profile.traceDifficulty === traceDifficulty) return root;
+  return { ...root, profiles: root.profiles.map((p) => (p === profile ? { ...p, traceDifficulty } : p)) };
+}
+
+export function updateSettings(root: ProgressRoot, patch: Partial<ProgressRoot['settings']>): ProgressRoot {
+  const settings = { ...root.settings, ...patch };
+  const { dailyLimitMinutes, sfxEnabled } = root.settings;
+  if (settings.dailyLimitMinutes === dailyLimitMinutes && settings.sfxEnabled === sfxEnabled) return root;
+  return { ...root, settings };
+}
+
+/** Whole seconds only: normalize rounds stored counts down, so fractions would be lost. */
+export function addUsageSeconds(root: ProgressRoot, dateKey: string, seconds: number): ProgressRoot {
+  if (seconds <= 0) return root;
+  const dailySeconds = { ...root.device.dailySeconds, [dateKey]: (root.device.dailySeconds[dateKey] ?? 0) + seconds };
+  return { ...root, device: { ...root.device, dailySeconds } };
+}
+
+/**
+ * Give `minutes` more on this day, counted from NOW: time already used beyond the limit (a
+ * lesson that was allowed to finish) is not taken off the extension. No-op without a limit.
+ */
+export function extendToday(root: ProgressRoot, dateKey: string, minutes: number): ProgressRoot {
+  const limit = root.settings.dailyLimitMinutes;
+  if (limit === null) return root;
+  const { dailySeconds, extraSeconds } = root.device;
+  const overLimit = (dailySeconds[dateKey] ?? 0) - limit * 60;
+  const extra = Math.max(extraSeconds[dateKey] ?? 0, overLimit) + minutes * 60;
+  return { ...root, device: { ...root.device, extraSeconds: { ...extraSeconds, [dateKey]: extra } } };
+}

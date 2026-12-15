@@ -1,18 +1,26 @@
 /**
- * Recovery operations used by the recovery screen (and later the P5 backup/restore UI).
- * `parseProgressJson` is the shared validator for any pasted/stored progress text.
+ * Recovery operations used by the recovery screen and by the backup module of the parent
+ * area. `parseProgressJson` is the shared validator for any pasted/stored progress text.
  */
 import { diag } from '@/features/diagnostics/diag-log';
 
-import { backupRawValue, listBackupKeys, readRawValue } from './guarded-progress-storage';
+import {
+  backupRawValue,
+  isStorageReadOnly,
+  listBackupKeys,
+  readRawValue,
+  setStorageReadOnly,
+  waitForLastWrite,
+} from './guarded-progress-storage';
 import { setHydrationStatus, useHydrationStatus } from './progress-hydration-status';
 import { normalizeRoot } from './normalize-profile';
 import { createFreshInstallRoot } from './progress-actions';
-import { newProfileId, useProgressStore } from './progress-store';
+import { newProfileId, toRoot, useProgressStore } from './progress-store';
 import { PROGRESS_STORAGE_KEY, PROGRESS_VERSION, type ProgressRoot } from './progress-types';
+import { sanitizeProgress } from './sanitize-progress';
 
 export type ParseResult = { ok: true; root: ProgressRoot } | { ok: false; reason: 'invalid-json' | 'not-progress' | 'newer-version' };
-export type RestoreResult = ParseResult | { ok: false; reason: 'backup-failed' | 'write-failed' };
+export type RestoreResult = ParseResult | { ok: false; reason: 'read-only' | 'damaged-profile' | 'backup-failed' | 'write-failed' };
 
 /**
  * Accepts either the persisted envelope `{ state, version }` or a bare ProgressRoot.
@@ -45,7 +53,8 @@ export interface UsableBackup {
   rawProfiles: number; // profiles in the raw blob (more than `profiles` = some unreadable)
 }
 
-function countRawProfiles(raw: string): number {
+/** Profiles in the raw text, readable or not. */
+export function countRawProfiles(raw: string): number {
   try {
     const data = JSON.parse(raw) as { state?: { profiles?: unknown }; profiles?: unknown };
     const list = data?.state?.profiles ?? data?.profiles;
@@ -83,6 +92,35 @@ export async function ensureRawBackup(): Promise<boolean> {
   }
 }
 
+/**
+ * Progress that could not be written lives only in memory. Try once more; false = it still
+ * does, so the page must not reload now. (Read-only data is never written: nothing to wait for.)
+ */
+export async function savePendingProgress(): Promise<boolean> {
+  if (isStorageReadOnly() || !useHydrationStatus.getState().writeFailed) return true;
+  useProgressStore.setState({});
+  return waitForLastWrite();
+}
+
+/**
+ * Replace all data and report whether it really reached the disk. If not, everything is as
+ * before: same data, same read-only switch, and the recovery screen stays open (the app
+ * opens only once the new data is saved).
+ */
+export async function replaceAllSaved(root: ProgressRoot): Promise<boolean> {
+  const previous = toRoot(useProgressStore.getState());
+  const wasReadOnly = isStorageReadOnly();
+  setStorageReadOnly(false);
+  useProgressStore.setState(sanitizeProgress(normalizeRoot(root)));
+  if (await waitForLastWrite()) {
+    setHydrationStatus({ phase: 'ready', newerVersion: false, errorMessage: null });
+    return true;
+  }
+  setStorageReadOnly(wasReadOnly);
+  useProgressStore.setState(previous);
+  return false;
+}
+
 export async function restoreFromBackup(key: string): Promise<RestoreResult> {
   const raw = await readRawValue(key);
   return raw === null ? { ok: false, reason: 'not-progress' } : restoreFromJson(raw);
@@ -92,13 +130,12 @@ export async function restoreFromJson(text: string): Promise<RestoreResult> {
   const parsed = parseProgressJson(text);
   if (!parsed.ok) return parsed;
   if (!(await ensureRawBackup())) return { ok: false, reason: 'backup-failed' };
-  useProgressStore.getState().replaceAll(parsed.root);
-  return parsed;
+  return (await replaceAllSaved(parsed.root)) ? parsed : { ok: false, reason: 'write-failed' };
 }
 
 /** Explicit, confirmed reset: new default profile — only once the raw data is backed up. */
-export async function startOver(): Promise<boolean> {
-  if (!(await ensureRawBackup())) return false;
-  useProgressStore.getState().replaceAll(createFreshInstallRoot(newProfileId(), new Date().toISOString()));
-  return true;
+export async function startOver(): Promise<'ok' | 'backup-failed' | 'write-failed'> {
+  if (!(await ensureRawBackup())) return 'backup-failed';
+  const fresh = createFreshInstallRoot(newProfileId(), new Date().toISOString());
+  return (await replaceAllSaved(fresh)) ? 'ok' : 'write-failed';
 }

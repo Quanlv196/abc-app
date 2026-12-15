@@ -1,6 +1,6 @@
 /**
  * Evaluator rules from `content/tracing.json` for a profile's difficulty
- * ("easy" = wider path tolerance; the setting UI arrives in P5).
+ * ("easy" = wider path tolerance, set per child in the parent area).
  */
 import { getTracing } from '@/content/content-loader';
 import type { ProfileProgress } from '@/features/progress/progress-types';

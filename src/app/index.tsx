@@ -1,11 +1,11 @@
 /**
  * Screen 01 — Chào mừng (Figma `6:13`). SAFE POINT for service-worker updates.
  * "Bắt đầu": unlock audio inside the gesture → apply a waiting SW update (may reload)
- * → go to profile picker (02). Tapping the mascot 5 times opens the hidden backup screen.
+ * → go to profile picker (02).
  */
 import { router } from 'expo-router';
-import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -16,16 +16,13 @@ import { AppText } from '@/design-system/typography';
 import { unlockAudioNow } from '@/features/audio/audio-unlock';
 import { speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
+import { useHydrationStatus } from '@/features/progress/progress-hydration-status';
+import { savePendingProgress } from '@/features/progress/progress-recovery-actions';
 import { applyUpdateIfSafe, hasWaitingUpdate } from '@/features/pwa/sw-update-manager';
-
-const BUILD_ID = process.env.EXPO_PUBLIC_BUILD_ID ?? 'dev';
+import { BUILD_ID } from '@/lib/build-id';
 
 /** Apply a waiting SW update at most once per page load; if no reload follows, carry on. */
 let updateApplyAttempted = false;
-
-/** Hidden parent entry: this many mascot taps, each within the gap of the previous one. */
-const BACKUP_TAPS = 5;
-const BACKUP_TAP_GAP_MS = 1000;
 
 const CIRCLES = [
   { size: 220, left: '-15%', top: '-6%', color: colors.yellow },
@@ -81,21 +78,14 @@ export default function WelcomeScreen() {
   });
 
   useEffect(() => {
-    applyUpdateIfSafe(); // cold start: check for / apply a waiting update
+    // Cold start: check for / apply a waiting update.
+    void savePendingProgress().then((saved) => saved && applyUpdateIfSafe());
   }, []);
-
-  const mascotTaps = useRef({ count: 0, lastAt: 0 });
-  const tapMascot = () => {
-    const now = Date.now();
-    const { count, lastAt } = mascotTaps.current;
-    const next = now - lastAt <= BACKUP_TAP_GAP_MS ? count + 1 : 1;
-    mascotTaps.current = { count: next === BACKUP_TAPS ? 0 : next, lastAt: now };
-    if (next === BACKUP_TAPS) router.push('/backup');
-  };
 
   const start = () => {
     unlockAudioNow();
-    if (hasWaitingUpdate() && !updateApplyAttempted) {
+    const unsaved = useHydrationStatus.getState().writeFailed; // a reload would lose it
+    if (hasWaitingUpdate() && !updateApplyAttempted && !unsaved) {
       updateApplyAttempted = true;
       applyUpdateIfSafe(); // page reloads on this screen; the next tap continues
       return;
@@ -108,9 +98,7 @@ export default function WelcomeScreen() {
       <WelcomeBackground />
       <View style={[styles.column, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}>
         <View style={styles.hero}>
-          <Pressable onPress={tapMascot}>
-            <ContentImage path={MASCOT.wave} size={200} accessibilityLabel="Bạn linh vật vẫy tay" />
-          </Pressable>
+          <ContentImage path={MASCOT.wave} size={200} accessibilityLabel="Bạn linh vật vẫy tay" />
           <AppText variant="hero" align="center">
             Bé Vui Học
           </AppText>

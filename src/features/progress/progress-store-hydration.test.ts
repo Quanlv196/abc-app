@@ -65,14 +65,34 @@ describe('progress store hydration', () => {
     await storage.multiRemove(backups);
     status.setHydrationStatus({ backupKey: null });
     jest.spyOn(storage, 'setItem').mockRejectedValueOnce(new Error('QuotaExceededError'));
-    await expect(actions.startOver()).resolves.toBe(false);
+    await expect(actions.startOver()).resolves.toBe('backup-failed');
     expect(store.getState().profiles).toEqual([]);
     expect(await storage.getItem('abc-progress')).toBe('{broken');
     // once backing up works again, start over proceeds and the backup is kept
-    await expect(actions.startOver()).resolves.toBe(true);
+    await expect(actions.startOver()).resolves.toBe('ok');
     const key = status.useHydrationStatus.getState().backupKey!;
     expect(await storage.getItem(key)).toBe('{broken');
     expect(store.getState().profiles).toHaveLength(1);
+  });
+
+  it.each(['start over', 'restore'])('%s that cannot be saved stays in recovery, the original stays protected', async (action) => {
+    const { storage, store } = await loadWith('{broken');
+    const { useHydrationStatus } = require('./progress-hydration-status') as typeof import('./progress-hydration-status');
+    const actions = require('./progress-recovery-actions') as typeof import('./progress-recovery-actions');
+    const run = () => (action === 'restore' ? actions.restoreFromJson(JSON.stringify(fixture)) : actions.startOver());
+
+    jest.spyOn(storage, 'setItem').mockRejectedValueOnce(new Error('QuotaExceededError'));
+    const failed = await run();
+    expect(typeof failed === 'string' ? failed : !failed.ok && failed.reason).toBe('write-failed');
+    expect(useHydrationStatus.getState().phase).toBe('recovery'); // the app never opened in between
+    expect(store.getState().profiles).toEqual([]);
+    store.getState().addProfile('X'); // still read-only
+    await new Promise((r) => setTimeout(r, 10));
+    expect(await storage.getItem('abc-progress')).toBe('{broken');
+
+    await run(); // space again
+    expect(useHydrationStatus.getState().phase).toBe('ready');
+    expect(JSON.parse((await storage.getItem('abc-progress'))!).state.profiles).toEqual(store.getState().profiles);
   });
 
   it('empty storage (fresh install) → exactly one default "Bé" profile, persisted', async () => {
@@ -153,5 +173,12 @@ describe('progress store hydration', () => {
     store.getState().selectProfile('p-na');
     await new Promise((r) => setTimeout(r, 10));
     expect(await storage.getItem('abc-progress')).toBe(newer);
+
+    // Restoring a copy would overwrite the newer data: refused, still read-only.
+    const backup = require('./progress-backup') as typeof import('./progress-backup');
+    expect(await backup.importProgressJson(JSON.stringify(fixture))).toEqual({ ok: false, reason: 'read-only' });
+    expect(await storage.getItem('abc-progress')).toBe(newer);
+    const { useHydrationStatus } = require('./progress-hydration-status') as typeof import('./progress-hydration-status');
+    expect(useHydrationStatus.getState().newerVersion).toBe(true);
   });
 });

@@ -3,7 +3,8 @@
  *
  * Captures: window errors, unhandled rejections, console.error/warn, CSP violations,
  * plus anything app code passes to `diag()` (SW lifecycle, audio rejections...).
- * Never shown to the child by default — the overlay only renders with `?debug=1`.
+ * Never shown to the child by default — the overlay only renders with `?debug=1`, or after
+ * the hidden switch of the parent area (the installed app has no address bar).
  */
 import { Platform } from 'react-native';
 
@@ -81,6 +82,17 @@ export function subscribeDiag(listener: Listener): () => void {
 export function isDebugEnabled(): boolean {
   if (Platform.OS !== 'web' || typeof location === 'undefined') return false;
   return new URLSearchParams(location.search).get('debug') === '1';
+}
+
+let overlaySwitchedOn = false; // in memory: gone with the next app start
+
+export function isDiagOverlayOn(): boolean {
+  return overlaySwitchedOn || isDebugEnabled();
+}
+
+export function toggleDiagOverlay(): void {
+  overlaySwitchedOn = !overlaySwitchedOn;
+  diag('overlay', overlaySwitchedOn ? 'on' : 'off'); // also tells the overlay to look again
 }
 
 /** Hook global error sources into the log. Idempotent; web only. */

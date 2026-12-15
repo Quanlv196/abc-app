@@ -1,6 +1,6 @@
 /**
  * Screen 02 — Chọn bé (Figma `6:43`): up to 3 profile cards (colour ring + initial,
- * name, stars). Adding/removing profiles lives in the parent area (P5).
+ * name, stars). Adding/removing profiles lives in the parent area.
  * Edge case: zero profiles (valid data without any) → one explicit "Bắt đầu" button.
  */
 import { router } from 'expo-router';
@@ -17,6 +17,8 @@ import { colors, radius, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
 import { speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
+import { parentGateHref } from '@/features/parent-gate/parent-gate-next';
+import { revokeParentSession } from '@/features/parent-gate/parent-session-store';
 import { useProgressStore } from '@/features/progress/progress-store';
 
 export default function ProfilesScreen() {
@@ -24,6 +26,7 @@ export default function ProfilesScreen() {
   const selectProfile = useProgressStore((s) => s.selectProfile);
   const addProfile = useProgressStore((s) => s.addProfile);
   useScreenAudio(() => {
+    revokeParentSession(); // back from the parent area
     void speakRefs(['prompts.who-is-learning']);
   });
 
@@ -47,7 +50,7 @@ export default function ProfilesScreen() {
       }
     >
       <View style={styles.topRow}>
-        <IconButton icon="parent" onPress={() => router.push('/coming-soon')} accessibilityLabel="Khu phụ huynh" />
+        <IconButton icon="parent" onPress={() => router.push(parentGateHref('manage'))} accessibilityLabel="Khu phụ huynh" />
       </View>
       <View style={styles.center}>
         <ContentImage path={MASCOT.happy} size={110} />

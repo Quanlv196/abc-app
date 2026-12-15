@@ -1,16 +1,15 @@
 /**
- * Debug overlay — renders only when the URL has `?debug=1` (checked after mount so
- * static HTML never contains it). Shows BUILD_ID, Cache Storage keys, storage
+ * Debug overlay — renders only with `?debug=1` or the hidden switch of the parent area
+ * (never in static HTML). Shows BUILD_ID, Cache Storage keys, storage
  * estimate/persistence and the diag ring buffer.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useIsClient } from '@/lib/use-is-client';
+import { BUILD_ID } from '@/lib/build-id';
 
-import { clearDiag, getDiagLines, isDebugEnabled, subscribeDiag } from './diag-log';
+import { clearDiag, getDiagLines, isDiagOverlayOn, subscribeDiag } from './diag-log';
 
-const BUILD_ID = process.env.EXPO_PUBLIC_BUILD_ID ?? 'dev';
 const NO_LINES: readonly string[] = [];
 const subscribeLines = (onChange: () => void) => subscribeDiag(() => onChange());
 
@@ -32,7 +31,7 @@ async function readWebEnvironment(): Promise<string> {
 }
 
 export function DiagOverlay() {
-  const enabled = useIsClient() && isDebugEnabled();
+  const enabled = useSyncExternalStore(subscribeLines, isDiagOverlayOn, () => false);
   const [open, setOpen] = useState(false); // starts as a small badge so it never covers the UI
   const lines = useSyncExternalStore(subscribeLines, getDiagLines, () => NO_LINES);
   const [env, setEnv] = useState('');

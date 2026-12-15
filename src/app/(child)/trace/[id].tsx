@@ -16,6 +16,7 @@ import { colors, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
 import { preloadRefs, speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
+import { savePendingProgress } from '@/features/progress/progress-recovery-actions';
 import { useActiveProfile } from '@/features/progress/progress-store';
 import type { ProfileProgress } from '@/features/progress/progress-types';
 import { TraceBoard } from '@/features/tracing/trace-board';
@@ -28,9 +29,12 @@ export function generateStaticParams(): { id: string }[] {
 /** CanvasKit failed to load (e.g. never cached, offline): a way out instead of a blank app. */
 export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<void> }) {
   // Skia keeps the rejected CanvasKit promise, so on the web only a fresh page can retry.
-  const tryAgain = () => (Platform.OS === 'web' ? window.location.reload() : void retry());
+  const tryAgain = async () => {
+    if (Platform.OS !== 'web') await retry();
+    else if (await savePendingProgress()) window.location.reload();
+  };
   return (
-    <ScreenContainer footer={<AppButton label="Thử lại" icon="refresh" onPress={tryAgain} />}>
+    <ScreenContainer footer={<AppButton label="Thử lại" icon="refresh" onPress={() => void tryAgain()} />}>
       <IconButton icon="back" onPress={goBackOrHome} accessibilityLabel="Quay lại" />
       <View style={styles.center}>
         <ContentImage path={MASCOT.thinking} size={200} accessibilityLabel="Bạn linh vật đang suy nghĩ" />

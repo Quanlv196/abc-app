@@ -1,7 +1,7 @@
 /**
  * Screen 03 — Trang chủ (Figma `6:83`): greeting header, mascot question bubble and the
  * 4 entries: Chữ cái (04), Số (numbers map), Trò chơi (hub), Sticker (12, or 13 while a new
- * sticker waits; home opens 13 by itself once per child and app session). Parent button → "sắp có" until P5.
+ * sticker waits; home opens 13 by itself once per child and app session). Parent button → gate (10).
  */
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -12,7 +12,7 @@ import { IconButton } from '@/design-system/components/icon-button';
 import { ProfileAvatar } from '@/design-system/components/profile-avatar';
 import { ScreenContainer } from '@/design-system/components/screen-container';
 import { StarCounter } from '@/design-system/components/star-counter';
-import { colors, radius, sizes, solidShadow, spacing } from '@/design-system/tokens';
+import { colors, radius, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
 import { getLetters, getNumbers, getStickers } from '@/content/content-loader';
 import { speakRefs } from '@/features/audio/speak-content-refs';
@@ -25,6 +25,7 @@ import {
   NUMBERS_MAP_HREF,
   STICKER_ALBUM_HREF,
 } from '@/features/navigation/index-route-hrefs';
+import { parentGateHref } from '@/features/parent-gate/parent-gate-next';
 import { useActiveProfile } from '@/features/progress/progress-store';
 import { celebrationHead, takeAutoOpenTurn } from '@/features/rewards/celebration-queue';
 
@@ -45,7 +46,6 @@ export default function HomeScreen() {
   const learnedLetters = letters.filter((l) => profile.lessons[l.id]).length;
   const learnedNumbers = numbers.filter((n) => profile.lessons[n.id]).length;
   const stickerCount = getStickers().length;
-  const soon = () => router.push('/coming-soon');
 
   return (
     <ScreenContainer>
@@ -55,7 +55,7 @@ export default function HomeScreen() {
           Chào {profile.name}!
         </AppText>
         <StarCounter />
-        <IconButton icon="parent" size={sizes.iconButton} onPress={soon} accessibilityLabel="Khu phụ huynh" />
+        <IconButton icon="parent" onPress={() => router.push(parentGateHref('report'))} accessibilityLabel="Khu phụ huynh" />
       </View>
 
       <View style={styles.mascotRow}>

@@ -88,7 +88,7 @@ export function ProgressRecoveryScreen() {
           </AppText>
           <AppButton label="Đồng ý, bắt đầu lại" swatch="pink" onPress={() => {
               startOver().then(
-                (ok) => setActionError(ok ? null : RESTORE_ERRORS['backup-failed']),
+                (result) => setActionError(result === 'ok' ? null : RESTORE_ERRORS[result]),
                 (e: unknown) => diag('start over failed', e),
               );
             }}

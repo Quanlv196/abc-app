@@ -1,7 +1,7 @@
 /**
  * Root layout: fonts + splash, gesture root, one-time web boot + audio unlock,
  * StandaloneGuard (web: must run from the Home Screen icon) → HydrationGate (safe
- * progress hydrate / recovery) → Stack. Debug overlay renders only with `?debug=1`.
+ * progress hydrate / recovery) → Stack. Debug overlay: `?debug=1` or the parent area.
  */
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
