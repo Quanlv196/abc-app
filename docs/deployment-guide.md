@@ -115,6 +115,8 @@ Quy tắc khi rollback:
 | `build:web` báo không tìm thấy `script-src` | `_headers` bị sửa sai | Khôi phục dòng `script-src` trong `public/_headers` |
 | `build:web:prod` báo có `dist/dev` | Còn route dev | Xóa `src/app/dev/` nếu còn tồn tại, trước khi release |
 | Precache có redirect 308 | Thiếu `manifestTransforms` hoặc bản precache cũ | Kiểm `workbox-config.cjs`, build lại |
+| Build báo "Cloudflare Pages will not upload these files" | Asset của package npm được xuất vào `assets/node_modules/`, Wrangler không upload thư mục này | Chép asset vào `assets/` rồi import từ `@/assets/` |
+| Chữ sai font hoặc không chạy offline sau deploy | Có URL trả 404, SW không cài được | Mở `?debug=1` xem trạng thái SW; kiểm URL font trả 200 |
 | CSP violation trên iPad | Script hoặc style ngoài whitelist | Xem log `securitypolicyviolation` trên `?debug=1` |
 | SW báo `waiting` mãi | Chưa tới điểm an toàn | Vào Trang chủ hoặc mở khu phụ huynh |
 | Deploy báo lỗi token | Thiếu `CLOUDFLARE_API_TOKEN` hoặc thiếu quyền | Đặt lại env phiên; kiểm scope Pages:Edit |

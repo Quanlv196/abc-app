@@ -173,7 +173,7 @@ Số liệu đo ngày 2026-12-15: `npm test` 29 suite, 462 test pass; `npm run t
 | Trạng thái và lưu trữ | `zustand ^5.1.0`, `@react-native-async-storage/async-storage 2.2.0` |
 | Âm thanh, rung | `expo-audio ~58.0.12`, `expo-haptics ~58.0.8`, `expo-asset ~58.0.21` |
 | Vẽ và cử chỉ | `@shopify/react-native-skia 2.14.0`, `react-native-gesture-handler ~3.3.0`, `react-native-reanimated 4.7.1`, `react-native-svg 15.16.0` |
-| Font và hình | `@expo-google-fonts/baloo-2`, `@expo-google-fonts/nunito`, `expo-image`, `expo-font` |
+| Font và hình | File `.ttf` trong `assets/fonts/` (Baloo 2, Nunito; OFL), `expo-image`, `expo-font` |
 | PWA | `workbox-window ^7.4.1` (runtime); `workbox-cli 7.4.1` (dev, exact) |
 | Test và lint | `jest 30.5.2`, `jest-expo 58.0.16`, `eslint ^9`, `eslint-config-expo ~58.0.4` |
 | Deploy | `wrangler 4.173.1`, `cloudflared 0.9.0`, `sharp 0.35.6` (dev, exact) |

@@ -5,6 +5,13 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-15
 
+### Fixed — lỗi font và mất offline trên bản deploy preview đầu tiên (mức cao)
+- **Triệu chứng:** mọi chữ rơi về font hệ thống; service worker không cài được nên app không chạy offline.
+- **Nguyên nhân:** `wrangler pages deploy` không upload thư mục tên `node_modules`, mà Expo xuất asset của package npm vào `assets/node_modules/`. Font trả 404; 39/531 URL precache trả 404 làm hỏng cả lần cài SW. Server giả lập trước đây không mô phỏng điều này.
+- **Sửa:** 3 font chuyển vào `assets/fonts/` (bỏ 2 package `@expo-google-fonts/*`); `workbox-config.cjs` bỏ qua `node_modules`. Precache còn 495 URL, 23,8 MB (trước 27,4 MB).
+- **Chặn tái phát:** `build-web.mjs` fail nếu còn asset cần dùng nằm trong `node_modules`; `serve:dist` trả 404 cho đường dẫn đó như Cloudflare.
+- Đã kiểm trên server giả lập (495/495 URL 200, font tải được, chạy offline). Chưa kiểm lại trên Cloudflare và iPad.
+
 ### Phase 3 — trò chơi 08, hub `/games` (code xong; chưa deploy, chưa QA iPad)
 
 #### Added

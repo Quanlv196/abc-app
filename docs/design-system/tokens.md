@@ -27,8 +27,8 @@ Tất cả giá trị giao diện đi qua `tokens.ts`. Không hardcode màu, c�
 
 | Font | Nguồn | Dùng cho |
 |---|---|---|
-| `fonts.display` = `Baloo2_800ExtraBold` | `@expo-google-fonts/baloo-2` | Tiêu đề, nút, chữ lớn |
-| `fonts.bodyBold` = `Nunito_700Bold` | `@expo-google-fonts/nunito` | Nội dung cho bé |
+| `fonts.display` = `Baloo2_800ExtraBold` | `assets/fonts/` | Tiêu đề, nút, chữ lớn |
+| `fonts.bodyBold` = `Nunito_700Bold` | `assets/fonts/` | Nội dung cho bé |
 | `fonts.body` = `Nunito_400Regular` | như trên | Chữ cho phụ huynh |
 
 `typeScale` (dùng qua `AppText variant="..."`):

@@ -6,7 +6,9 @@
 module.exports = {
   globDirectory: 'dist/',
   globPatterns: ['**/*.{html,js,css,json,wasm,png,ttf,woff2,mp3,wav,ico,webmanifest,txt}'],
-  globIgnores: ['404.html', 'sw.js', 'workbox-*.js'],
+  // node_modules: Cloudflare Pages never uploads such folders, so precaching them would 404
+  // and fail the whole SW install. What is left there is checked by build-web.mjs.
+  globIgnores: ['404.html', 'sw.js', 'workbox-*.js', '**/node_modules/**'],
   swDest: 'dist/sw.js',
   maximumFileSizeToCacheInBytes: 15 * 1024 * 1024, // canvaskit.wasm ~8MB
   cleanupOutdatedCaches: true,

@@ -3,8 +3,6 @@
  * StandaloneGuard (web: must run from the Home Screen icon) → HydrationGate (safe
  * progress hydrate / recovery) → Stack. Debug overlay renders only with `?debug=1`.
  */
-import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
-import { Nunito_400Regular, Nunito_700Bold } from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -12,6 +10,11 @@ import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+// Font files live in the repo, not in an npm package: Expo exports package assets under
+// assets/node_modules/, a folder name Cloudflare Pages never uploads (404 in production).
+import Baloo2_800ExtraBold from '@/assets/fonts/Baloo2_800ExtraBold.ttf';
+import Nunito_400Regular from '@/assets/fonts/Nunito_400Regular.ttf';
+import Nunito_700Bold from '@/assets/fonts/Nunito_700Bold.ttf';
 import { colors } from '@/design-system/tokens';
 import { installAudioUnlock } from '@/features/audio/audio-unlock';
 import { diag } from '@/features/diagnostics/diag-log';

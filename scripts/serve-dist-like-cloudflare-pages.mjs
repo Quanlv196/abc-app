@@ -5,6 +5,7 @@
  *  - applies dist/_headers rules (CSP, security headers, cache-control)
  *  - clean URLs: `/x` serves x.html, `/x.html` → 308 `/x` (like CF)
  *  - unknown paths → 404.html with status 404
+ *  - anything inside a node_modules folder → 404 (wrangler never uploads those)
  *
  * Usage: node scripts/serve-dist-like-cloudflare-pages.mjs [port=3000] [dir=dist]
  */
@@ -45,6 +46,7 @@ const matchesPattern = (pattern, p) => (pattern.endsWith('*') ? p.startsWith(pat
 function resolveFile(urlPath) {
   let file = path.resolve(root, `.${urlPath}`);
   if (!file.startsWith(root)) return null; // path traversal guard
+  if (urlPath.includes('/node_modules/')) return null;
   if (urlPath.endsWith('/')) file = path.join(file, 'index.html');
   else if (!existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`;
   return existsSync(file) && statSync(file).isFile() ? file : null;

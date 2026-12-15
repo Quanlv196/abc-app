@@ -83,6 +83,20 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+/**
+ * `wrangler pages deploy` silently skips every folder named node_modules, and Expo exports
+ * the assets of npm packages to dist/assets/node_modules/: such a file works locally and is
+ * a 404 in production. Only expo-router's own icons (screens we never show) are tolerated.
+ */
+const neverUploaded = readdirSync(DIST, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => path.relative(DIST, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
+  .filter((file) => file.includes('node_modules/') && !file.startsWith('assets/node_modules/expo-router/'));
+if (neverUploaded.length > 0) {
+  console.error(`✗ Cloudflare Pages will not upload these files; keep a copy in assets/ instead:\n  ${neverUploaded.join('\n  ')}`);
+  process.exit(1);
+}
+
 if (isProd && existsSync(path.join(DIST, 'dev'))) {
   console.error('✗ --prod build contains dev routes (dist/dev). Remove src/app/dev before releasing.');
   process.exit(1);
