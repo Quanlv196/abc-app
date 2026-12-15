@@ -44,7 +44,15 @@ describe('question generator', () => {
     const learned = new Set(['letter-b', 'letter-m', 'letter-x']);
     for (const seed of SEEDS) {
       const rounds = generateListenChooseRounds(letterGame, learned, createSeededRandom(seed));
-      expect(rounds.every((r) => r.choices.every((c) => learned.has(c.id)))).toBe(true);
+      expect(rounds.every((r) => learned.has(r.target.id))).toBe(true);
+    }
+  });
+
+  it('a beginner does not get the same three cards every time', () => {
+    for (const learned of [[], ['letter-a', 'letter-aw', 'letter-aa']]) {
+      const cards = SEEDS.flatMap((seed) => generateListenChooseRounds(letterGame, new Set(learned), createSeededRandom(seed)))
+        .flatMap((r) => r.choices.map((c) => c.id));
+      expect(new Set(cards).size).toBe(9); // 8 candidates + the answer
     }
   });
 

@@ -5,11 +5,18 @@
 import type { LearningItem } from '@/content/content-types';
 
 import type { Rng } from './game-types';
+import { buildLearnedPool } from './learned-pool';
 import { shuffle } from './shuffle';
 
 export type DistractorStrategy = 'random' | 'confusableWith';
 
 export const DISTRACTOR_STRATEGY: DistractorStrategy = 'random';
+
+/**
+ * Wrong answers are drawn from at least this many items. With only the learned ones, a
+ * beginner would see the same three look-alikes (a, ă, â) in every question.
+ */
+const MIN_CANDIDATES = 8;
 
 export interface DistractorRequest {
   answer: LearningItem;
@@ -22,17 +29,16 @@ export interface DistractorRequest {
 }
 
 /**
- * Learned items first (shuffled), then unlearned ones in teaching order. `confusableWith`
- * puts the content's look-alikes before both. Never the answer, never a duplicate.
+ * Random among the learned items, widened to `MIN_CANDIDATES` with the next unlearned ones.
+ * `confusableWith` puts the content's look-alikes first. Never the answer or a duplicate.
  */
 export function pickDistractors(request: DistractorRequest): LearningItem[] {
   const { answer, learnedIds, allOfType, count, rng, strategy = DISTRACTOR_STRATEGY } = request;
   const candidates = allOfType.filter((i) => i.id !== answer.id);
-  const learned = shuffle(candidates.filter((i) => learnedIds.has(i.id)), rng);
-  const unlearned = candidates.filter((i) => !learnedIds.has(i.id));
+  const others = shuffle(buildLearnedPool(candidates, learnedIds, MIN_CANDIDATES), rng);
   const lookAlikes =
     strategy === 'confusableWith'
       ? answer.confusableWith.flatMap((id) => candidates.find((i) => i.id === id) ?? [])
       : [];
-  return [...new Set([...lookAlikes, ...learned, ...unlearned])].slice(0, count);
+  return [...new Set([...lookAlikes, ...others])].slice(0, count);
 }

@@ -30,9 +30,21 @@ describe('pickDistractors', () => {
     }
   });
 
-  it('prefers learned items, then tops up with unlearned ones in teaching order', () => {
-    expect(pick('letter-m', ['letter-m', 'letter-x'], 1)).toEqual(['letter-x', 'letter-a']);
-    expect(pick('letter-a', ['letter-a'], 1)).toEqual(['letter-aw', 'letter-aa']);
+  /** Every item the picker can reach, over many seeds. */
+  const reachable = (answerId: string, learned: string[]) =>
+    new Set(Array.from({ length: 300 }, (_, seed) => pick(answerId, learned, seed)).flat());
+
+  it('few learned: draws from 8 items, the learned ones plus the next in teaching order', () => {
+    const next = (n: number, not: string[]) => letters.map((l) => l.id).filter((id) => !not.includes(id)).slice(0, n);
+    expect(reachable('letter-a', [])).toEqual(new Set(next(8, ['letter-a'])));
+    const first3 = ['letter-a', 'letter-aw', 'letter-aa'];
+    expect(reachable('letter-a', first3)).toEqual(new Set(next(8, ['letter-a'])));
+    expect(reachable('letter-m', ['letter-m', 'letter-x'])).toEqual(new Set(['letter-x', ...next(7, [])]));
+  });
+
+  it('8 or more other learned items: only learned ones', () => {
+    const learned = letters.slice(10, 20).map((l) => l.id);
+    expect(reachable(learned[0]!, learned)).toEqual(new Set(learned.slice(1)));
   });
 
   it('same seed → same picks; other seeds reach other items', () => {
@@ -42,12 +54,15 @@ describe('pickDistractors', () => {
     expect(seen.size).toBeGreaterThan(10);
   });
 
-  it('random ignores look-alikes: they are not favoured over other learned items', () => {
-    expect(pick('letter-b', ['letter-b', 'letter-x', 'letter-y'], 3).sort()).toEqual(['letter-x', 'letter-y']);
+  it('random does not favour look-alikes', () => {
+    const all = letters.map((l) => l.id);
+    const draws = Array.from({ length: 300 }, (_, seed) => pick('letter-b', all, seed));
+    const withLookAlike = draws.filter((ids) => ids.includes('letter-d') || ids.includes('letter-p'));
+    expect(withLookAlike.length).toBeLessThan(100); // about 14% expected
   });
 
   it('confusableWith puts look-alikes first in their own order, then fills like random', () => {
-    const learned = ['letter-b', 'letter-x', 'letter-y'];
+    const learned = letters.slice(10).map((l) => l.id);
     expect(pick('letter-b', learned, 3, 'confusableWith')).toEqual(['letter-d', 'letter-p']);
     const [first, second] = pick('letter-c', learned, 3, 'confusableWith');
     expect(first).toBe('letter-e');
@@ -57,8 +72,8 @@ describe('pickDistractors', () => {
   it('confusableWith drops ids that do not exist', () => {
     const answer: LearningItem = { ...getLetters()[0]!, confusableWith: ['letter-gone', 'letter-a', 'letter-z', 'letter-k'] };
     const ids = pickDistractors({
-      answer, learnedIds: new Set(['letter-x']), allOfType: letters, count: 2, rng: createSeededRandom(1), strategy: 'confusableWith',
+      answer, learnedIds: new Set(), allOfType: letters, count: 1, rng: createSeededRandom(1), strategy: 'confusableWith',
     }).map((i) => i.id);
-    expect(ids).toEqual(['letter-k', 'letter-x']);
+    expect(ids).toEqual(['letter-k']);
   });
 });
