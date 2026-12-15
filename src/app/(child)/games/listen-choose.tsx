@@ -22,8 +22,8 @@ export default function ListenChooseScreen() {
 
 function ListenChoose({ game }: { game: ListenChooseGame }) {
   const session = useGameSession(game, (stars) => router.replace(gameCompleteHref(game, stars)));
-  const { target } = session.round;
-  const question = target.type === 'letter' ? `Chữ nào là “${target.char}”?` : `Số nào là “${target.word}”?`;
+  // Never shows what to look for (Figma does): the child must listen, not match shapes.
+  const question = game.itemType === 'letter' ? 'Bé nghe rồi chọn chữ nhé!' : 'Bé nghe rồi chọn số nhé!';
   return (
     <GameScreenFrame session={session} question={question}>
       <SpeakerButton onPress={session.repeatPrompt} size={SPEAKER_SIZE} />
