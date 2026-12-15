@@ -32,7 +32,7 @@ export function createExpoAudioBackend(): AudioBackend {
   }
 
   return {
-    async playOneShot(file) {
+    async playOneShot(file, isCurrent = () => true) {
       ensureMode();
       let player = sfxPlayers.get(file);
       if (!player) {
@@ -40,7 +40,7 @@ export function createExpoAudioBackend(): AudioBackend {
         sfxPlayers.set(file, player);
       }
       await player.seekTo(0);
-      player.play();
+      if (isCurrent()) player.play();
     },
 
     playExclusive(file) {

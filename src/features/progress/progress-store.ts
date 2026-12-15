@@ -15,6 +15,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { diag } from '@/features/diagnostics/diag-log';
 
+import { applyGameResult, type GameResult } from './apply-game-result';
 import { applyLessonResult, type LessonResult } from './apply-lesson-result';
 import {
   backupRawValue,
@@ -24,7 +25,7 @@ import {
   wasLastReadEmpty,
 } from './guarded-progress-storage';
 import { normalizeRoot } from './normalize-profile';
-import { createFreshInstallRoot, createProfile, recordItemAttempt, selectProfile } from './progress-actions';
+import { createFreshInstallRoot, createProfile, recordConfusion, recordItemAttempt, selectProfile } from './progress-actions';
 import { createEmptyRoot } from './progress-defaults';
 import { setHydrationStatus } from './progress-hydration-status';
 import { PROGRESS_STORAGE_KEY, PROGRESS_VERSION, type ProfileProgress, type ProgressRoot } from './progress-types';
@@ -34,8 +35,12 @@ export interface ProgressActions {
   addProfile(name?: string): void;
   selectProfile(profileId: string): void;
   recordItemAttempt(itemId: string, correct: boolean): void;
+  /** A wrong pick in a game: asked for `target`, the child touched `picked`. */
+  recordConfusion(target: string, picked: string): void;
   /** Save a finished lesson (idempotent per `sessionId`). */
   applyLessonResult(result: LessonResult): void;
+  /** Add the stars of a finished game (idempotent per `sessionId`). */
+  applyGameResult(result: GameResult): void;
   /** Replace all data (recovery / restore). Clears read-only. */
   replaceAll(root: ProgressRoot): void;
 }
@@ -102,7 +107,9 @@ export const useProgressStore = create<ProgressState>()(
         addProfile: (name) => apply((r) => createProfile(r, { profileId: newProfileId(), name, now: new Date().toISOString() })),
         selectProfile: (id) => apply((r) => selectProfile(r, id)),
         recordItemAttempt: (itemId, correct) => apply((r) => recordItemAttempt(r, itemId, correct)),
+        recordConfusion: (target, picked) => apply((r) => recordConfusion(r, target, picked)),
         applyLessonResult: (result) => apply((r) => applyLessonResult(r, result)),
+        applyGameResult: (result) => apply((r) => applyGameResult(r, result)),
         replaceAll: (root) => {
           setStorageReadOnly(false);
           set(sanitizeProgress(normalizeRoot(root)));

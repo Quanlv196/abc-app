@@ -1,6 +1,6 @@
 /**
  * Screen 03 — Trang chủ (Figma `6:83`): greeting header, mascot question bubble and the
- * 4 entries: Chữ cái (04), Số (numbers map), Trò chơi + Sticker ("sắp có" until P3/P4).
+ * 4 entries: Chữ cái (04), Số (numbers map), Trò chơi (hub), Sticker ("sắp có" until P4).
  * Parent button → "sắp có" until P5.
  */
 import { router } from 'expo-router';
@@ -18,7 +18,7 @@ import { getLetters, getNumbers } from '@/content/content-loader';
 import { speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { HomeEntryCard } from '@/features/home/home-entry-card';
-import { LETTERS_MAP_HREF, NUMBERS_MAP_HREF } from '@/features/navigation/index-route-hrefs';
+import { GAMES_HUB_HREF, LETTERS_MAP_HREF, NUMBERS_MAP_HREF } from '@/features/navigation/index-route-hrefs';
 import { useActiveProfile } from '@/features/progress/progress-store';
 
 export default function HomeScreen() {
@@ -73,7 +73,7 @@ export default function HomeScreen() {
         subtitle="Nghe và chọn, đếm số"
         accent={colors.green}
         art={<ArtBlock color={colors.green} shadow={colors.greenShadow} icon="play" />}
-        onPress={soon}
+        onPress={() => router.push(GAMES_HUB_HREF)}
       />
       <HomeEntryCard
         title="Sticker"

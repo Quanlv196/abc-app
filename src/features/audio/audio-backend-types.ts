@@ -6,8 +6,12 @@
  * `file` is a content asset path ("assets/audio/letters/a.mp3").
  */
 export interface AudioBackend {
-  /** Start an overlapping one-shot (sfx). Resolves once started; rejects if it cannot play. */
-  playOneShot(file: string): Promise<void>;
+  /**
+   * Start an overlapping one-shot (sfx). Resolves once started; rejects if it cannot play.
+   * `isCurrent` is asked right before the sound starts (after resume/fetch/decode): false →
+   * resolve without playing.
+   */
+  playOneShot(file: string, isCurrent?: () => boolean): Promise<void>;
   /**
    * Play one clip on the exclusive voice channel. Resolves when the clip ends OR when
    * `stopExclusive()` is called (including while still loading — it must then not start).

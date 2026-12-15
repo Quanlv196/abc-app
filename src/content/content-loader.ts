@@ -6,15 +6,18 @@ import feedbackJson from '../../content/feedback.json';
 import gamesJson from '../../content/games.json';
 import lettersJson from '../../content/letters.json';
 import numbersJson from '../../content/numbers.json';
+import rewardsJson from '../../content/rewards.json';
 import tracingJson from '../../content/tracing.json';
 
 import type {
   AudioClip,
+  ChoiceGame,
   FeedbackContent,
   GamesContent,
   LearningItem,
   LetterItem,
   NumberItem,
+  RewardsContent,
   TracingContent,
 } from './content-types';
 import { validateLetters, validateNumbers } from './content-validator';
@@ -56,6 +59,19 @@ export function getNextItem(item: LearningItem): LearningItem | undefined {
 /** Voice prompt by key (games.json → prompts), e.g. "letter-is". */
 export function getPrompt(key: string): AudioClip | undefined {
   return (gamesJson as unknown as GamesContent).prompts[key];
+}
+
+/** The "choose an answer" games, in content order. */
+export function getChoiceGames(): ChoiceGame[] {
+  return (gamesJson as unknown as GamesContent).games.filter((g): g is ChoiceGame => g.type !== 'trace');
+}
+
+export function getGame(id: string): ChoiceGame | undefined {
+  return getChoiceGames().find((g) => g.id === id);
+}
+
+export function getRewards(): RewardsContent {
+  return rewardsJson as unknown as RewardsContent;
 }
 
 export function getFeedback(): FeedbackContent {

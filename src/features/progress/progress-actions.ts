@@ -3,7 +3,7 @@
  * Each returns the SAME root object when nothing changes (cheap equality for React).
  */
 import { AVATAR_COLORS, createEmptyRoot, createProfileProgress, DEFAULT_PROFILE_NAME, MAX_PROFILES } from './progress-defaults';
-import type { ProgressRoot } from './progress-types';
+import type { ProfileProgress, ProgressRoot } from './progress-types';
 
 export interface NewProfileInput {
   profileId: string;
@@ -34,17 +34,34 @@ export function selectProfile(root: ProgressRoot, profileId: string): ProgressRo
   return { ...root, activeProfileId: profileId };
 }
 
-/** Count one attempt on an item for the ACTIVE profile (mistake when `correct` is false). */
-export function recordItemAttempt(root: ProgressRoot, itemId: string, correct: boolean): ProgressRoot {
+function updateActiveProfile(root: ProgressRoot, update: (p: ProfileProgress) => ProfileProgress): ProgressRoot {
   const id = root.activeProfileId;
   if (!id) return root;
-  return {
-    ...root,
-    profiles: root.profiles.map((p) => {
-      if (p.profileId !== id) return p;
-      const prev = p.items[itemId] ?? { attempts: 0, mistakes: 0 };
-      const next = { attempts: prev.attempts + 1, mistakes: prev.mistakes + (correct ? 0 : 1) };
-      return { ...p, items: { ...p.items, [itemId]: next } };
-    }),
-  };
+  return { ...root, profiles: root.profiles.map((p) => (p.profileId === id ? update(p) : p)) };
+}
+
+/** Count one attempt on an item for the ACTIVE profile (mistake when `correct` is false). */
+export function recordItemAttempt(root: ProgressRoot, itemId: string, correct: boolean): ProgressRoot {
+  return updateActiveProfile(root, (p) => {
+    const prev = p.items[itemId] ?? { attempts: 0, mistakes: 0 };
+    const next = { attempts: prev.attempts + 1, mistakes: prev.mistakes + (correct ? 0 : 1) };
+    return { ...p, items: { ...p.items, [itemId]: next } };
+  });
+}
+
+/**
+ * A wrong pick in a game: the child was asked for `target` and touched `picked`. Counts the
+ * pair and one mistake on the target. Not an attempt: the round is still running, it counts
+ * as one attempt when answered (like a traced lesson: 1 attempt, N mistakes).
+ */
+export function recordConfusion(root: ProgressRoot, target: string, picked: string): ProgressRoot {
+  return updateActiveProfile(root, (p) => {
+    const pair = `${target}|${picked}`;
+    const item = p.items[target] ?? { attempts: 0, mistakes: 0 };
+    return {
+      ...p,
+      confusions: { ...p.confusions, [pair]: (p.confusions[pair] ?? 0) + 1 },
+      items: { ...p.items, [target]: { ...item, mistakes: item.mistakes + 1 } },
+    };
+  });
 }

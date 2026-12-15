@@ -70,12 +70,12 @@ export function createWebAudioBackend(): AudioBackend {
   }
 
   return {
-    async playOneShot(file) {
+    async playOneShot(file, isCurrent = () => true) {
       // Wait briefly for a resume started by the same tap (first tap after cold start /
       // background); after the cap the sfx is dropped, never queued to burst out later.
       const c = await runningContext();
       const buffer = await decode(file);
-      if (c.state === 'running') start(c, buffer);
+      if (c.state === 'running' && isCurrent()) start(c, buffer);
     },
 
     playExclusive(file) {

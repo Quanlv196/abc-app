@@ -18,7 +18,12 @@ export interface VoiceClip {
 export type VoiceResult = 'done' | 'cancelled' | 'failed';
 
 export interface AudioPlayerService {
-  playSfx(file: string): void;
+  /**
+   * `screenBound`: drop the sound if `stopAll()` happens while it is still loading, so
+   * feedback never plays over the next screen. Not for tap sounds: the tap that opens a
+   * screen must be heard even when it is also the one that wakes the audio up.
+   */
+  playSfx(file: string, options?: { screenBound?: boolean }): void;
   playVoice(clips: readonly VoiceClip[], gapMs?: number): Promise<VoiceResult>;
   isVoiceBusy(): boolean;
   stopAll(): void;
@@ -74,8 +79,10 @@ export function createAudioPlayerService(backend: AudioBackend): AudioPlayerServ
   }
 
   return {
-    playSfx(file) {
-      backend.playOneShot(file).catch((e: unknown) => markRefused(file, e));
+    playSfx(file, { screenBound = false } = {}) {
+      const gen = generation;
+      const isCurrent = () => !screenBound || gen === generation;
+      backend.playOneShot(file, isCurrent).catch((e: unknown) => markRefused(file, e));
     },
 
     async playVoice(clips, gapMs = 0) {

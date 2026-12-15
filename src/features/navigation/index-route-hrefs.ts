@@ -7,3 +7,4 @@ import type { Href } from 'expo-router';
 
 export const LETTERS_MAP_HREF = '/letters' as Href;
 export const NUMBERS_MAP_HREF = '/numbers' as Href;
+export const GAMES_HUB_HREF = '/games' as Href;

@@ -9,7 +9,7 @@ import { getTracing } from '@/content/content-loader';
 import type { LearningItem } from '@/content/content-types';
 import { audioPlayer } from '@/features/audio/audio-player-service';
 import { playFeedbackRef } from '@/features/feedback/feedback-player';
-import { newLessonSessionId } from '@/features/progress/apply-lesson-result';
+import { newSessionId } from '@/features/progress/apply-session-once';
 import { useProgressStore } from '@/features/progress/progress-store';
 import type { LessonStars, ProfileProgress } from '@/features/progress/progress-types';
 import { starsFromRule } from '@/features/rewards/star-rules';
@@ -42,7 +42,7 @@ export interface TraceLessonOptions {
 
 export function useTraceLesson({ item, difficulty, onComplete }: TraceLessonOptions) {
   const [session] = useState(() => createTraceLessonSession(traceRoundsFor(item), traceRulesFor(difficulty), rules.hintAfterFails));
-  const [sessionId] = useState(newLessonSessionId);
+  const [sessionId] = useState(newSessionId);
   const [idle] = useState(() => createIdlePrompter(rules.idleHintSeconds * 1000, MAX_IDLE_PROMPTS, promptWhenQuiet));
   const [view, setView] = useState(() => session.view());
   const roundTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

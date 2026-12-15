@@ -20,7 +20,7 @@ export interface ProfileProgress {
   stickers: { id: string; unlockedAt: string; seen: boolean }[];
   pendingCelebrations: string[];
   items: Record<string, { attempts: number; mistakes: number }>;
-  confusions: Record<string, number>; // "target|picked" → count (P3)
+  confusions: Record<string, number>; // "target|picked" → count
   traceDifficulty: 'normal' | 'easy';
 }
 

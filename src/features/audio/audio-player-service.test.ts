@@ -145,6 +145,20 @@ describe('audio player service', () => {
     await expect(voice).resolves.toBe('cancelled');
   });
 
+  it('a feedback sfx still loading when the screen is left never plays; a tap sound does', () => {
+    const starts: { file: string; isCurrent: () => boolean }[] = [];
+    const backend: AudioBackend = {
+      ...fakeBackend().backend,
+      playOneShot: async (file, isCurrent = () => true) => void starts.push({ file, isCurrent }),
+    };
+    const audio = createAudioPlayerService(backend);
+    audio.playSfx('tap');
+    audio.playSfx('star', { screenBound: true });
+    expect(starts.map((s) => s.isCurrent())).toEqual([true, true]);
+    audio.claim(); // the next screen opens before either has loaded
+    expect(starts.map((s) => [s.file, s.isCurrent()])).toEqual([['tap', true], ['star', false]]);
+  });
+
   it('sfx overlaps a running voice without cancelling it', async () => {
     const f = fakeBackend();
     const audio = createAudioPlayerService(f.backend);

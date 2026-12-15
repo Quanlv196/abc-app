@@ -1,5 +1,5 @@
 import { assetRegistry } from './asset-registry.generated';
-import { getFeedback, getLetter, getNumber, getTracing } from './content-loader';
+import { getChoiceGames, getFeedback, getLetter, getNumber, getTracing } from './content-loader';
 import { resolveAudioRef, resolveAudioRefs } from './content-ref-resolver';
 
 const P1_PROMPTS = ['welcome', 'who-is-learning', 'home-question', 'letter-is', 'number-is', 'tap-speaker', 'count-together'];
@@ -22,6 +22,21 @@ describe('content ref resolver (screens 01–09)', () => {
     const three = getNumber('number-3')!;
     expect(resolveAudioRef('item.audio', { item: three })?.file).toBe('assets/audio/numbers/3.mp3');
     expect(resolveAudioRef('item.example.audio', { item: three })).toBeUndefined();
+  });
+
+  it('every game prompt, feedback set and feedback sound exists (screen 08)', () => {
+    const { sets, sfx } = getFeedback();
+    for (const game of getChoiceGames()) {
+      const item = game.itemType === 'letter' ? getLetter('letter-a')! : getNumber('number-1')!;
+      const clips = resolveAudioRefs(game.promptSequence, { item });
+      expect(clips).toHaveLength(game.promptSequence.length);
+      for (const ref of [game.feedback.correct, game.feedback.wrong, 'feedback.sets.thinking']) {
+        const set = sets[ref.replace('feedback.sets.', '')]!;
+        clips.push(...(set.voices ?? []), ...(set.sfx ?? []).map((key) => sfx[key]!));
+      }
+      clips.forEach((clip) => expect(assetRegistry[clip.file]).toBeDefined());
+    }
+    expect(sets.thinking?.idleSeconds).toBe(8);
   });
 
   it('resolves the tracing prompts and sfx (screen 06)', () => {

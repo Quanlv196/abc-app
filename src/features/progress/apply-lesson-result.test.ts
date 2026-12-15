@@ -1,4 +1,5 @@
-import { applyLessonResult, newLessonSessionId, type LessonResult } from './apply-lesson-result';
+import { applyLessonResult, type LessonResult } from './apply-lesson-result';
+import { newSessionId } from './apply-session-once';
 import { createFreshInstallRoot, createProfile } from './progress-actions';
 import { APPLIED_SESSIONS_LIMIT, createEmptyRoot } from './progress-defaults';
 
@@ -50,7 +51,7 @@ describe('applyLessonResult', () => {
   });
 
   it('session ids are unique', () => {
-    expect(new Set(Array.from({ length: 200 }, newLessonSessionId)).size).toBe(200);
+    expect(new Set(Array.from({ length: 200 }, newSessionId)).size).toBe(200);
   });
 
   it('a new lesson leaves the other lessons and their stats as they were', () => {

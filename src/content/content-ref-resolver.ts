@@ -1,6 +1,6 @@
 /**
  * Resolve content references (strings used in games.json / feedback.json) to audio clips.
- * Scope grows per phase — supported so far (screens 01–07, 09):
+ * Scope grows per phase — supported so far (screens 01–09):
  *   prompts.<key>        → games.json prompts (welcome, letter-is, count-together…)
  *   sfx.<key>            → feedback.json sfx (tap…)
  *   item.audio           → current item's own audio (letter sound / number word)

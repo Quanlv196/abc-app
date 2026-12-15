@@ -1,4 +1,4 @@
-import { getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt } from './content-loader';
+import { getChoiceGames, getGame, getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt } from './content-loader';
 import { validateLetters, validateNumbers } from './content-validator';
 
 describe('content loader', () => {
@@ -32,6 +32,15 @@ describe('content loader', () => {
   it('exposes prompts', () => {
     expect(getPrompt('letter-is')?.file).toBe('assets/audio/prompts/letter-is.mp3');
     expect(getPrompt('nope')).toBeUndefined();
+  });
+});
+
+describe('games', () => {
+  it('lists the three "choose an answer" games, not the tracing ones', () => {
+    expect(getChoiceGames().map((g) => g.id)).toEqual(['game-listen-choose-letter', 'game-listen-choose-number', 'game-count-choose']);
+    expect(getGame('game-count-choose')?.type).toBe('count_choose');
+    expect(getGame('game-trace-letter')).toBeUndefined();
+    expect(getGame('nope')).toBeUndefined();
   });
 });
 

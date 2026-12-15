@@ -91,6 +91,8 @@ export interface FeedbackSet {
   /** `lessonDone` only, keyed by star count "1"–"3": voice ids and pictures. */
   starVoices?: Record<string, string>;
   starImages?: Record<string, ImageRef>;
+  /** `thinking` only: silence before nudging the child. */
+  idleSeconds?: number;
 }
 
 export interface FeedbackContent {
@@ -128,7 +130,43 @@ export interface TracingContent {
   prompts: { letter: string; number: string };
 }
 
-/** Only the `prompts` part of games.json is used so far (games arrive in P3). */
+interface ChoiceGameBase {
+  id: string;
+  title: string;
+  /** Cards per question, the right one included. */
+  choices: number;
+  rounds: number;
+  /** Content refs: "prompts.<key>", "item.audio". */
+  promptSequence: string[];
+  /** Content refs: "feedback.sets.<name>". */
+  feedback: { correct: string; wrong: string };
+}
+
+/** Hear a letter/number, pick its card. (`distractors` in the JSON is ignored on purpose.) */
+export interface ListenChooseGame extends ChoiceGameBase {
+  type: 'listen_choose';
+  itemType: LearningItem['type'];
+  pool: 'learned';
+  minPool: number;
+}
+
+/** Count pictures, pick the number. */
+export interface CountChooseGame extends ChoiceGameBase {
+  type: 'count_choose';
+  itemType: 'number';
+  /** Inclusive [min, max] of the numbers asked. */
+  range: [number, number];
+}
+
+export type ChoiceGame = ListenChooseGame | CountChooseGame;
+
+/** games.json: the "trace" entries are not read (tracing has its own config, tracing.json). */
 export interface GamesContent {
+  games: (ChoiceGame | { id: string; type: 'trace' })[];
   prompts: Record<string, AudioClip>;
+}
+
+/** The part of rewards.json read so far (stickers arrive in P4). */
+export interface RewardsContent {
+  stars: { rule: { mistakesMax: number | null; stars: number }[] };
 }
