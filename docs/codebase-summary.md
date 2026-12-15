@@ -1,6 +1,6 @@
 # Tóm tắt codebase
 
-> Cập nhật: 2026-12-14 · Trạng thái: Phase 0 xong phần setup, Phase 1 Implemented (chờ QA iPad). `src/` có 91 file (đếm bằng `find`).
+> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong (tô chữ, màn 09, sao lưu tối thiểu; chưa deploy, chưa QA iPad). `src/` có 122 file (đếm bằng `find`).
 
 Tài liệu tổng hợp từ việc đọc source trực tiếp. Chưa sinh `repomix-output.xml` (xem mục 6).
 
@@ -21,8 +21,10 @@ abc-app/
 │   │   │   ├── letters/index.tsx   # 04 Bản đồ chữ (`/letters`)
 │   │   │   ├── letters/[id].tsx    # 05 Học một chữ
 │   │   │   ├── numbers/index.tsx   # Bản đồ số (`/numbers`)
-│   │   │   └── numbers/[id].tsx    # 07 Học một số
-│   │   └── dev/spike.tsx           # SPIKE (xóa cuối P2)
+│   │   │   ├── numbers/[id].tsx    # 07 Học một số
+│   │   │   ├── trace/[id].tsx      # 06 Tô chữ/số (chữ: thường → hoa; số: ×2)
+│   │   │   └── lesson-complete.tsx # 09 Hoàn thành bài (sao, tiếp theo/bản đồ)
+│   │   └── backup.tsx              # Sao lưu/khôi phục tiến độ (ẩn: chạm mascot 5 lần ở 01)
 │   ├── content/                    # Lớp nội dung (đọc content/*.json)
 │   │   ├── content-types.ts        # Kiểu: LetterItem, NumberItem, AudioClip, FeedbackContent...
 │   │   ├── content-loader.ts       # getLetters, getNumbers, getPrompt, getFeedback
@@ -38,15 +40,16 @@ abc-app/
 │   ├── features/                   # Logic theo tính năng (không import route)
 │   │   ├── audio/                  # Audio 2 kênh, unlock, backend native/web
 │   │   ├── feedback/               # playFeedback, chọn voice không lặp
-│   │   ├── progress/               # Store, hydrate, backup, recovery, sanitize, fixture
+│   │   ├── progress/               # Store, hydrate, apply-lesson-result, progress-backup, recovery, sanitize, fixture
 │   │   ├── pwa/                    # Boot web, SW update, standalone guard
 │   │   ├── learning-map/           # Lưới bản đồ chữ/số, layout ô
 │   │   ├── learning-item/          # Glyph card, từ tô sáng, lưới đếm vật
 │   │   ├── home/                   # HomeEntryCard (4 mục trang chủ)
-│   │   ├── navigation/             # Href của route index lồng nhau
+│   │   ├── tracing/                # Tô nét: evaluator thuần, session, primary-pointer; skia/ (Skia)
+│   │   ├── rewards/                # star-rules: bảng "số lỗi → sao" (tô và game)
+│   │   ├── navigation/             # Href: route index lồng nhau, /trace, /lesson-complete theo item
 │   │   └── diagnostics/            # diag-log (ring buffer), diag-overlay (?debug=1)
-│   ├── lib/use-is-client.ts        # useSyncExternalStore: false lúc hydrate, true ở client
-│   └── dev-spike/                  # SPIKE: Skia, audio probe (xóa cuối P2)
+│   └── lib/                        # use-is-client (false lúc hydrate), copy-or-share-text (sao lưu)
 ├── content/                        # JSON nội dung đã import (commit vào repo)
 │   ├── manifest.json, import-info.json
 │   ├── letters.json (29), numbers.json (11), games.json, rewards.json
@@ -96,6 +99,14 @@ abc-app/
 | `scripts/import-content-package.mjs` | Importer gói data | Liệt kê zip trước khi giải nén |
 | `scripts/generate-ui-tap-sounds.mjs` + `src/features/audio/app-sound-assets.ts` | Âm tap do app tự sinh (WAV) + lookup `getAudioModule` | Ngoài gói nội dung, import không ghi đè |
 | `scripts/generate-asset-registry.mjs` | Sinh registry từ JSON | Lỗi nếu asset không có trong allow-list hoặc trên đĩa |
+| `src/features/tracing/trace-evaluator.ts` | Đánh giá nét (thuần, không React/Skia) | Port `trace-engine.js`; auto-continue không fail nét kế |
+| `src/features/tracing/trace-lesson-session.ts` | Một bài tô: nhiều vòng, tổng lỗi, hint | Gọi evaluator theo vòng |
+| `src/features/tracing/use-trace-lesson.ts` | Hook màn 06: input → session, audio, lưu kết quả, chuyển màn 09 | Lưu `applyLessonResult` một lần khi xong bài |
+| `src/features/tracing/primary-pointer.ts` | Chỉ nhận một ngón (ngón thứ 2 bị bỏ qua) | Dùng bởi `skia/use-trace-gesture.ts` |
+| `src/features/tracing/skia/` | Canvas Skia, glyph path, hoạt ảnh bàn tay gợi ý | Chỉ import qua `tracing-canvas-host*.tsx` |
+| `src/features/rewards/star-rules.ts` | `starsFromRule(mistakes, rule)` | Bảng từ `tracing.json` (tô) và `rewards.json` (game, P3) |
+| `src/features/progress/apply-lesson-result.ts` | Ghi kết quả bài vào profile active | Idempotent theo `sessionId` (ring 20) |
+| `src/features/progress/progress-backup.ts` | Xuất JSON tiến độ; nhập = thay toàn bộ, có backup và rollback | Dùng bởi `src/app/backup.tsx` |
 
 File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là bản native hoặc no-op. Quy ước chi tiết: [code-standards.md](./code-standards.md).
 
@@ -135,8 +146,10 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/feedback/pick-voice-no-repeat.test.ts` | Không lặp voice liền kề |
 | `src/features/progress/*.test.ts` | Hydrate, recovery, normalize/sanitize, actions, fixture v1, ngày local |
 | `src/features/learning-map/map-node-layout.test.ts`, `learning-item/highlighted-word.test.ts` | Layout ô, tô sáng từ |
+| `src/features/tracing/*.test.ts`, `rewards/star-rules.test.ts` | Evaluator (1 bài, mọi glyph, auto-continue), session, pointer, idle, rules theo độ khó, sao |
+| `src/features/progress/apply-lesson-result.test.ts`, `progress-backup.test.ts` | Ghi kết quả bài (idempotent), xuất/nhập sao lưu |
 
-Số liệu đo ngày 2026-12-14: 12 suite, 72 test pass.
+Số liệu đo ngày 2026-12-15: `npm test` 423 test pass; `npm run typecheck` 0 lỗi.
 
 ## 5. Phụ thuộc chính
 

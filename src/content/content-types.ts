@@ -88,6 +88,9 @@ export interface FeedbackSet {
   voices?: FeedbackVoice[];
   image?: ImageRef;
   durationMs?: number;
+  /** `lessonDone` only, keyed by star count "1"–"3": voice ids and pictures. */
+  starVoices?: Record<string, string>;
+  starImages?: Record<string, ImageRef>;
 }
 
 export interface FeedbackContent {
@@ -98,7 +101,34 @@ export interface FeedbackContent {
   sets: Record<string, FeedbackSet>;
 }
 
-/** Only the `prompts` part of games.json is used in P1 (games arrive in P3). */
+/** The parts of tracing.json the app reads (strokes live on the letters/numbers). */
+export interface TracingContent {
+  guides: { top: number; mid: number; base: number; bottom: number };
+  rules: {
+    tolerance: number;
+    toleranceEasy: number;
+    startRadius: number;
+    dotRadius: number;
+    completeAt: number;
+    maxSkip: number;
+    failAfterOffPathMs: number;
+    hintAfterFails: number;
+    idleHintSeconds: number;
+  };
+  stars: { rule: { failsMax: number | null; stars: number }[] };
+  style: {
+    guideStroke: { color: string; width: number };
+    childStroke: { colors: string[]; width: number };
+    startDot: { color: string; radius: number };
+    arrow: { color: string };
+    guideLines: { color: string; dash: number[] };
+  };
+  /** Content refs: "sfx.<key>" or "feedback.sets.<name>". */
+  feedback: { strokeDone: string; glyphDone: string; offPath: string; idle: string };
+  prompts: { letter: string; number: string };
+}
+
+/** Only the `prompts` part of games.json is used so far (games arrive in P3). */
 export interface GamesContent {
   prompts: Record<string, AudioClip>;
 }

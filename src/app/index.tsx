@@ -1,11 +1,11 @@
 /**
  * Screen 01 — Chào mừng (Figma `6:13`). SAFE POINT for service-worker updates.
  * "Bắt đầu": unlock audio inside the gesture → apply a waiting SW update (may reload)
- * → go to profile picker (02).
+ * → go to profile picker (02). Tapping the mascot 5 times opens the hidden backup screen.
  */
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -22,6 +22,10 @@ const BUILD_ID = process.env.EXPO_PUBLIC_BUILD_ID ?? 'dev';
 
 /** Apply a waiting SW update at most once per page load; if no reload follows, carry on. */
 let updateApplyAttempted = false;
+
+/** Hidden parent entry: this many mascot taps, each within the gap of the previous one. */
+const BACKUP_TAPS = 5;
+const BACKUP_TAP_GAP_MS = 1000;
 
 const CIRCLES = [
   { size: 220, left: '-15%', top: '-6%', color: colors.yellow },
@@ -80,6 +84,15 @@ export default function WelcomeScreen() {
     applyUpdateIfSafe(); // cold start: check for / apply a waiting update
   }, []);
 
+  const mascotTaps = useRef({ count: 0, lastAt: 0 });
+  const tapMascot = () => {
+    const now = Date.now();
+    const { count, lastAt } = mascotTaps.current;
+    const next = now - lastAt <= BACKUP_TAP_GAP_MS ? count + 1 : 1;
+    mascotTaps.current = { count: next === BACKUP_TAPS ? 0 : next, lastAt: now };
+    if (next === BACKUP_TAPS) router.push('/backup');
+  };
+
   const start = () => {
     unlockAudioNow();
     if (hasWaitingUpdate() && !updateApplyAttempted) {
@@ -95,7 +108,9 @@ export default function WelcomeScreen() {
       <WelcomeBackground />
       <View style={[styles.column, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}>
         <View style={styles.hero}>
-          <ContentImage path={MASCOT.wave} size={200} accessibilityLabel="Bạn linh vật vẫy tay" />
+          <Pressable onPress={tapMascot}>
+            <ContentImage path={MASCOT.wave} size={200} accessibilityLabel="Bạn linh vật vẫy tay" />
+          </Pressable>
           <AppText variant="hero" align="center">
             Bé Vui Học
           </AppText>

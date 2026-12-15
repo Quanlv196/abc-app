@@ -7,7 +7,7 @@
 - Figma snapshots: 06 `7:155`, 09 `8:193`
 
 ## Overview
-- Priority: P1 · Status: pending · Effort: **38h** <!-- audit --> <!-- Updated: Validation Session 1 - +2h backup sớm -->
+- Priority: P1 · Status: **Implemented — code xong, chờ deploy + QA iPad** · Effort: **38h** <!-- audit --> <!-- Updated: Validation Session 1 - +2h backup sớm -->
 - Port evaluator sang TS (+ `cancel()`, auto-continue), port test 69 glyph; canvas Skia trong 1 lazy subtree; gesture chỉ theo ngón đầu; màn 06 (thường → hoa / số ×2); **màn 09 cơ bản** (sao + tiếp tục); idempotency `sessionId`. Kết thúc: **Release 1** lên URL production — bé học chữ/số hằng ngày. <!-- audit -->
 
 ## Key Insights
@@ -104,19 +104,46 @@ Delete
 11. **Release 1** <!-- audit -->: `npm run build:web -- --prod` → `deploy:preview` → QA iPad icon preview → `deploy:prod` → trên iPad của bé mở **URL production**, Thêm vào MH chính → mở từ icon → kiểm BUILD_ID (diag `?debug=1` trên preview). Viết `docs/deployment-guide.md` mục Release + Rollback: rollback bằng dashboard Pages → mở app 2 lần khi online → xác nhận BUILD_ID; **không rollback qua schema version** (forward-fix); **không bao giờ xóa icon** khi chưa có backup (backup có ở P5 — trước đó rủi ro chấp nhận vì dữ liệu ít).
 
 ## Todo List
-- [ ] Port evaluator + cancel + auto-continue + unit tests
-- [ ] Port test 69 glyph (seeded)
-- [ ] star-rules + apply-lesson-result (idempotent) + tests
-- [ ] skia/ subtree + 1 loader + grep check
-- [ ] Gesture ngón đầu, inkEnabled, clear runOnUI, size khóa
-- [ ] use-trace-lesson (rounds, idle, hint, feedback, sessionId)
-- [ ] Màn 06 + 09 cơ bản, nối từ 05/07
-- [ ] Soát 7 chữ có dấu, xóa spike
-- [ ] **Sao lưu tối thiểu trước Release 1** (~2h) <!-- Updated: Validation Session 1 - backup sớm -->: `src/features/progress/progress-backup.ts` (`exportProgressJson()` / `importProgressJson(text)`: parse → version ≤ hiện tại → `normalizeProfile` + `sanitizeProgress` → thay store) + màn ẩn `src/app/backup.tsx` (mở bằng chạm 5 lần vào logo màn 01): nút "Sao chép tiến độ" (Clipboard/`navigator.share`) + ô dán "Khôi phục" có xác nhận; jest test round-trip + JSON hỏng. P5 dời UI này vào khu phụ huynh (tái dùng module).
-- [ ] deployment-guide (release/rollback, cách sao lưu), Release 1 production
+- [x] Port evaluator + cancel + auto-continue + unit tests — `trace-evaluator.ts`, `trace-evaluator.test.ts`, `trace-evaluator-auto-continue.test.ts`
+- [x] Port test 69 glyph (seeded) — `trace-evaluator-all-glyphs.test.ts`
+- [x] star-rules + apply-lesson-result (idempotent) + tests — `star-rules.ts`, `apply-lesson-result.ts` (ring 20)
+- [x] skia/ subtree + 1 loader + grep check — ngoài `skia/` chỉ `tracing-canvas-host.web.tsx` import react-native-skia
+- [x] Gesture ngón đầu, clear ink, size khóa theo round — khác pseudo: `runOnJS: true`, không `inkEnabled`/`runOnUI` (web không có UI thread); `primary-pointer.ts`, `trace-board.tsx`
+- [x] use-trace-lesson (rounds, idle, hint, feedback, sessionId) — `use-trace-lesson.ts`, `trace-lesson-session.ts`; smoke pass
+- [x] Màn 06 + 09 cơ bản, nối từ 05/07 — `trace/[id].tsx`, `lesson-complete.tsx`; nút Tô ở `letters/[id].tsx`, `numbers/[id].tsx`
+- [x] Soát 7 chữ có dấu, xóa spike — smoke Chrome 7 chữ × 2 kiểu pass; đã đối chiếu ảnh chụp với `preview-strokes.png` bằng mắt, khớp; đã xóa `src/app/dev/spike.tsx`, `src/dev-spike/` (staged)
+- [x] **Sao lưu tối thiểu trước Release 1** (~2h) — `progress-backup.ts` (+test), `src/app/backup.tsx`, mở bằng 5 chạm mascot (`index.tsx`, user duyệt). Còn mở → P5 <!-- Updated: Validation Session 1 - backup sớm -->: `src/features/progress/progress-backup.ts` (`exportProgressJson()` / `importProgressJson(text)`: parse → version ≤ hiện tại → `normalizeProfile` + `sanitizeProgress` → thay store) + màn ẩn `src/app/backup.tsx` (mở bằng chạm 5 lần vào logo màn 01): nút "Sao chép tiến độ" (Clipboard/`navigator.share`) + ô dán "Khôi phục" có xác nhận; jest test round-trip + JSON hỏng. P5 dời UI này vào khu phụ huynh (tái dùng module).
+- [ ] deployment-guide (release/rollback, cách sao lưu) — docs-manager đang làm: `docs/deployment-guide.md` đã có deploy/rollback/checklist, CHƯA có mục cách sao lưu
+- [ ] **Deploy Release 1** (chờ `CLOUDFLARE_API_TOKEN`, user tự làm): `deploy:preview` → QA iPad icon preview (BUILD_ID, offline, tô) → `deploy:prod` → mở icon production. Kiểm URL `/letters` + SW cài được: xem phase-06
+- [ ] Release 1 production (BUILD_ID đúng, mở từ icon)
+
+## Sync 2026-12-15
+
+**Bằng chứng**
+- Tester `tester-261215-0935-phase-02-test-report`: sau vòng sửa jest 24 suite / 423 test pass; tsc 0; lint 0 error / 8 warning (có từ trước); `build:web:prod` pass; smoke Chrome pass (05→06→09, 7 chữ có dấu × 2 kiểu, palm trôi, lệch nét, thoát giữa chừng, idle, sao lưu, offline qua SW).
+- Review `code-reviewer-261215-1010-phase-02-review`: 8/10 (vòng 1) → 9/10 (vòng 2); 0 Critical, 0 High. Sửa sau vòng 2 chưa qua review độc lập.
+- Chưa chạy iPad thật, chưa deploy.
+
+**Lệch plan**
+- Evaluator đi từng bước 2 đơn vị giữa hai touch event (`maxSkip` tính theo từng event làm chạm nhanh bị từ chối ở 69/69 glyph).
+- Nét auto-continue không bao giờ tính fail (chỉ reset).
+- Bảng có lề 4 đơn vị quanh ô 100 để không cắt đuôi g/p/q/y.
+- `canTakeOver` cho palm: ngón mới chỉ nhận nét khi nét đang ở `startRadius`, chưa rời quá `BARELY_MOVED` = 5, không phải nét tự nối.
+- Gesture `runOnJS: true`, xóa ink trực tiếp (không `inkEnabled`/`runOnUI` như pseudo).
+- Màn 09 hiện sau 3 s.
+- Backup mở bằng 5 chạm mascot ở màn 01 (user duyệt).
+- Precache URL đổi sang dấu `/` cuối, bỏ `.html`. Trước đó SW cài thất bại (precache `letters`/`numbers` trả 404) nên offline không chạy.
+- Đã xóa spike route (`src/app/dev/spike.tsx`, `src/dev-spike/`). Checklist GO P0 trên iPad chưa chạy.
+
+**Dời sang phase sau (đã ghi todo ở phase file tương ứng)**
+- Sfx phát trễ sau `stopAll` → phase-03.
+- `restoreFromJson`/`startOver` báo ok dù chưa ghi disk; `importProgressJson` cần từ chối khi read-only → phase-05.
+- `BARELY_MOVED` = 5, ngón thứ hai gần start dot, URL `/letters` trên `*.pages.dev` → phase-06 (QA iPad).
+
+**Còn chặn Release 1**: token Cloudflare, deploy preview, QA iPad icon, mục cách sao lưu trong `deployment-guide.md`.
 
 ## Success Criteria
-- Jest 69/69 glyph + unit (cancel, auto-continue, pointer filter, idempotency) pass.
+- Jest 69/69 glyph + unit (cancel, auto-continue, pointer filter, idempotency) pass. — ĐẠT (jest 24 suite / 423 test).
 - Tô mượt trên iPad PWA; ngón thứ 2/lòng bàn tay không phá nét; không vệt mực "ma".
 - Bé dùng Release 1 từ icon production; BUILD_ID đúng.
 

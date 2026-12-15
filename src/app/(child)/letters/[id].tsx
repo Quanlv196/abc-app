@@ -1,7 +1,7 @@
 /**
  * Screen 05 — Học một chữ (Figma `7:127`): upper+lower glyph, speaker, example picture +
  * word with the letter highlighted. On focus: "Đây là chữ" → letter sound → example word.
- * "Tô chữ" opens tracing (P2; "sắp có" until then).
+ * "Tô chữ" opens tracing (06).
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -19,6 +19,7 @@ import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { HighlightedWord } from '@/features/learning-item/highlighted-word';
 import { ItemGlyphCard } from '@/features/learning-item/item-glyph-card';
 import { LETTERS_MAP_HREF } from '@/features/navigation/index-route-hrefs';
+import { traceHref } from '@/features/navigation/learning-item-hrefs';
 
 const INTRO = ['prompts.letter-is', 'item.audio', 'item.example.audio'];
 
@@ -40,7 +41,7 @@ export default function LetterScreen() {
   const speakWord = () => void speakRefs(['item.example.audio'], { item: letter });
 
   return (
-    <ScreenContainer footer={<AppButton label="Tô chữ" icon="pencil" swatch="green" onPress={() => router.push('/coming-soon')} />}>
+    <ScreenContainer footer={<AppButton label="Tô chữ" icon="pencil" swatch="green" onPress={() => router.push(traceHref(letter))} />}>
       <ScreenHeader title={`Chữ ${letter.char}`} />
       <ItemGlyphCard onSpeak={speak}>
         <AppText variant="letter" accessibilityLabel={`Chữ ${letter.char}`}>

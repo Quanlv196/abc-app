@@ -4,6 +4,8 @@
  * PNG/MP3 path referenced in `content/*.json` (Metro cannot `require()` dynamic strings).
  *
  * - Collects every string value starting with `assets/` from all content JSON.
+ * - feedback.json `starVoices` hold voice ids without a clip entry ("lesson.ba-sao"); their
+ *   file is `assets/audio/feedback/<name>.mp3` (same rule as content-ref-resolver.ts).
  * - `.svg` paths are ignored (app bundles PNG only).
  * - Every other path must match the import allow-list AND exist on disk, else exit 1.
  * - Paths are emitted via JSON.stringify (no string concatenation into code).
@@ -32,6 +34,13 @@ const found = new Set();
 for (const file of fs.readdirSync(contentDir).filter((f) => f.endsWith('.json'))) {
   if (file === 'manifest.json' || file === 'import-info.json') continue; // file lists, not runtime refs
   collectAssetPaths(JSON.parse(fs.readFileSync(path.join(contentDir, file), 'utf8')), found);
+}
+
+const feedback = JSON.parse(fs.readFileSync(path.join(contentDir, 'feedback.json'), 'utf8'));
+for (const set of Object.values(feedback.sets)) {
+  for (const id of Object.values(set.starVoices ?? {})) {
+    found.add(`assets/audio/feedback/${id.slice(id.indexOf('.') + 1)}.mp3`);
+  }
 }
 
 const errors = [];

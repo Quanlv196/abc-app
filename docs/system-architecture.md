@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-14 · Trạng thái: PWA, build/deploy, nội dung, audio, tiến độ và màn 01–07 đã có (Phase 1 chờ QA iPad). Chưa có: trace engine, games, sticker, khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu tối thiểu (chưa deploy, chưa QA iPad). Chưa có: games, sticker, khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
@@ -29,7 +29,7 @@ App là **static site** (không server, không backend). Bé dùng PWA cài từ
 │  StandaloneGuard → HydrationGate → Expo Router                         │
 │  Progress store (zustand persist)   ◄── localStorage (web) / AsyncStorage│
 │  Audio: expo-audio (native) · Web Audio (web)                          │
-│  Skia/CanvasKit (wasm, lazy, chỉ spike đến P2)                         │
+│  Skia/CanvasKit (wasm, lazy, chỉ khi vào màn tô)                       │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -40,6 +40,7 @@ App là **static site** (không server, không backend). Bé dùng PWA cài từ
 - [Nội dung và registry](#5-nội-dung-và-registry)
 - [Âm thanh](#6-âm-thanh)
 - [Lưu trữ tiến độ](#7-lưu-trữ-tiến-độ)
+- [Tô chữ và kết thúc bài (Phase 2)](#13-tô-chữ-và-kết-thúc-bài-phase-2)
 - [Standalone guard](#8-standalone-guard)
 - [Typed routes](#typed-routes)
 - [Route](#9-route)
@@ -66,7 +67,8 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 ### 3.1 Cài đặt và precache
 
 - `workbox generateSW` sinh `dist/sw.js`, precache `html, js, css, json, wasm, png, ttf, woff2, mp3, ico, webmanifest, txt` (trừ `404.html`, `sw.js`, `workbox-*.js`).
-- `manifestTransforms` đổi `index.html` → `/` và `/x.html` → `/x`. Cloudflare Pages trả 308 cho `/x.html`, precache không được lưu redirect.
+- `manifestTransforms` đổi `index.html` → `/`, `x/index.html` → `x/` (giữ dấu `/`), `/x.html` → `/x`. Cloudflare Pages trả 308 cho `/x.html`, precache không được lưu redirect.
+- Lỗi đã sửa (2026-12-15): regex cũ đổi `letters/index.html` thành `letters` (thiếu `/`). Một URL không phải 200 làm cả SW install thất bại, nên offline không chạy từ P1. Nay precache là `letters/` và `numbers/`. Kiểm trên *.pages.dev: xem [deployment-guide.md](./deployment-guide.md#12-release-1-phase-2-quy-trình).
 - `navigateFallback: '/'`: URL này phải đã có trong precache.
 - Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 40 URL, ~11,2 MB (đo ở P0; đã thêm audio/ảnh P1 thì cần đo lại).
 
@@ -238,7 +240,7 @@ Web backend:
 | Phase | Nghĩa | Giao diện | Chuyển sang |
 |---|---|---|---|
 | `hydrating` | Đang đọc storage | Nền cream trống | `ready` (đọc xong, không lỗi); `recovery` (lỗi); `timeout` (quá 3 s) |
-| `ready` | Dùng được | App; banner nếu `newerVersion` | — (`replaceAll` không có nhánh lỗi, xem Giới hạn) |
+| `ready` | Dùng được | App; banner nếu `newerVersion` ("Cần cập nhật app", chỉ xem) hoặc `writeFailed` ("Chưa lưu được tiến độ mới") | — (`replaceAll` không có nhánh lỗi, xem Giới hạn) |
 | `recovery` | Dữ liệu không đọc được; đã sao lưu raw | `ProgressRecoveryScreen` | `ready` qua `replaceAll` (khôi phục hoặc bắt đầu lại) |
 | `timeout` | Chưa có kết quả sau 3 s | `ProgressRecoveryScreen` | `ready` nếu hydrate xong về sau (zustand vẫn hoàn tất) |
 
@@ -257,6 +259,8 @@ hydrate lỗi
 - `backupRawValue`: không tạo bản trùng với bản mới nhất; xóa bản cũ **trước** khi ghi (quota đầy là lúc cần backup); giữ tối đa `MAX_RAW_BACKUPS` = 5.
 - `replaceAll(root)` (khôi phục/bắt đầu lại): tắt read-only, ghi state, đặt `phase: 'ready'`. Mọi thao tác phá dữ liệu đi qua `ensureRawBackup()` trước.
 - Bắt đầu lại bị từ chối nếu không tạo được backup (vd quota đầy).
+- Lỗi ghi (`setItem` ném lỗi): `writeFailed = true`, diag `progress write failed`, banner ở `HydrationGate`. Lần ghi thành công kế tiếp đặt lại `writeFailed = false`. Bộ nhớ vẫn giữ tiến độ, chỉ đĩa là chưa có.
+- Sao lưu (`importProgressJson`, màn `/backup`): nếu `writeFailed` thì ghi lại trước và chờ (`waitForLastWrite`). Sau đó copy raw backup, `replaceAll`, chờ ghi xong. Ghi lỗi → khôi phục state cũ trong bộ nhớ (rollback) và trả `write-failed`. Copy raw lỗi → trả `backup-failed`, không đổi gì.
 
 ### 7.5 Màn recovery
 
@@ -290,10 +294,12 @@ Expo Typed Routes sinh href khác nhau giữa `expo start` (`"/letters"`) và `e
 | `/letters/[id]` | `src/app/(child)/letters/[id].tsx` | 05 Học một chữ (`7:127`) | Phase 1 |
 | `/numbers` | `src/app/(child)/numbers/index.tsx` | Bản đồ số (không có màn Figma riêng) | Phase 1 |
 | `/numbers/[id]` | `src/app/(child)/numbers/[id].tsx` | 07 Học một số (`7:179`) | Phase 1 |
-| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: tô chữ (06), game (08–09), sticker (12–13), phụ huynh (10–11) | Có |
-| `/dev/spike` | `src/app/dev/spike.tsx` | Spike | Xóa cuối P2 |
+| `/trace/[id]` | `src/app/(child)/trace/[id].tsx` | 06 Tô chữ/số | Phase 2 (code xong) |
+| `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài | Phase 2 (code xong) |
+| `/backup` | `src/app/backup.tsx` | Sao lưu tiến độ (ẩn, chạm mascot 5 lần ở 01) | Phase 2 (tối thiểu) |
+| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: game (08), sticker (12–13), phụ huynh (10–11) | Có |
 
-Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
+Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
 
 Lưu ý: `/coming-soon` không tự claim audio, nên khi push từ màn trong `(child)` thì màn đó blur và release, audio dừng đúng.
 

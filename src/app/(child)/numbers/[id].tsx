@@ -1,7 +1,7 @@
 /**
  * Screen 07 — Học một số (Figma `7:179`): digit + word, speaker, counting grid of the
  * number's objects. On focus: "Đây là số" → number word → "Mình cùng đếm nào!" (skipped
- * for 0, which shows the empty plate). "Tô số" opens tracing (P2; "sắp có" until then).
+ * for 0, which shows the empty plate). "Tô số" opens tracing (06).
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 
@@ -16,6 +16,7 @@ import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { CountingObjectsGrid } from '@/features/learning-item/counting-objects-grid';
 import { ItemGlyphCard } from '@/features/learning-item/item-glyph-card';
 import { NUMBERS_MAP_HREF } from '@/features/navigation/index-route-hrefs';
+import { traceHref } from '@/features/navigation/learning-item-hrefs';
 
 export function generateStaticParams(): { id: string }[] {
   return getNumbers().map((n) => ({ id: n.id }));
@@ -37,7 +38,7 @@ export default function NumberScreen() {
     : 'Số không nghĩa là không có gì cả';
 
   return (
-    <ScreenContainer footer={<AppButton label="Tô số" icon="pencil" swatch="green" onPress={() => router.push('/coming-soon')} />}>
+    <ScreenContainer footer={<AppButton label="Tô số" icon="pencil" swatch="green" onPress={() => router.push(traceHref(item))} />}>
       <ScreenHeader title={`Số ${item.digit}`} />
       <ItemGlyphCard onSpeak={() => void speakRefs(['item.audio'], { item })}>
         <AppText variant="letter" color={colors.blue} accessibilityLabel={`Số ${item.word}`}>

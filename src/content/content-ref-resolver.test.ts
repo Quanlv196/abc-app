@@ -1,10 +1,10 @@
 import { assetRegistry } from './asset-registry.generated';
-import { getLetter, getNumber } from './content-loader';
+import { getFeedback, getLetter, getNumber, getTracing } from './content-loader';
 import { resolveAudioRef, resolveAudioRefs } from './content-ref-resolver';
 
 const P1_PROMPTS = ['welcome', 'who-is-learning', 'home-question', 'letter-is', 'number-is', 'tap-speaker', 'count-together'];
 
-describe('content ref resolver (screens 01–07)', () => {
+describe('content ref resolver (screens 01–09)', () => {
   it.each(P1_PROMPTS)('resolves prompts.%s to a registered asset', (key) => {
     const clip = resolveAudioRef(`prompts.${key}`);
     expect(clip).toBeDefined();
@@ -22,6 +22,23 @@ describe('content ref resolver (screens 01–07)', () => {
     const three = getNumber('number-3')!;
     expect(resolveAudioRef('item.audio', { item: three })?.file).toBe('assets/audio/numbers/3.mp3');
     expect(resolveAudioRef('item.example.audio', { item: three })).toBeUndefined();
+  });
+
+  it('resolves the tracing prompts and sfx (screen 06)', () => {
+    const { prompts, feedback } = getTracing();
+    [prompts.letter, prompts.number, feedback.strokeDone, feedback.offPath].forEach((ref) => {
+      expect(assetRegistry[resolveAudioRef(ref)!.file]).toBeDefined();
+    });
+  });
+
+  it('resolves the lesson-complete voices, including star voices without a clip entry (screen 09)', () => {
+    const starVoices = getFeedback().sets.lessonDone!.starVoices!;
+    expect(Object.keys(starVoices)).toEqual(['1', '2', '3']);
+    ['lesson.hoan-thanh', ...Object.values(starVoices)].forEach((id) => {
+      expect(assetRegistry[resolveAudioRef(`feedback.voices.${id}`)!.file]).toBeDefined();
+    });
+    expect(resolveAudioRef('feedback.voices.lesson.ba-sao')?.file).toBe('assets/audio/feedback/ba-sao.mp3');
+    expect(resolveAudioRef('feedback.voices.lesson.khong-co')).toBeUndefined();
   });
 
   it('returns undefined for unknown refs and drops them from sequences', () => {

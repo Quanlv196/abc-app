@@ -15,9 +15,11 @@ export interface AppButtonProps {
   swatch?: SwatchName;
   icon?: IconName;
   silent?: boolean;
+  /** Narrower than the default 280 when sharing a row with an icon button. */
+  minWidth?: number;
 }
 
-export function AppButton({ label, onPress, swatch = 'orange', icon, silent }: AppButtonProps) {
+export function AppButton({ label, onPress, swatch = 'orange', icon, silent, minWidth = sizes.button.width }: AppButtonProps) {
   const { fill, shadow } = swatches[swatch];
   const textColor = swatch === 'white' || swatch === 'yellow' ? colors.textPrimary : colors.white;
   return (
@@ -25,7 +27,7 @@ export function AppButton({ label, onPress, swatch = 'orange', icon, silent }: A
       onPress={onPress}
       accessibilityLabel={label}
       silent={silent}
-      style={[styles.button, { backgroundColor: fill, boxShadow: solidShadow(6, shadow) }]}
+      style={[styles.button, { minWidth, backgroundColor: fill, boxShadow: solidShadow(6, shadow) }]}
     >
       <View style={styles.row}>
         {icon ? <AppIcon name={icon} size={28} color={textColor} /> : null}
@@ -39,7 +41,6 @@ export function AppButton({ label, onPress, swatch = 'orange', icon, silent }: A
 
 const styles = StyleSheet.create({
   button: {
-    minWidth: sizes.button.width,
     height: sizes.button.height,
     borderRadius: radius.button,
     paddingHorizontal: 36,

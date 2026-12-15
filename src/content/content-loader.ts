@@ -6,8 +6,17 @@ import feedbackJson from '../../content/feedback.json';
 import gamesJson from '../../content/games.json';
 import lettersJson from '../../content/letters.json';
 import numbersJson from '../../content/numbers.json';
+import tracingJson from '../../content/tracing.json';
 
-import type { AudioClip, FeedbackContent, GamesContent, LetterItem, NumberItem } from './content-types';
+import type {
+  AudioClip,
+  FeedbackContent,
+  GamesContent,
+  LearningItem,
+  LetterItem,
+  NumberItem,
+  TracingContent,
+} from './content-types';
 import { validateLetters, validateNumbers } from './content-validator';
 
 let letters: LetterItem[] | undefined;
@@ -33,6 +42,17 @@ export function getNumber(id: string): NumberItem | undefined {
   return getNumbers().find((n) => n.id === id);
 }
 
+export function getLearningItem(id: string): LearningItem | undefined {
+  return getLetter(id) ?? getNumber(id);
+}
+
+/** The item after this one in its own list (letters or numbers); undefined after the last. */
+export function getNextItem(item: LearningItem): LearningItem | undefined {
+  const list: readonly LearningItem[] = item.type === 'letter' ? getLetters() : getNumbers();
+  const index = list.findIndex((i) => i.id === item.id);
+  return index < 0 ? undefined : list[index + 1];
+}
+
 /** Voice prompt by key (games.json → prompts), e.g. "letter-is". */
 export function getPrompt(key: string): AudioClip | undefined {
   return (gamesJson as unknown as GamesContent).prompts[key];
@@ -40,4 +60,8 @@ export function getPrompt(key: string): AudioClip | undefined {
 
 export function getFeedback(): FeedbackContent {
   return feedbackJson as unknown as FeedbackContent;
+}
+
+export function getTracing(): TracingContent {
+  return tracingJson as unknown as TracingContent;
 }

@@ -1,4 +1,4 @@
-import { getLetter, getLetters, getNumber, getNumbers, getPrompt } from './content-loader';
+import { getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt } from './content-loader';
 import { validateLetters, validateNumbers } from './content-validator';
 
 describe('content loader', () => {
@@ -62,5 +62,22 @@ describe('content validator', () => {
     letters[0]!.example.highlight = [99];
     expect(() => validateLetters(letters, true)).toThrow(/example.highlight/);
     expect(validateLetters({}, false)).toEqual([]);
+  });
+});
+
+describe('getNextItem', () => {
+  it('goes to the next letter in order', () => {
+    expect(getNextItem(getLetter('letter-a')!)?.id).toBe('letter-aw');
+  });
+
+  it('goes to the next number, never to a letter', () => {
+    const numbers = getNumbers();
+    expect(getNextItem(numbers[0]!)?.id).toBe(numbers[1]!.id);
+    expect(getNextItem(numbers[0]!)?.type).toBe('number');
+  });
+
+  it('has no next item after the last letter or the last number', () => {
+    expect(getNextItem(getLetters().at(-1)!)).toBeUndefined();
+    expect(getNextItem(getNumbers().at(-1)!)).toBeUndefined();
   });
 });

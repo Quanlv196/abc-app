@@ -2,14 +2,33 @@
  * AsyncStorage wrapper for the progress store (localStorage on web).
  * - READ-ONLY switch: while set, writes are dropped so a broken/newer blob on disk is
  *   NEVER overwritten by in-memory defaults (hydrate error / newer app version).
+ * - A failed write never throws (zustand would drop the rejection): it is logged, flagged in
+ *   the hydration status for the banner, and readable through `waitForLastWrite`.
  * - Remembers whether the last read found nothing (true fresh install).
  * - Raw backups: `<key>.backup.<timestamp>` copies of the exact stored string.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { StateStorage } from 'zustand/middleware';
 
+import { diag } from '@/features/diagnostics/diag-log';
+
+import { setHydrationStatus } from './progress-hydration-status';
+
 let readOnly = false;
 let lastReadEmpty = false;
+let lastWrite: Promise<boolean> = Promise.resolve(true);
+
+async function write(name: string, value: string): Promise<boolean> {
+  try {
+    await AsyncStorage.setItem(name, value);
+    setHydrationStatus({ writeFailed: false });
+    return true;
+  } catch (e) {
+    diag('progress write failed', e);
+    setHydrationStatus({ writeFailed: true });
+    return false;
+  }
+}
 
 export const guardedStorage: StateStorage = {
   async getItem(name) {
@@ -18,12 +37,19 @@ export const guardedStorage: StateStorage = {
     return value;
   },
   async setItem(name, value) {
-    if (!readOnly) await AsyncStorage.setItem(name, value);
+    if (readOnly) return;
+    lastWrite = write(name, value);
+    await lastWrite;
   },
   async removeItem(name) {
     if (!readOnly) await AsyncStorage.removeItem(name);
   },
 };
+
+/** Result of the most recent store write: false = memory is ahead of what is on disk. */
+export function waitForLastWrite(): Promise<boolean> {
+  return lastWrite;
+}
 
 export function setStorageReadOnly(value: boolean): void {
   readOnly = value;

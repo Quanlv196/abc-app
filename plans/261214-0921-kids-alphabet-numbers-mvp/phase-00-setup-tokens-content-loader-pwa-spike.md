@@ -174,7 +174,7 @@ Delete
 - [ ] Secret scan trước push đầu (chưa chạy)
 - [ ] Tắt auto-update iPad, ghi Expo Go version/SDK vào README (chưa có version)
 - [x] Tạo app Expo SDK 58 (theo report test 1409/1435)
-- [~] Spike: code có (`dev/spike.tsx`, `sw-update-manager.web.ts`, diag, `_headers`, `404.html`, `robots.txt`, manifest); checklist GO 5 mục CHƯA chạy trên iPad
+- [~] Spike: code có (`dev/spike.tsx`, `sw-update-manager.web.ts`, diag, `_headers`, `404.html`, `robots.txt`, manifest); checklist GO 5 mục CHƯA chạy trên iPad. P2 đã xóa `dev/spike.tsx` + `src/dev-spike/` (GO route không còn, xem plan.md câu hỏi mở)
 - [ ] Deploy preview (`wrangler`), GO/NO-GO ghi README
 - [x] Setup đầy đủ: deps ghim exact, TS strict, ESLint 0 error, jest-expo
 - [ ] Commit `package-lock.json` + kiểm `npm ci` (chưa có bằng chứng)

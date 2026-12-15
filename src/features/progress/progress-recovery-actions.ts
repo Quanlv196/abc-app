@@ -12,7 +12,7 @@ import { newProfileId, useProgressStore } from './progress-store';
 import { PROGRESS_STORAGE_KEY, PROGRESS_VERSION, type ProgressRoot } from './progress-types';
 
 export type ParseResult = { ok: true; root: ProgressRoot } | { ok: false; reason: 'invalid-json' | 'not-progress' | 'newer-version' };
-export type RestoreResult = ParseResult | { ok: false; reason: 'backup-failed' };
+export type RestoreResult = ParseResult | { ok: false; reason: 'backup-failed' | 'write-failed' };
 
 /**
  * Accepts either the persisted envelope `{ state, version }` or a bare ProgressRoot.

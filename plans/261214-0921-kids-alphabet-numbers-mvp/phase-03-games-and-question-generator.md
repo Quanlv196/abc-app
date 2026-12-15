@@ -94,6 +94,7 @@ Modify
 - [ ] apply-game-result (sao theo mistakes, idempotent) + tests
 - [ ] answer-card, màn 08, Đếm và chọn, hub
 - [ ] QA iPad + release
+- [ ] (dời từ P2) sfx phát trễ sau `stopAll` khi rời màn. KHÔNG chặn bằng generation token (sẽ mất tiếng lần chạm đầu khi sfx đang chờ resume). Cách khác: truyền `isCurrent` cho backend, kiểm ngay trước khi phát; test trên iPad
 
 ## Success Criteria
 - Tests pass như trên; sai không âm gắt; `confusions` ghi đúng cặp thực tế.

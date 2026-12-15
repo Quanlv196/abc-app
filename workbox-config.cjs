@@ -13,12 +13,13 @@ module.exports = {
   // Must equal a precached URL: index.html is rewritten to '/' by manifestTransforms below.
   navigateFallback: '/',
   // Cloudflare Pages serves clean URLs and 308-redirects `/x.html` → `/x`; precache the
-  // clean URL so install never stores a redirect.
+  // clean URL so install never stores a redirect. Folder indexes are served at `/x/` (with the
+  // slash). One URL that is not a plain 200 makes the whole SW install fail → no offline.
   manifestTransforms: [
     async (entries) => ({
       manifest: entries.map((e) => ({
         ...e,
-        url: e.url === 'index.html' ? '/' : e.url.replace(/(?:\/index)?\.html$/, ''),
+        url: e.url === 'index.html' ? '/' : e.url.replace(/\/index\.html$/, '/').replace(/\.html$/, ''),
       })),
       warnings: [],
     }),

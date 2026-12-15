@@ -1,10 +1,11 @@
 /**
  * Resolve content references (strings used in games.json / feedback.json) to audio clips.
- * Scope grows per phase — P1 supports only what screens 01–07 use:
+ * Scope grows per phase — supported so far (screens 01–07, 09):
  *   prompts.<key>        → games.json prompts (welcome, letter-is, count-together…)
  *   sfx.<key>            → feedback.json sfx (tap…)
  *   item.audio           → current item's own audio (letter sound / number word)
  *   item.example.audio   → current letter's example word audio
+ *   feedback.voices.<id> → feedback.json voice by id ("lesson.hoan-thanh", "lesson.ba-sao")
  * Unknown refs resolve to `undefined` and are logged to diagnostics (never throw).
  */
 import { diag } from '@/features/diagnostics/diag-log';
@@ -16,7 +17,20 @@ export interface RefContext {
   item?: LearningItem;
 }
 
-export type ResolvedClip = Pick<AudioClip, 'file' | 'duration'>;
+export type ResolvedClip = Pick<AudioClip, 'file'>;
+
+/**
+ * Voice by id. The star voices ("lesson.ba-sao"…) are referenced by the package but have
+ * no clip entry; their file follows the package convention `<group>.<name>` →
+ * `assets/audio/feedback/<name>.mp3` (generate-asset-registry.mjs registers them the same way).
+ */
+function resolveFeedbackVoice(id: string): ResolvedClip | undefined {
+  const sets = Object.values(getFeedback().sets);
+  const voice = sets.flatMap((s) => s.voices ?? []).find((v) => v.id === id);
+  if (voice) return voice;
+  const isStarVoice = sets.some((s) => Object.values(s.starVoices ?? {}).includes(id));
+  return isStarVoice ? { file: `assets/audio/feedback/${id.slice(id.indexOf('.') + 1)}.mp3` } : undefined;
+}
 
 function resolveItemRef(path: string, item: LearningItem | undefined): ResolvedClip | undefined {
   if (!item) return undefined;
@@ -33,6 +47,7 @@ export function resolveAudioRef(ref: string, context: RefContext = {}): Resolved
   if (scope === 'prompts') clip = getPrompt(key);
   else if (scope === 'sfx') clip = getFeedback().sfx[key];
   else if (scope === 'item') clip = resolveItemRef(key, context.item);
+  else if (ref.startsWith('feedback.voices.')) clip = resolveFeedbackVoice(ref.slice('feedback.voices.'.length));
   if (!clip) diag('unresolved audio ref', ref);
   return clip;
 }

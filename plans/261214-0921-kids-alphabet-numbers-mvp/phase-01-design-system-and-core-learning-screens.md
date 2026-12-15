@@ -161,7 +161,7 @@ Modify
 - R1 (Low vòng 3): importer báo thiếu cả content JSON có trong manifest.
 
 **Còn mở (không chặn)**
-- R2 → P2: sfx đang chờ resume/decode vẫn có thể phát sau `stopAll()`; truyền `isCurrent` cho backend.
+- R2 → P3 (dời từ P2, xem phase-03): sfx đang chờ resume/decode vẫn có thể phát sau `stopAll()`; truyền `isCurrent` cho backend.
 - R3 + N8 → P5: `countRawProfiles` parse lặp (DRY); `replaceAll` không chờ persist.
 - N9, L6, L9 giữ chủ ý: thiếu test tích hợp router; `needsUnlock` giữ theo plan; native dev only.
 - Chưa test trên iPad thật: audio thật, standalone thật, unlock sau idle, chuỗi 04 → 05.

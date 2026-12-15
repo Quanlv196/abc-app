@@ -79,6 +79,9 @@ Delete
 - [ ] Expo Go smoke test
 - [ ] Fix bugs, tests xanh, release cuối
 - [ ] deployment-guide hoàn thiện + codebase-summary
+- [ ] (dời từ P2, QA iPad) Chốt `BARELY_MOVED` = 5 trên iPad thật: palm trôi bao nhiêu; iPadOS có gửi `pointercancel`/touchcancel cho palm không
+- [ ] (dời từ P2, QA iPad) Ngón thứ hai chạm gần start dot không cướp nét đang vẽ (cửa sổ ngắn, không cộng fail)
+- [ ] (dời từ P2, kiểm trên `*.pages.dev`) URL `/letters` (không `/` cuối) trả gì; SW cài được (precache clean URL, không 308). Lỗi → sửa `workbox-config.cjs`. Gating cho Release 1 ở phase-02
 
 ## Success Criteria
 - Mọi tests, `tsc`, lint pass; checklist QA 100%; 40 mục học chạy offline.

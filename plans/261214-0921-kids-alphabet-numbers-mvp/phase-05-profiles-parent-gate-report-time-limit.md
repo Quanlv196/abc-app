@@ -90,12 +90,14 @@ Modify
 ## Todo List
 - [ ] Reducers hồ sơ + tests
 - [ ] Math challenge, cooldown, next parser + tests; màn 10
-- [ ] Backup/restore + tests + panel
+- [ ] Backup/restore + tests + panel — đã có từ P2: `src/features/progress/progress-backup.ts` (+test), `src/app/backup.tsx` (path khác `features/backup/` trong Architecture); còn: panel ở màn 11, xóa màn ẩn
 - [ ] Usage tracker + date tick + timer + soft limit
 - [ ] Guard khu bé + Nghỉ thôi (re-check) + gia hạn
 - [ ] Offline readiness, persist status, BUILD_ID, diag toggle
 - [ ] Màn 11 đúng Figma + cài đặt
 - [ ] QA iPad + release
+- [ ] (dời từ P2) `restoreFromJson`/`startOver` báo ok dù chưa ghi được disk (có banner). Sửa: `await waitForLastWrite()`; quyết cho vào app ở chế độ chưa lưu hay giữ ở recovery (câu hỏi mở)
+- [ ] (dời từ P2) `importProgressJson` (`progress-backup.ts`) phải từ chối khi `isStorageReadOnly()`: rollback hiện không trả lại read-only/`newerVersion`
 
 ## Success Criteria
 - Tests pass: challenge, cooldown, next, backup round-trip, tracker, reducers.
