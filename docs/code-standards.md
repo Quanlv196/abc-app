@@ -64,7 +64,8 @@
 | Code riêng web: đặt trong file `*.web.ts(x)`; file base là no-op hoặc bản native | Metro chọn file theo platform; tránh `if (Platform.OS)` rải rác |
 | Chỉ `src/features/tracing/skia/` và `tracing-canvas-host*.tsx` được import Skia | Skia web phải lazy load `canvaskit.wasm` qua `WithSkiaWeb` |
 | Không `import` trực tiếp Skia ở đầu file root hoặc route không cần vẽ | Static export chạy trong Node; tránh chạm Skia lúc render server |
-| Không dùng `require()` động | Metro cần import tĩnh; asset registry được sinh bằng script |
+| Không dùng `require()` động | Metro cần import tĩnh; asset registry được sinh bằng script. Ngoại lệ: code chỉ dev (dưới) |
+| Code chỉ dev: `const X = __DEV__ ? (require('@/…') as typeof import('@/…')).X : null` | Không import ở đầu file. Có `eslint-disable-next-line @typescript-eslint/no-require-imports` ngay trên dòng `require`. Ví dụ: `src/app/(child)/stickers/index.tsx` + `features/rewards/dev-reward-actions.tsx`. Đã kiểm: module không vào bundle prod |
 | Lưu trữ: AsyncStorage (zustand persist), không MMKV | MMKV không có trong Expo Go |
 
 ## 6. Expo và React Native
@@ -100,7 +101,7 @@
 
 | Loại | Công cụ | Phạm vi |
 |---|---|---|
-| Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate/apply-result/backup), tracing (evaluator, session, pointer, rules), sao, layout bản đồ, ngày local |
+| Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate/apply-result/backup), tracing (evaluator, session, pointer, rules), sao, streak và luật sticker (rewards), layout bản đồ, ngày local |
 | Integrity dữ liệu | `src/content/content-integrity.test.ts` | Mọi asset trong registry tồn tại; số lượng 29/11/35/137; `confusableWith` và `unlock.lessonId` trỏ đúng |
 | Golden fixture | `src/features/progress/fixtures/progress-v1.json` | Đổi shape tiến độ phải bump version + thêm fixture |
 | Hệ thống | Giả lập CF local + Chrome headless (`serve:dist`) | Header, CSP, 308/404, hydrate, SW |

@@ -12,8 +12,9 @@ Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-ki
 | P1 Content, audio, tiến độ, màn 01–05, 07, bản đồ số | Implemented, chờ QA iPad |
 | P2 Tô chữ/số (06), màn 09, sao lưu tối thiểu (Release 1) | Code xong, chưa deploy, chưa QA iPad |
 | P3 Trò chơi (08): nghe và chọn chữ/số, đếm và chọn | Code xong, chưa deploy, chưa QA iPad |
+| P4 Sticker, streak, màn 12 (bộ sưu tập), 13 (nhận sticker), 09 "Mở quà" | Code xong, chưa deploy, chưa QA iPad, chưa nghe âm thanh thật |
 
-Đã kiểm: jest 29 suite / 462 test pass, `tsc` 0 lỗi, `build:web:prod` pass, smoke Chrome headless qua `serve:dist` pass (3 game, tap dồn, offline, reload, xuống nền rồi quay lại). Chưa có kết quả trên Safari iPad và chưa có audio thật.
+Đã kiểm: jest 33 suite / 508 test pass, `tsc` 0 lỗi, lint 0 error / 9 warning, `build:web:prod` pass, smoke Chrome headless qua `serve:dist` pass (3 game, tap dồn, offline, reload, xuống nền rồi quay lại). Chưa có kết quả trên Safari iPad, chưa có audio thật, chưa deploy P4.
 Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
 
 ## Tài liệu
@@ -49,7 +50,7 @@ npm ci                   # cài đúng lockfile
 npm run start:lan        # dev server cho Expo Go (ưu tiên --lan, không --tunnel)
 npm run web              # dev web
 npm run typecheck        # tsc --noEmit
-npm run lint             # expo lint (0 error; 8 warning require() trong test, có chủ ý)
+npm run lint             # expo lint (0 error; 9 warning: 8 require() trong test, có chủ ý; 1 eslint-disable thừa ở asset-registry.generated.ts)
 npm test                 # jest (jest-expo), quét src/**/*.test.ts(x)
 npm run content:import   # giải nén data-source/abc-app-data-v1.3.0.zip → content/ (kiểm sha256, chống zip-slip)
 npm run content:registry # sinh src/content/asset-registry.generated.ts (chạy sau khi đổi content/ hoặc assets/audio)

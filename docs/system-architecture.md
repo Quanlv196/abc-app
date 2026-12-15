@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu tối thiểu. Phase 3 code xong: trò chơi 08 và hub `/games` (chưa deploy, chưa QA iPad). Chưa có: sticker, khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu tối thiểu. Phase 3 code xong: trò chơi 08 và hub `/games`. Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09 (chưa deploy, chưa QA iPad, chưa nghe âm thật). Chưa có: khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
@@ -42,6 +42,7 @@ App là **static site** (không server, không backend). Bé dùng PWA cài từ
 - [Lưu trữ tiến độ](#7-lưu-trữ-tiến-độ)
 - [Tô chữ và kết thúc bài (Phase 2)](#13-tô-chữ-và-kết-thúc-bài-phase-2)
 - [Trò chơi (Phase 3)](#14-trò-chơi-phase-3)
+- [Phần thưởng: sticker, streak, màn 12–13 (Phase 4)](#15-phần-thưởng-sticker-streak-màn-1213-phase-4)
 - [Standalone guard](#8-standalone-guard)
 - [Typed routes](#typed-routes)
 - [Route](#9-route)
@@ -55,9 +56,9 @@ App là **static site** (không server, không backend). Bé dùng PWA cài từ
 src/app/            Route (Expo Router). Không chứa logic nghiệp vụ.
    │
 src/features/*      Logic theo tính năng: audio, feedback, progress, pwa, diagnostics,
-   │                learning-map, learning-item, home, navigation
+   │                learning-map, learning-item, home, navigation, games, tracing, rewards
    │
-src/content/        Loader, validator, ref resolver, asset registry (sinh)
+src/content/        Loader, validator, ref resolver, asset registry (sinh), kiểu rewards.json
 src/design-system/  Token, AppText, component dùng chung
 ```
 
@@ -71,7 +72,7 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 - `manifestTransforms` đổi `index.html` → `/`, `x/index.html` → `x/` (giữ dấu `/`), `/x.html` → `/x`. Cloudflare Pages trả 308 cho `/x.html`, precache không được lưu redirect.
 - Lỗi đã sửa (2026-12-15): regex cũ đổi `letters/index.html` thành `letters` (thiếu `/`). Một URL không phải 200 làm cả SW install thất bại, nên offline không chạy từ P1. Nay precache là `letters/` và `numbers/`. Kiểm trên *.pages.dev: xem [deployment-guide.md](./deployment-guide.md#12-release-1-phase-2-quy-trình).
 - `navigateFallback: '/'`: URL này phải đã có trong precache.
-- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 522 URL, ~27,2 MB (build 2026-12-15); vượt mục tiêu NFR-03 (< 20 MB).
+- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 501 URL, ~24 MB (build 2026-12-15, sau P4); vượt mục tiêu NFR-03 (< 20 MB).
 
 ### 3.2 Cập nhật an toàn
 
@@ -153,6 +154,8 @@ Ref trong JSON (`content-ref-resolver.ts`):
 | `sfx.<key>` | `feedback.json` sfx |
 | `item.audio` | audio của item hiện tại (chữ hoặc số) |
 | `item.example.audio` | audio từ ví dụ của chữ |
+| `sticker.nameAudio` | tên của sticker đang xem (màn 12 và 13, truyền `{ sticker }`) |
+| `lesson.*`, `sticker.*`, `milestone.*` | voice có id trong `feedback.json` (ví dụ `lesson.ba-sao`, voice của mốc). Không còn ref `feedback.voices.*` |
 
 Ref không resolve: `diag('unresolved audio ref')` và bỏ qua, không throw.
 
@@ -216,6 +219,7 @@ Web backend:
 | Kho | zustand `persist` qua `guardedStorage` (AsyncStorage; web dùng localStorage) |
 | Khóa | `abc-progress`, `version: 1` (`PROGRESS_VERSION`) |
 | Hồ sơ (`ProfileProgress`) | `lessons` (bài tô/chữ), `items[id]` = `{ attempts, mistakes }`, `confusions` (`"target\|picked"` → số lần, ghi từng lần chọn sai trong game), `totalStars`, `traceDifficulty` |
+| Phần thưởng (P4) | `streakDays`, `lastActiveDate` (ngày local `YYYY-MM-DD`), `stickers[]` = `{ id, unlockedAt, seen }`, `pendingCelebrations[]` (hàng đợi màn 13). **Schema vẫn v1**, không thêm field, không bump version |
 | Shape | `ProgressRoot`: `activeProfileId`, `profiles[]` (tối đa 3), `settings`, `device` (thời gian theo thiết bị), `appliedSessions` (ring 20), `parentGate`, `lastBackupAt` |
 | Khởi tạo | `createEmptyRoot()`; fresh install (storage trống thật) → một profile "Bé" qua `createFreshInstallRoot` |
 | Chuẩn hóa | `normalizeRoot` điền mặc định; `sanitizeProgress` bỏ id nội dung không còn tồn tại |
@@ -302,11 +306,13 @@ Sau khi thêm hoặc đổi file trong `src/app/`: chạy `npx expo customize ts
 | `/games` | `src/app/(child)/games/index.tsx` | Hub trò chơi (dùng thẻ trang chủ, không có màn Figma riêng) | Phase 3 (code xong) |
 | `/games/listen-choose` | `src/app/(child)/games/listen-choose.tsx` | 08 Nghe và chọn (`?gameId=`) | Phase 3 (code xong) |
 | `/games/count-choose` | `src/app/(child)/games/count-choose.tsx` | 08 Đếm và chọn (`?gameId=`) | Phase 3 (code xong) |
-| `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài (`?id=` sau bài tô, `?gameId=` sau game) | Phase 2–3 (code xong) |
+| `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài (`?id=` sau bài tô, `?gameId=` sau game) | Phase 2–4 (code xong; P4: confetti, huy hiệu, nút "Mở quà") |
+| `/stickers` | `src/app/(child)/stickers/index.tsx` | 12 Bộ sưu tập (`22:223`) | Phase 4 (code xong) |
+| `/stickers/new` | `src/app/(child)/stickers/new.tsx` | 13 Nhận sticker mới (`22:345`) | Phase 4 (code xong) |
 | `/backup` | `src/app/backup.tsx` | Sao lưu tiến độ (ẩn, chạm mascot 5 lần ở 01) | Phase 2 (tối thiểu) |
-| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: sticker (12–13), phụ huynh (10–11) | Có |
+| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: khu phụ huynh (10–11) | Có |
 
-Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. `/games/*` với `gameId` không phải game nghe/đếm thì `Redirect` về `/games`. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
+Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. `/games/*` với `gameId` không phải game nghe/đếm thì `Redirect` về `/games`. `/stickers/new` không còn sticker chờ thì `Redirect` về `/stickers`. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
 
 Lưu ý: `/coming-soon` không tự claim audio, nên khi push từ màn trong `(child)` thì màn đó blur và release, audio dừng đúng.
 
@@ -353,6 +359,7 @@ Giới hạn đã biết:
 - `replaceAll` không chờ persist xong: quota đầy có thể báo khôi phục thành công trong khi chưa lưu. Riêng đường sao lưu (`importProgressJson`) đã chờ ghi và rollback (mục 7.4).
 - Giọng đọc edge-tts không chính thức: chỉ dùng trong gia đình.
 - Trò chơi (P3): chưa QA iPad (âm đúng/sai, hỏi lại khi quay lại từ nền, công tắc im lặng). Chi tiết: mục 14.
+- Phần thưởng (P4): chưa QA iPad (cảm giác nhận quà, chấm "mới", animation, âm mở sticker); 12 file audio tên và khen sticker chưa có người nghe lại. Chi tiết: mục 15.
 
 ## 13. Tô chữ và kết thúc bài (Phase 2)
 
@@ -458,3 +465,51 @@ Quyết định và giới hạn:
 - Các trường `games.json` và `rewards.json` không được code đọc: `distractors`, `starsPerRound`, `rewards.gameRoundStars`, `feedback.roundDone`, `feedback.legacyPrompts`, `objectSource`. `pool` cố định là `learned`. Giữ hay xóa các trường này là việc riêng, không ảnh hưởng hành vi.
 - Hai lưới đếm: `CountingObjectsGrid` (`features/learning-item/`, bấm để đếm, màn 07) và `CountObjectsGrid` (`features/games/components/`, chỉ hiển thị). Trùng ý, có thể gộp sau.
 - Chưa QA iPad, chưa có âm thật trên Safari. Chỉ smoke headless Chrome.
+
+## 15. Phần thưởng: sticker, streak, màn 12–13 (Phase 4)
+
+Luồng ghi thưởng. Bước thưởng nằm **trong** `applySessionOnce`, nên một `sessionId` chỉ cộng streak và sticker một lần:
+
+```
+applyLessonResult (bài tô) / applyGameResult (game)
+  → applySessionOnce(sessionId)           đã có trong appliedSessions thì bỏ qua
+      → sao, bài, items (như P2–P3)
+      → applyRewards(profile, now)         features/rewards/apply-rewards.ts (thuần)
+          1. streak:   nextStreak(streakDays, lastActiveDate, hôm nay)
+          2. sticker:  evaluateNewStickers(...)  sticker chưa có mà rule đã đạt, theo `order`
+          3. stickers += { id, unlockedAt: now, seen: false }; pendingCelebrations += id
+```
+
+Quy tắc:
+
+| Mục | Giá trị |
+|---|---|
+| Ngày | `localDateKey` (giờ máy, không UTC). `previousDateKey` cho "hôm qua" |
+| Streak | Hôm qua có hoạt động → +1; hôm nay đã có → giữ nguyên (tối thiểu 1); khác → 1. Hoạt động = một bài hoặc một game hoàn thành |
+| Rule sticker | `rewards.json` `stickers[].unlock.type`: `lesson_completed` (`lessonId`, `minStars` mặc định 1), `lessons_completed` (`count`, chữ + số), `all_letters_completed`, `all_numbers_completed`, `streak_days`, `three_star_lessons`, `total_stars` |
+| `all_*` | Danh sách id rỗng (content lỗi) không được coi là "đã học hết" |
+| Rule lạ | Loại không biết (content mới hơn app): `diag`, sticker không mở |
+| Không đọc | `bonusSticker`, `nextStickerHint` (backlog) |
+| Tổng | 35 sticker, 5 nhóm (`rewards.categories`) |
+
+Hàng đợi và màn:
+
+| Thành phần | Hành vi |
+|---|---|
+| Màn 13 `/stickers/new` | Hiện `celebrationHead` (id đầu hàng đợi). Mọi nút **khóa 900 ms** đầu (`REVEAL_MS`), chống chạm đôi. "Tiếp" (sticker cuối: "Xem bộ sưu tập") → `ackCelebration(id)`. Từ 4 sticker chờ (`ACK_ALL_FROM`): thêm "Nhận tất cả" → `ackAllCelebrations()`, sang 12, sticker vẫn `seen: false`. "Để sau" → khóa nút, sau 350 ms (`LEAVE_MS`) về màn trước để chạm đôi không trúng nút của màn đó; id giữ nguyên trong hàng đợi |
+| Ack theo id | Xóa đúng id, nên bấm lặp không bỏ nhầm sticker kế. Đóng app giữa chừng: sticker còn trong hàng đợi, lần sau vẫn hiện |
+| Tự mở 13 | Trang chủ (03) khi có hàng đợi: mở 13 **một lần mỗi phiên app cho từng hồ sơ** (`takeAutoOpenTurn(profileId)`, biến trong bộ nhớ, tải lại trang là reset). "Để sau" dùng lượt này, nên không tự mở lại |
+| Màn 09 | Khi có hàng đợi: nút chính là **"Mở quà"** (đi 13). Quay lại từ 13 (kể cả "Để sau") thì nút đổi về "Tiếp tục" (bài) hoặc "Chơi lại" (game). Âm khen chỉ phát lần đầu |
+| Màn 12 `/stickers` | Lưới theo nhóm. Sở hữu: hình + tên, chạm đọc tên (`sticker.nameAudio`), chấm hồng nếu `seen: false`. Chưa có: hình xám, "Chưa mở". Tiêu đề phải "x/35". Rời màn → `markStickersSeen()` |
+| Thẻ Sticker (03) | "x / 35 sticker"; chấm khi có hàng đợi hoặc có sticker chưa xem. Bấm: 13 nếu đang có quà, không thì 12 |
+| Âm | `playStickerUnlock`: sfx của `feedback.sets.stickerUnlock` (`sticker-unlock`, `confetti`); voice là `sequence` bỏ ref `sfx.*` (`sticker.sticker-moi`, rồi `sticker.nameAudio` = tên sticker đang mở), thêm `celebrateVoice` nếu là mốc (`milestone.*`). `sayStickerName` trong content không được đọc (tên luôn có trong `sequence`) |
+
+Lưu tiến độ:
+
+- Schema v1 (mục 7.1), không đổi shape. Golden fixture v1 không đổi.
+- `sanitizeProfile`: `stickers` chỉ giữ id có trong `rewards.json`; `pendingCelebrations` bỏ trùng và chỉ giữ id là sticker **đang sở hữu**.
+- `ackCelebration`, `ackAllCelebrations` và `markStickersSeen` đi qua `updateActiveProfile` (không ghi thẳng storage).
+
+Dev server:
+
+- `features/rewards/dev-reward-actions.tsx` (nút "DEV: …" ở màn 12: +10 sao, xong tất cả chữ/số, 5 ngày liền). Chỉ tải bằng `require` sau `__DEV__` (xem [code-standards.md](./code-standards.md#5-nền-tảng-native-và-web)). Đã kiểm 2026-12-15: bundle của `build:web:prod` không chứa chuỗi "DEV: ".

@@ -10,7 +10,7 @@
 | 1 | Content layer, audio 2 kênh, progress store, màn 01–05, 07, bản đồ số | **Implemented — chờ QA iPad** | 34h | [phase-01](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-01-design-system-and-core-learning-screens.md) |
 | 2 | Trace engine, màn 06, màn 09 cơ bản, sao lưu tối thiểu → **Release 1** | **Code xong — chưa deploy, chưa QA iPad** | 38h | [phase-02](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-02-tracing-engine-and-trace-screen.md) |
 | 3 | Trò chơi và question generator | **Code xong — chưa deploy, chưa QA iPad** | 16h | [phase-03](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-03-games-and-question-generator.md) |
-| 4 | Sticker, streak, màn 12, 13 | Chưa bắt đầu | 14h | [phase-04](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-04-rewards-stars-and-stickers.md) |
+| 4 | Sticker, streak, màn 12, 13 | **Code xong — chưa deploy, chưa QA iPad** | 14h | [phase-04](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-04-rewards-stars-and-stickers.md) |
 | 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian | Chưa bắt đầu | 18h | [phase-05](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-05-profiles-parent-gate-report-time-limit.md) |
 | 6 | Content QA, QA iPad cuối, hoàn thiện docs | Chưa bắt đầu | 22h | [phase-06](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-06-content-qa-pwa-finalize-ipad-qa.md) |
 | — | Contingency 15% (gồm SDK-bump Expo Go 6–8h) | — | 25h | — |
@@ -101,6 +101,29 @@
 - [ ] Gộp hai lưới đếm (`CountingObjectsGrid`, `CountObjectsGrid`) nếu thấy trùng ý.
 - [ ] Quyết định giữ hay xóa các trường `games.json`/`rewards.json` không được đọc (xem [system-architecture mục 14](./system-architecture.md#14-trò-chơi-phase-3)).
 
+## Phase 4: đã làm và còn lại
+
+**Đã làm (code xong, chưa deploy, chưa QA iPad)**
+
+- [x] Streak theo ngày local (`streak-rules.ts`) và bước thưởng `applyRewards`, chạy trong `applySessionOnce` cho cả bài và game.
+- [x] Luật mở sticker: 7 loại `unlock.type` trong `rewards.json`; 35 sticker. Loại lạ: `diag`, không mở.
+- [x] Hàng đợi `pendingCelebrations`: ack theo id; sanitize chỉ giữ sticker đang sở hữu.
+- [x] Màn 12 `/stickers`: bộ sưu tập theo nhóm, `x/35`, chấm mới, chạm đọc tên.
+- [x] Màn 13 `/stickers/new`: nút khóa 900 ms đầu; "Tiếp" / "Nhận tất cả" (hơn 3 sticker chờ) / "Để sau"; tự mở một lần mỗi phiên app cho từng bé.
+- [x] Màn 09: confetti, huy hiệu, nút "Mở quà" khi có quà chờ.
+- [x] Thẻ Sticker ở 03: số `x / 35`, chấm "có mới".
+- [x] Nút QA "DEV: …" ở màn 12, chỉ dev server.
+- [x] Kiểm: jest 33 suite / 508 test pass; lint 0 error / 9 warning; smoke Chrome headless qua `serve:dist` pass.
+
+**Còn lại**
+
+- [ ] QA iPad Safari: cảm giác nhận quà, chấm mới, animation, âm mở sticker, tên sticker đọc đúng.
+- [ ] Nghe và thay 12 file audio tên và khen sticker (cùng việc của P6).
+- [x] Xác nhận nút DEV không có trong bản `build:web:prod`.
+- [ ] Gỡ 1 `eslint-disable` thừa ở `asset-registry.generated.ts` (warning thứ 9).
+- [ ] Deploy preview cùng bản P2–P4 (chờ token Cloudflare).
+- [ ] Backlog: `bonusSticker`, `nextStickerHint` (không đọc trong code).
+
 ## Milestones
 
 | Mốc | Điều kiện | Trạng thái |
@@ -143,3 +166,4 @@
 | 2026-12-14 | Cập nhật: P0 phần setup/importer/registry/tokens xong; P1 Implemented chờ QA iPad |
 | 2026-12-15 | P2 code xong (chưa deploy, chưa QA iPad); sửa precache `letters/`, `numbers/`; xóa spike |
 | 2026-12-15 | P3 code xong (trò chơi 08, hub `/games`; chưa deploy, chưa QA iPad) |
+| 2026-12-15 | P4 code xong (sticker, streak, màn 12–13, "Mở quà" ở 09; chưa deploy, chưa QA iPad) |

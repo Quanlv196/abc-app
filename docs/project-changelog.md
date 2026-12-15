@@ -12,6 +12,45 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 - **Chặn tái phát:** `build-web.mjs` fail nếu còn asset cần dùng nằm trong `node_modules`; `serve:dist` trả 404 cho đường dẫn đó như Cloudflare.
 - Đã kiểm trên server giả lập (495/495 URL 200, font tải được, chạy offline). Chưa kiểm lại trên Cloudflare và iPad.
 
+### Phase 4 — sticker, streak, màn 12–13, "Mở quà" ở 09 (code xong; chưa deploy, chưa QA iPad)
+
+#### Added
+- Streak theo ngày local: `features/rewards/streak-rules.ts`. Bước thưởng `apply-rewards.ts` chạy trong `applySessionOnce`, dùng chung cho bài và game.
+- Luật mở sticker `sticker-unlock-rules.ts` (7 loại `unlock.type` của `rewards.json`); hàng đợi và lượt tự mở `celebration-queue.ts`.
+- Màn 12 `/stickers` (bộ sưu tập theo nhóm, `x/35`, chấm mới, chạm đọc tên) và màn 13 `/stickers/new` (nhận sticker, "Tiếp", "Nhận tất cả" khi hơn 3 sticker chờ, "Để sau").
+- Màn 09: confetti, huy hiệu, nút "Mở quà" khi có quà chờ. Thẻ Sticker ở 03: `x / 35`, chấm "có mới".
+- Component: `sticker-cell.tsx`, `new-dot.tsx`, `confetti-burst.tsx`. `ScreenHeader` nhận `right`; `HomeEntryCard` nhận `hasNew`.
+- Content: `content/rewards-content-types.ts` (kiểu), `getStickers`, `getSticker`; ref `sticker.nameAudio` và voice `lesson.*`, `sticker.*`, `milestone.*`.
+- Store: `ackCelebration(id)`, `ackAllCelebrations()`, `markStickersSeen()`.
+- Nút QA "DEV: …" trên màn 12 (`dev-reward-actions.tsx`, chỉ dev server).
+- Test: apply-rewards, celebration-queue, sticker-unlock-rules, streak-rules; bổ sung local-date-key, normalize-and-sanitize, progress-store-hydration.
+
+#### Changed
+- `applyLessonResult` và `applyGameResult` gọi `applyRewards`; `applyGameResult` nhận thêm `now`.
+- `sanitizeProfile`: `pendingCelebrations` bỏ trùng và chỉ giữ sticker đang sở hữu.
+- `content-ref-resolver`: bỏ ref `feedback.voices.*`; `feedback-player` dùng chung `celebrate()` cho màn 09 và 13.
+- `/coming-soon`: bỏ mục sticker, chỉ còn khu phụ huynh.
+- Schema tiến độ không đổi (v1, không bump version).
+
+#### Decisions
+- Hàng đợi ack theo id: bé thoát app giữa chừng vẫn còn quà chờ lần sau.
+- Nút màn 13 khóa 900 ms đầu, chống chạm đôi bỏ qua quà. "Để sau" chờ 350 ms rồi mới rời màn, chống chạm đôi trúng nút màn dưới.
+- Trang chủ tự mở màn 13 tối đa một lần mỗi phiên app **cho từng bé** (biến trong bộ nhớ, không lưu).
+- Hơn 3 sticker chờ: thêm nút "Nhận tất cả" (user chốt). Sticker vẫn có chấm "mới" trong bộ sưu tập.
+- Màn hẹp (< 480 px): tiêu đề `ScreenHeader` dùng cỡ 28 thay 36 để không bị cắt.
+- `bonusSticker`, `nextStickerHint` không đọc (backlog).
+
+#### Verified (2026-12-15)
+- `npm test` (jest): 33 suite, 508 test pass.
+- `npm run lint`: 0 error, 9 warning (8 `require()` trong test; 1 eslint-disable thừa ở `asset-registry.generated.ts`).
+- `tsc` 0 lỗi; `build:web:prod` pass (precache 501 URL, 24 MB).
+- Smoke headless Chrome qua `serve:dist` 52/52 pass; bundle prod không có nút DEV.
+
+#### Pending
+- QA iPad Safari: cảm giác nhận quà, chấm mới, animation, âm mở sticker.
+- Người nghe lại 12 file audio khen/tên sticker (thay file nếu đọc sai).
+- Deploy preview (chờ token Cloudflare).
+
 ### Phase 3 — trò chơi 08, hub `/games` (code xong; chưa deploy, chưa QA iPad)
 
 #### Added

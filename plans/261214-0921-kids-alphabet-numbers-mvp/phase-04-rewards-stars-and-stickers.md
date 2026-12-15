@@ -6,7 +6,7 @@
 - Figma snapshots: 09 `8:193`, 12 `22:223`, 13 `22:345`
 
 ## Overview
-- Priority: P2 · Status: pending · Effort: **14h** <!-- audit -->
+- Priority: P2 · Status: **Implemented, chờ deploy + QA iPad** · Effort: **14h** <!-- audit -->
 - Rule mở khóa theo `rewards.json` (7 type có trong data), streak ngày, `pendingCelebrations` → 13 (ack theo id), album 12 với chấm "mới", 09 thêm confetti/badge/nút "Mở quà". Không làm bonusSticker, không nextStickerHint (backlog). <!-- audit -->
 
 ## Key Insights
@@ -74,14 +74,53 @@ Modify
 9. QA bằng dev action `__DEV__` ("+10 sao", "hoàn thành tất cả số") soát 6 cột mốc; thoát giữa 13 → vào lại vẫn còn pending. Release cập nhật.
 
 ## Todo List
-- [ ] Types rewards
-- [ ] streak-rules + tests
-- [ ] sticker-unlock-rules (7 type) + tests
-- [ ] apply-rewards + tests; nối apply-lesson/game-result
-- [ ] celebration-queue (ack idempotent, auto-open 1 lần) + tests
-- [ ] sanitize mở rộng + fixture test
-- [ ] 09 hoàn thiện, 13, 12, thẻ Sticker ở 03
-- [ ] QA milestone + release
+- [x] Types rewards — `rewards-content-types.ts` (tách khỏi `content-types.ts`, lệch b)
+- [x] streak-rules + tests — `streak-rules.ts`, `streak-rules.test.ts`
+- [x] sticker-unlock-rules (7 type) + tests — `sticker-unlock-rules.ts`, `sticker-unlock-rules.test.ts`
+- [x] apply-rewards + tests; nối apply-lesson/game-result — `apply-rewards.ts`, `apply-rewards.test.ts`; gọi từ `apply-lesson-result.ts`, `apply-game-result.ts`
+- [x] celebration-queue (ack idempotent, auto-open 1 lần) + tests — `celebration-queue.ts`, `celebration-queue.test.ts`
+- [x] sanitize mở rộng + fixture test — `sanitize-progress.ts`; `normalize-and-sanitize.test.ts` (id sticker đã xóa, pending trùng), `progress-store-hydration.test.ts`
+- [x] 09 hoàn thiện, 13, 12, thẻ Sticker ở 03 — code xong (`stickers/index.tsx`, `stickers/new.tsx`, `lesson-complete.tsx`, `home.tsx`); soát bằng smoke Chrome, chưa soát trên iPad
+- [ ] QA milestone + release (tách 2 phần, KHÔNG tick trọn):
+  - [x] QA milestone trên dev server — 4 nút DEV, cả 6 cột mốc mở đúng lúc; smoke Chrome 33/33
+  - [ ] Release — deploy preview → QA iPad → deploy prod. CHƯA làm, chặn bởi token Cloudflare + Release 1 (P2)
+
+## Sync 2026-12-15
+
+**Bằng chứng**
+- Tester `tester-261215-1426-phase-04-test-report`: jest 33 suite / 507 pass (508 sau khi thêm "Nhận tất cả"); tsc 0; lint 0 error / 9 warning; `build:web:prod` pass; smoke Chrome headless 33/33, bản cuối 52/52 (3 cỡ màn hình; 03 tự mở 13; tap dồn; reload giữa 13; Để sau; game → 09 → 13 → 12 → 09; bundle prod không có dev action). Bổ sung: offline qua SW cho 03 và 12 pass; đổi hồ sơ không rò queue.
+- Dev server: 4 nút DEV, cả 6 cột mốc mở đúng lúc.
+- Review `code-reviewer-261215-1426-phase-04-review`: 9/10; 0 Critical, 0 High, 1 Medium, 6 Low. Đã sửa M1, L4, L5 sau review; bản sửa chưa qua review độc lập (đã qua test + smoke).
+- Chưa iPad thật, chưa deploy.
+
+**Lệch plan**
+- (a) `applyRewards(profile, now, catalog?)`: todayKey suy từ `now`. `GameResult` thêm `now`.
+- (b) Type rewards ở `src/content/rewards-content-types.ts` (`content-types.ts` sẽ vượt 200 dòng).
+- (c) Resolver nhận scope `lesson.*` ngoài `sticker.*`/`milestone.*` (celebrateVoice của trai-tim là `lesson.ba-sao`); bỏ dạng `feedback.voices.*`.
+- (d) Màn 12: tiêu đề nhóm thay tab Figma.
+- (e) Màn 13: có nút "Để sau" (theo Figma, plan không ghi), không ack, dùng luôn lượt tự mở; nút khóa 900 ms đầu để double tap không nuốt sticker.
+- (f) 09: "Mở quà" mời một lần; quay lại thì nút là Tiếp tục/Chơi lại, không phát lại fanfare.
+- (g) sanitize từ P1 đã bỏ id lạ; P4 thêm: pending phải là sticker đang sở hữu, không trùng.
+- (h) Thêm `new-dot.tsx`, `dev-reward-actions.tsx` (require sau `__DEV__`).
+
+**Checklist QA iPad**
+- [ ] Tô 1 bài → Mở quà → nghe "sticker mới" + tên + câu cột mốc.
+- [ ] Double tap "Mở quà" / "Tiếp" / "Để sau": không nuốt sticker, không lặp.
+- [ ] Bài tô thật → 09 → 13 (chưa kiểm tay, chỉ unit test + game flow).
+- [ ] Đóng hẳn app ở 13 rồi mở lại: vẫn còn pending, không lặp fanfare sai.
+- [ ] Chấm "mới" mất sau khi rời album 12.
+- [ ] Nghe âm thanh thật (chưa kiểm).
+- [ ] Mở 13 và audio khi offline (chưa kiểm).
+
+**Chặn deploy**: token Cloudflare + Release 1 (P2). P4 lên production sau đó là cập nhật SW tại chỗ.
+
+**User chốt 2026-12-15** (đã code)
+- (1) Hơn 3 sticker chờ: màn 13 có nút "Nhận tất cả" → album, sticker vẫn giữ chấm "mới".
+- (2) Lượt tự mở 13 tính riêng từng bé.
+- (3) Màn hẹp: tiêu đề header thu nhỏ khi < 480 px, lưới album đủ 3 cột từ 375 px.
+
+**Review**
+- Không còn finding mở từ review. Vòng 2: 9,5/10, 0 Medium. L1 (double tap "Để sau") tái hiện được trên Chrome, đã sửa (`LEAVE_MS`), chưa review lại.
 
 ## Success Criteria
 - Tests pass mọi type, streak, queue, sanitize.

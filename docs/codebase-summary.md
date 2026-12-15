@@ -1,6 +1,6 @@
 # Tóm tắt codebase
 
-> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong (tô chữ, màn 09, sao lưu tối thiểu; chưa deploy, chưa QA iPad). Phase 3 code xong (trò chơi 08 và hub `/games`; chưa deploy, chưa QA iPad). `src/` có 144 file (đếm bằng `find`).
+> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong (tô chữ, màn 09, sao lưu tối thiểu; chưa deploy, chưa QA iPad). Phase 3 code xong (trò chơi 08 và hub `/games`; chưa deploy, chưa QA iPad). Phase 4 code xong (sticker, streak, màn 12–13; chưa deploy, chưa QA iPad). `src/` có 160 file (đếm bằng `find`).
 
 Tài liệu tổng hợp từ việc đọc source trực tiếp. Chưa sinh `repomix-output.xml` (xem mục 6).
 
@@ -26,20 +26,24 @@ abc-app/
 │   │   │   ├── games/index.tsx     # Hub trò chơi (`/games`, 3 thẻ từ content)
 │   │   │   ├── games/listen-choose.tsx # 08 Nghe và chọn (`?gameId=`)
 │   │   │   ├── games/count-choose.tsx  # 08 Đếm và chọn (`?gameId=`)
-│   │   │   └── lesson-complete.tsx # 09 Hoàn thành bài (`?id=` hoặc `?gameId=`; sao, tiếp/bản đồ hoặc hub)
+│   │   │   ├── lesson-complete.tsx # 09 Hoàn thành bài (`?id=` hoặc `?gameId=`; sao, "Mở quà" khi có sticker, tiếp/bản đồ hoặc hub)
+│   │   │   └── stickers/
+│   │   │       ├── index.tsx       # 12 Bộ sưu tập (`/stickers`, x/35)
+│   │   │       └── new.tsx         # 13 Nhận sticker mới (`/stickers/new`)
 │   │   └── backup.tsx              # Sao lưu/khôi phục tiến độ (ẩn: chạm mascot 5 lần ở 01)
 │   ├── content/                    # Lớp nội dung (đọc content/*.json)
 │   │   ├── content-types.ts        # Kiểu: LetterItem, NumberItem, AudioClip, FeedbackContent...
-│   │   ├── content-loader.ts       # getLetters, getNumbers, getPrompt, getFeedback
+│   │   ├── content-loader.ts       # getLetters, getNumbers, getStickers, getSticker, getPrompt, getFeedback
 │   │   ├── content-validator.ts    # Kiểm shape bằng tay (letterErrors, numberErrors, validateItems)
-│   │   ├── content-ref-resolver.ts # Ref chuỗi → clip (prompts.*, sfx.*, item.*)
+│   │   ├── content-ref-resolver.ts # Ref chuỗi → clip (prompts.*, sfx.*, item.*, sticker.nameAudio, voice lesson/sticker/milestone)
+│   │   ├── rewards-content-types.ts # Kiểu rewards.json: StickerDef, StickerUnlock (7 loại), StickerCategory
 │   │   ├── asset-registry.generated.ts  # SINH TỰ ĐỘNG: path → require() tĩnh
 │   │   └── *.test.ts               # content-integrity, content-loader, content-ref-resolver
 │   ├── design-system/              # Token và component dùng chung
 │   │   ├── tokens.ts               # Màu, font, radius, shadow, spacing, size (từ Figma 0:1)
 │   │   ├── typography.tsx          # AppText (variant từ typeScale)
 │   │   ├── use-press-feedback.ts   # Tap sfx + haptic (native) khi nhấn
-│   │   └── components/             # 11 component (gồm answer-card), xem design-system/components.md
+│   │   └── components/             # 14 component (gồm answer-card, sticker-cell, new-dot, confetti-burst), xem design-system/components.md
 │   ├── features/                   # Logic theo tính năng (không import route)
 │   │   ├── audio/                  # Audio 2 kênh, unlock, backend native/web
 │   │   ├── feedback/               # playFeedback, chọn voice không lặp
@@ -50,7 +54,7 @@ abc-app/
 │   │   ├── learning-item/          # Glyph card, từ tô sáng, lưới đếm vật
 │   │   ├── home/                   # HomeEntryCard (4 mục trang chủ)
 │   │   ├── tracing/                # Tô nét: evaluator thuần, session, primary-pointer; skia/ (Skia)
-│   │   ├── rewards/                # star-rules: bảng "số lỗi → sao" (tô và game)
+│   │   ├── rewards/                # Sao (star-rules), streak, luật sticker, apply-rewards, hàng đợi màn 13, dev-reward-actions (chỉ dev)
 │   │   ├── navigation/             # Href: route index lồng nhau, /trace, /lesson-complete theo item, game-hrefs (`/games/*`)
 │   │   └── diagnostics/            # diag-log (ring buffer), diag-overlay (?debug=1)
 │   └── lib/                        # use-is-client (false lúc hydrate), copy-or-share-text (sao lưu)
@@ -118,6 +122,15 @@ abc-app/
 | `src/features/games/use-game-session.ts` | Hook phiên game: tiếng, lưu sai ngay, lưu sao khi xong | Gọi `onComplete` một lần |
 | `src/features/navigation/game-hrefs.ts` | Href `/games/*` (kèm `gameId`) và `/lesson-complete` cho game | Hub: `GAMES_HUB_HREF` trong `index-route-hrefs.ts` |
 | `src/features/progress/progress-backup.ts` | Xuất JSON tiến độ; nhập = thay toàn bộ, có backup và rollback | Dùng bởi `src/app/backup.tsx` |
+| `src/features/rewards/apply-rewards.ts` | Bước thưởng sau mỗi bài/game: streak → sticker mới → hàng đợi | Gọi trong `applySessionOnce`; nạp catalog từ content |
+| `src/features/rewards/streak-rules.ts` | `nextStreak(streakDays, lastActiveDate, today)` | Ngày local (`local-date-key.ts`) |
+| `src/features/rewards/sticker-unlock-rules.ts` | `evaluateNewStickers(profile, catalog)`: 7 loại `unlock.type` | Loại lạ: `diag`, không mở |
+| `src/features/rewards/celebration-queue.ts` | Đầu hàng đợi, ack theo id, `markStickersSeen`, lượt tự mở 13 (trong bộ nhớ) | Dùng bởi 03, 09, 12, 13 |
+| `src/features/rewards/dev-reward-actions.tsx` | Nút QA "DEV: …" trên màn 12 | Chỉ dev server: `require` sau `__DEV__` |
+| `src/features/progress/sanitize-progress.ts` | Bỏ id nội dung không còn; `pendingCelebrations` chỉ giữ sticker đang sở hữu | Chạy khi hydrate và `replaceAll` |
+| `src/design-system/components/sticker-cell.tsx` | Ô sticker: sở hữu / mới / chưa mở | Màn 12 |
+| `src/design-system/components/confetti-burst.tsx` | Hình confetti nở một lần, không nhận chạm | Màn 09 và 13 |
+| `src/design-system/components/new-dot.tsx` | Chấm hồng "mới" ở góc | Ô 12, thẻ 03 |
 
 File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là bản native hoặc no-op. Quy ước chi tiết: [code-standards.md](./code-standards.md).
 
@@ -128,7 +141,7 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `npm ci` | Cài đúng `package-lock.json` | |
 | `npm run start` / `start:lan` / `web` | Dev server Expo | Dev: Expo Go (best-effort) hoặc trình duyệt |
 | `npm run typecheck` | `tsc --noEmit` | Phải pass trước commit |
-| `npm run lint` | `expo lint` | 0 error; 8 warning `require()` trong test (có chủ ý) |
+| `npm run lint` | `expo lint` | 0 error; 9 warning: 8 `require()` trong test (có chủ ý), 1 eslint-disable thừa ở file sinh tự động |
 | `npm test` | `jest` (preset jest-expo) | Chỉ quét `src/**/*.test.ts(x)` |
 | `npm run content:import` | `node scripts/import-content-package.mjs data-source/abc-app-data-v1.3.0.zip` | Cần zip ở `data-source/` (không commit) |
 | `npm run content:registry` | Sinh `src/content/asset-registry.generated.ts` | Chạy sau khi đổi `content/` hoặc `assets/audio` |
@@ -161,9 +174,10 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/progress/apply-lesson-result.test.ts`, `progress-backup.test.ts` | Ghi kết quả bài (idempotent), xuất/nhập sao lưu |
 | `src/features/progress/apply-game-result.test.ts` | Cộng sao game (idempotent theo `sessionId`) |
 | `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game |
+| `src/features/rewards/*.test.ts` | Streak, luật sticker (7 loại), apply-rewards, hàng đợi màn 13 |
 | `src/features/audio/audio-player-service.test.ts` (bổ sung) | sfx `screenBound` bị hủy khi rời màn lúc đang tải |
 
-Số liệu đo ngày 2026-12-15: `npm test` 29 suite, 462 test pass; `npm run typecheck` 0 lỗi.
+Số liệu đo ngày 2026-12-15 (sau P4): `npm test` 33 suite, 508 test pass; lint 0 error, 9 warning.
 
 ## 5. Phụ thuộc chính
 

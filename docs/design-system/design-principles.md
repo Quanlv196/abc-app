@@ -1,6 +1,6 @@
 # Nguyên tắc thiết kế (cho bé 3–6 tuổi)
 
-> Cập nhật: 2026-12-14 · Trạng thái: nguyên tắc từ plan. Token màu, font, shadow lấy từ Figma ở bước P0 (chưa làm). Snapshot Figma sẽ nằm trong `figma-snapshots/` (chưa có).
+> Cập nhật: 2026-12-15 · Trạng thái: nguyên tắc từ plan, áp dụng cho P1–P4 (code xong, chưa QA iPad). Token màu, font, shadow lấy từ Figma `0:1`; snapshot Figma partial (xem [figma-snapshots/](./figma-snapshots/README.md)).
 
 ## 1. Nguyên tắc cốt lõi
 
@@ -34,7 +34,8 @@ Giá trị màu, font và kích thước lấy từ Figma `0:1` qua `src/design-
 | Đúng | Âm khen `feedback.correct`; thẻ sáng |
 | Sai | Thẻ rung nhẹ và mờ, chọn lại; âm `wrong-soft` có giới hạn tần suất |
 | Bé im lâu | Sau vài giây, gợi ý bằng giọng `thinking` (bỏ qua khi đang có giọng khác) |
-| Hoàn thành bài | Confetti, badge, số sao, lời khen (kế hoạch P2–P4) |
+| Hoàn thành bài | Confetti, badge, số sao, lời khen; khi có sticker mới, nút "Mở quà" (code P2–P4, chưa QA iPad) |
+| Nhận sticker | Màn 13: sticker nảy và có confetti, tên được đọc. Nút chính khóa 900 ms đầu để chạm đôi không bỏ qua quà |
 
 Âm thanh phải phát được khi công tắc im lặng bật (GO item audio e trong [README](../../README.md)).
 
@@ -50,7 +51,8 @@ Giá trị màu, font và kích thước lấy từ Figma `0:1` qua `src/design-
 
 - Đáp án nhiễu lấy ngẫu nhiên từ mục đã học; chưa đủ 8 mục thì bù mục chưa học kế tiếp, để bé mới học không gặp mãi a/ă/â.
 - Sao game: 1–3 theo số lần chọn sai (quy tắc trong `rewards.json`).
-- Sticker mở theo mốc; khi mở có âm và animation ngắn, không lặp lại trong phiên.
+- Sticker mở theo mốc; khi mở có âm và animation ngắn. Mỗi sticker chỉ mở một lần. Quà chờ không mất khi bé thoát app: vẫn hiện ở lần sau.
+- Không ép bé nhận quà ngay: trang chủ tự mở màn 13 tối đa một lần mỗi phiên app cho từng bé, và "Để sau" luôn có sẵn. Hơn 3 sticker chờ thì có "Nhận tất cả".
 - Không có điểm trừ và không có bảng xếp hạng.
 
 ## 6. Khu phụ huynh

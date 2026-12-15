@@ -1,6 +1,6 @@
 # Tổng quan dự án và PDR
 
-> Cập nhật: 2026-12-15 · Phiên bản tài liệu: 0.1 · Trạng thái dự án: **Phase 0 đang làm** (còn test iPad, deploy); P1–P3 code xong, chờ QA iPad
+> Cập nhật: 2026-12-15 · Phiên bản tài liệu: 0.2 · Trạng thái dự án: **Phase 0 đang làm** (còn test iPad, deploy); P1–P4 code xong, chờ QA iPad, P2–P4 chưa deploy
 
 ## 1. Tổng quan
 
@@ -34,9 +34,9 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | Học | Bản đồ chữ cái, học một chữ | 04, 05 | Có, chờ QA iPad (P1) |
 | Học | Học một số, bản đồ số | 07 | Có, chờ QA iPad (P1) |
 | Học | Tô chữ / tô số (engine Skia) | 06 | Code xong (P2), chờ QA iPad |
-| Học | Hoàn thành bài (sao, tiếp tục) | 09 | Code xong (P2), chờ QA iPad |
+| Học | Hoàn thành bài (sao, tiếp tục, "Mở quà" khi có sticker) | 09 | Code xong (P2–P4), chờ QA iPad |
 | Trò chơi | Nghe và chọn (chữ/số), Đếm và chọn | 08 | Code xong (P3), chờ QA iPad |
-| Phần thưởng | Sticker, streak, bộ sưu tập, nhận sticker mới | 12, 13 | Kế hoạch (P4) |
+| Phần thưởng | Sticker, streak, bộ sưu tập, nhận sticker mới | 12, 13 | Code xong (P4), chờ QA iPad, chưa nghe âm thật |
 | Phụ huynh | Cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, Nghỉ thôi | 10, 11, Nghỉ thôi | Kế hoạch (P5) |
 | Hardening | Content QA, QA iPad cuối, Expo Go smoke test, docs hoàn thiện | — | Kế hoạch (P6) |
 
@@ -60,7 +60,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | FR-03 | Tô nét chữ/số, 1 ngón, bỏ qua ngón thứ 2, đánh giá theo `tracing.json` | Code xong P2, chờ QA iPad |
 | FR-04 | Sao bài tô theo tổng số lần sai của 2 vòng | Code xong P2, chờ QA iPad |
 | FR-05 | Trò chơi sinh câu hỏi ngẫu nhiên (nguồn random truyền vào, test dùng seed); sao game theo số lần chọn sai | Code xong P3, chờ QA iPad |
-| FR-06 | Mở khóa sticker theo `rewards.json`; streak theo ngày | Kế hoạch P4 |
+| FR-06 | Mở khóa sticker theo `rewards.json` (7 loại rule); streak theo ngày local; sticker mới vào hàng đợi màn 13, mỗi sticker mở một lần | Code xong P4, chờ QA iPad |
 | FR-07 | Tiến độ lưu localStorage (zustand persist + AsyncStorage); lỗi hydrate không tự tạo dữ liệu mặc định | Có (P1), chờ QA iPad |
 | FR-08 | Sao lưu/khôi phục tiến độ dạng JSON | Code xong P2 (tối thiểu), P5 (UI đầy đủ) |
 | FR-09 | Cổng phụ huynh bằng phép cộng 2 chữ số, có cooldown sau sai | Kế hoạch P5 |
@@ -74,7 +74,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 |---|---|---|
 | NFR-01 | Tô mượt cảm nhận 60fps trên iPad PWA | QA iPad thủ công |
 | NFR-02 | Offline 100% sau lần mở đầu; khởi động < 3s từ icon | QA iPad, kịch bản máy bay |
-| NFR-03 | Precache < 20MB (hiện 522 URL / ~27,2 MB, VƯỢT mục tiêu) | `build-web.mjs` in tổng size |
+| NFR-03 | Precache < 20MB (hiện 501 URL / ~24 MB, VƯỢT mục tiêu) | `build-web.mjs` in tổng size |
 | NFR-04 | CSP chặt: `script-src 'self' 'wasm-unsafe-eval'` + hash inline; 0 vi phạm | diagnostics + `curl -I` |
 | NFR-05 | 0 request bên thứ ba; noindex, X-Robots-Tag, robots.txt | QA + header check |
 | NFR-06 | Không lộ secret trong repo; token Cloudflare chỉ trong env phiên | secret scan trước push |
@@ -130,3 +130,4 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
 | 0.1 | 2026-12-14 | Khởi tạo từ plan MVP và brainstorm; trạng thái P0 đang làm |
+| 0.2 | 2026-12-15 | Sau P4 code xong: FR-06, phạm vi (hàng Phần thưởng, Hoàn thành bài), trạng thái |
