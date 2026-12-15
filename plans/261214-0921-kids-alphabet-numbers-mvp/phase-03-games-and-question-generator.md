@@ -109,6 +109,8 @@ Modify
 - (c) Thêm `apply-session-once.ts` (dùng chung bài + game), `shuffle.ts`, `game-screen-frame.tsx`, `game-hrefs.ts`.
 - (d) Không cần mở rộng resolver: `prompts.*` đã chạy; feedback set phát qua `playFeedbackRef`/`preloadFeedback`.
 - (e) `SAME_SOUND`: s/x, d/r không cùng lên thẻ khi nghe (giọng miền Bắc gần âm). Chỉ `listen-choose`.
+- (g) Bong bóng câu hỏi không hiện chữ/số cần tìm (lệch Figma `7:214`, user chốt 2026-12-15). Không có tiếng thì không chơi được → QA iPad phải thử công tắc im lặng.
+- (h) Đáp án nhiễu lấy từ ít nhất 8 mục (đã học + bù chưa học kế tiếp) thay vì "learned trước, thiếu mới bù": bé mới học không gặp mãi a/ă/â (user chốt 2026-12-15).
 - (f) AppState: quay lại app thì đọc lại câu hỏi. Xuống nền giữa lời khen không phát câu kế.
 
 **Checklist QA iPad**

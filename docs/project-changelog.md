@@ -25,13 +25,14 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 - `coming-soon`: bỏ mục game (còn sticker, phụ huynh).
 
 #### Decisions
-- Đáp án nhiễu: random (`DISTRACTOR_STRATEGY`). Trường `distractors: "confusableWith"` trong `games.json` không được đọc.
+- Đáp án nhiễu: random (`DISTRACTOR_STRATEGY`) trong ít nhất 8 mục (`MIN_CANDIDATES`): mục đã học, thiếu thì bù mục chưa học kế tiếp (user chốt 2026-12-15). Trường `distractors: "confusableWith"` trong `games.json` không được đọc.
 - Sao game: `rewards.json` `stars.rule` (0 sai → 3, ≤ 2 → 2, còn lại → 1). `starsPerRound` trong `games.json` không được đọc.
+- Nghe và chọn không hiện chữ/số cần tìm trong câu hỏi (lệch Figma `7:214`, user chốt 2026-12-15).
 - Cặp dễ nhầm khi nghe: s/x, d/r (không đứng chung một câu).
 - `items[id].mistakes` có thể lớn hơn `attempts`: sai trong game tăng `mistakes`, không tăng `attempts`.
 
 #### Verified (2026-12-15)
-- `npm test` (jest): 29 suite, 460 test pass.
+- `npm test` (jest): 29 suite, 462 test pass.
 - `npm run typecheck`: 0 lỗi. `npm run lint`: 0 error, 8 warning (`require()` trong test).
 - `npm run build:web:prod`: pass.
 - Smoke headless Chrome qua `serve:dist`: 3 game, tap dồn, offline, reload, xuống nền rồi quay lại.

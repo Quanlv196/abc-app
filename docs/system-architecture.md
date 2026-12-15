@@ -429,8 +429,9 @@ Quy tắc:
 | Mục | Giá trị |
 |---|---|
 | Số câu, số thẻ | `rounds` 5, `choices` 3 (đáp án đúng + 2 nhiễu); đầu màn hiện `N/5` |
-| Đáp án nhiễu | `DISTRACTOR_STRATEGY = 'random'` (hằng trong `distractor-picker.ts`). Trường `distractors` của `games.json` **không đọc**: quyết định của user (2026-12-14), chọn random |
+| Đáp án nhiễu | `DISTRACTOR_STRATEGY = 'random'` (hằng trong `distractor-picker.ts`). Trường `distractors` của `games.json` **không đọc**: quyết định của user (2026-12-14), chọn random. Lấy từ ít nhất 8 mục (`MIN_CANDIDATES`): mục đã học, thiếu thì bù mục chưa học kế tiếp (user chốt 2026-12-15). Đáp án đúng vẫn chỉ lấy từ pool |
 | Cặp dễ nhầm | `SAME_SOUND` trong `question-generator.ts`: **s/x**, **d/r** (giọng Bắc đọc gần giống). Hai cặp này không đứng chung một câu nghe |
+| Câu hỏi | Nghe và chọn **không hiện** chữ/số cần tìm trong bong bóng (lệch Figma `7:214`, user chốt 2026-12-15): bé phải nghe, không so hình |
 | Câu kế | Không lặp đích liền nhau (trừ khi chỉ còn một mục) |
 | Sao | `rewards.json` `stars.rule` (`mistakesMax`) dùng chung với tô: 0 sai → 3, ≤ 2 sai → 2, còn lại → 1. Không có 0 sao. `starsPerRound` trong `games.json` **không đọc** |
 | Thẻ sai | Mờ và lắc nhẹ, viền vàng, không đỏ |

@@ -92,7 +92,7 @@
 - [x] Reducer khóa đồng bộ; chọn sai ghi `confusions` ngay; sao ghi một lần khi đúng vòng cuối (`applyGameResult`, idempotent).
 - [x] Màn 09 cho game (`?gameId=`): "Chơi lại" hoặc "Về trò chơi".
 - [x] Hỏi lại câu khi quay lại từ nền; sfx đúng/sai/sao không phát sau khi rời màn (`screenBound`).
-- [x] Kiểm: jest 29 suite / 460 test pass; `tsc` 0 lỗi; lint 0 error / 8 warning; `build:web:prod` pass; smoke Chrome headless (3 game, tap dồn, offline, reload, xuống nền rồi quay lại).
+- [x] Kiểm: jest 29 suite / 462 test pass; `tsc` 0 lỗi; lint 0 error / 8 warning; `build:web:prod` pass; smoke Chrome headless (3 game, tap dồn, offline, reload, xuống nền rồi quay lại).
 
 **Còn lại**
 

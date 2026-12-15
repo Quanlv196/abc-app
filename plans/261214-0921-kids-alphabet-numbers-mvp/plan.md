@@ -52,7 +52,7 @@ Tổng ≈ **191h** công code. Nút thắt = vòng test trên iPad của user �
 
 ## Decisions (user)
 - Hosting Cloudflare Pages; bài chữ = thẻ + tô thường + tô hoa, bài số = thẻ + tô ×2; bản đồ không khóa.
-- Đáp án nhiễu = random (hằng `DISTRACTOR_STRATEGY`); "hay nhầm" = cặp (đáp án, bé chọn) thực tế.
+- Đáp án nhiễu = random (hằng `DISTRACTOR_STRATEGY`), từ ít nhất 8 mục; câu hỏi game nghe không hiện đáp án; "hay nhầm" = cặp (đáp án, bé chọn) thực tế.
 - Sao game 1–3 theo số lần sai (rule `rewards.json`); sao bài tô theo tổng fails 2 round (rule `tracing.json`).
 - Giới hạn thời gian **mặc định tắt**, tính **theo thiết bị**.
 - Audio web = Web Audio (`audio-player-service.web.ts`), chốt trong phiên 2026-12-14 dù spike iPad chưa chạy.
@@ -62,7 +62,6 @@ Tổng ≈ **191h** công code. Nút thắt = vòng test trên iPad của user �
 Chi tiết 15 finding audit + log validation 6 câu: [audit-and-validation-log.md](./audit-and-validation-log.md).
 
 ## Unresolved Questions
-- Bé chưa học chữ nào luôn gặp a/ă/â (P3): đúng plan, giữ hay mở rộng đáp án nhiễu? Chờ user chốt.
 - Expo Go version/SDK ghi README ở P0 bước 1 (chưa có).
 - Chưa có URL production chính thức (chốt ở P0, trước khi bé cài). `docs/deployment-guide.md` ghi `be-vui-hoc-ajbu5m.pages.dev`, chưa deploy.
 - Spike route đã xóa ở P2 nhưng GO/NO-GO iPad chưa chạy: gộp checklist GO vào QA iPad preview Release 1, hay chạy riêng?

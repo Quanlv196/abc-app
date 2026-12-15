@@ -163,7 +163,7 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game |
 | `src/features/audio/audio-player-service.test.ts` (bổ sung) | sfx `screenBound` bị hủy khi rời màn lúc đang tải |
 
-Số liệu đo ngày 2026-12-15: `npm test` 29 suite, 460 test pass; `npm run typecheck` 0 lỗi.
+Số liệu đo ngày 2026-12-15: `npm test` 29 suite, 462 test pass; `npm run typecheck` 0 lỗi.
 
 ## 5. Phụ thuộc chính
 

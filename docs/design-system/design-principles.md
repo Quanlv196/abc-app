@@ -48,7 +48,7 @@ Giá trị màu, font và kích thước lấy từ Figma `0:1` qua `src/design-
 
 ## 5. Trò chơi và khen thưởng
 
-- Đáp án nhiễu lấy ngẫu nhiên từ mục đã học.
+- Đáp án nhiễu lấy ngẫu nhiên từ mục đã học; chưa đủ 8 mục thì bù mục chưa học kế tiếp, để bé mới học không gặp mãi a/ă/â.
 - Sao game: 1–3 theo số lần chọn sai (quy tắc trong `rewards.json`).
 - Sticker mở theo mốc; khi mở có âm và animation ngắn, không lặp lại trong phiên.
 - Không có điểm trừ và không có bảng xếp hạng.
