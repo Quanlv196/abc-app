@@ -17,13 +17,14 @@ import type {
   LearningItem,
   LetterItem,
   NumberItem,
-  RewardsContent,
   TracingContent,
 } from './content-types';
 import { validateLetters, validateNumbers } from './content-validator';
+import type { RewardsContent, StickerDef } from './rewards-content-types';
 
 let letters: LetterItem[] | undefined;
 let numbers: NumberItem[] | undefined;
+let stickers: StickerDef[] | undefined;
 
 /** All 29 letters, sorted by `order`. */
 export function getLetters(): readonly LetterItem[] {
@@ -72,6 +73,16 @@ export function getGame(id: string): ChoiceGame | undefined {
 
 export function getRewards(): RewardsContent {
   return rewardsJson as unknown as RewardsContent;
+}
+
+/** All 35 stickers, sorted by `order`. */
+export function getStickers(): readonly StickerDef[] {
+  stickers ??= [...getRewards().stickers].sort((a, b) => a.order - b.order);
+  return stickers;
+}
+
+export function getSticker(id: string): StickerDef | undefined {
+  return getStickers().find((s) => s.id === id);
 }
 
 export function getFeedback(): FeedbackContent {

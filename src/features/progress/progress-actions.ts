@@ -34,10 +34,11 @@ export function selectProfile(root: ProgressRoot, profileId: string): ProgressRo
   return { ...root, activeProfileId: profileId };
 }
 
-function updateActiveProfile(root: ProgressRoot, update: (p: ProfileProgress) => ProfileProgress): ProgressRoot {
-  const id = root.activeProfileId;
-  if (!id) return root;
-  return { ...root, profiles: root.profiles.map((p) => (p.profileId === id ? update(p) : p)) };
+export function updateActiveProfile(root: ProgressRoot, update: (p: ProfileProgress) => ProfileProgress): ProgressRoot {
+  const active = root.profiles.find((p) => p.profileId === root.activeProfileId);
+  const updated = active && update(active);
+  if (!updated || updated === active) return root;
+  return { ...root, profiles: root.profiles.map((p) => (p === active ? updated : p)) };
 }
 
 /** Count one attempt on an item for the ACTIVE profile (mistake when `correct` is false). */

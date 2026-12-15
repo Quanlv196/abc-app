@@ -28,11 +28,14 @@ function pick<T>(rec: Record<string, T>, keep: (key: string) => boolean): Record
 }
 
 export function sanitizeProfile(p: ProfileProgress, ids: KnownContentIds): ProfileProgress {
+  const stickers = p.stickers.filter((s) => ids.stickers.has(s.id));
+  const owned = new Set(stickers.map((s) => s.id));
   return {
     ...p,
     lessons: pick(p.lessons, (k) => ids.lessons.has(k)),
-    stickers: p.stickers.filter((s) => ids.stickers.has(s.id)),
-    pendingCelebrations: p.pendingCelebrations.filter((id) => ids.stickers.has(id)),
+    stickers,
+    // Only stickers the child owns can be celebrated, each once.
+    pendingCelebrations: [...new Set(p.pendingCelebrations)].filter((id) => owned.has(id)),
     items: pick(p.items, (k) => ids.items.has(k)),
     confusions: pick(p.confusions, (k) => {
       const [target, picked] = k.split('|');

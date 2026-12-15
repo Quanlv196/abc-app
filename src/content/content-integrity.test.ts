@@ -52,6 +52,11 @@ describe('content integrity', () => {
     });
   });
 
+  it('every sticker belongs to an existing category', () => {
+    const categories = new Set(rewardsJson.categories.map((c) => c.id));
+    rewardsJson.stickers.forEach((s) => expect(categories).toContain(s.category));
+  });
+
   it('every referenced PNG/MP3 is in the registry and exists on disk', () => {
     const referenced = new Set<string>();
     [lettersJson, numbersJson, gamesJson, feedbackJson, rewardsJson].forEach((j) => collectAssetPaths(j, referenced));

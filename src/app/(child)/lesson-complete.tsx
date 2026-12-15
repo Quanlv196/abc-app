@@ -1,15 +1,18 @@
 /**
- * Screen 09 — Hoàn thành bài (Figma `8:193`), basic version: cheering mascot, stars,
- * then onwards (next item, or the same game again) or back (map, or games hub). Opened with
- * `?id=` after a lesson and `?gameId=` after a game. Stickers and confetti arrive in P4.
+ * Screen 09 — Hoàn thành bài (Figma `8:193`): confetti, badge, cheering mascot, stars. While
+ * a new sticker waits the main button is "Mở quà" (13), offered once: back from there (also
+ * after "Để sau"), or without a gift, it goes onwards (next item, or the same game again).
+ * Home icon: map, or games hub. Opened with `?id=` after a lesson, `?gameId=` after a game.
  * Display only: the result was already saved before, so reloading adds nothing.
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { getFeedback, getGame, getLearningItem, getNextItem } from '@/content/content-loader';
 import type { ChoiceGame, LearningItem } from '@/content/content-types';
 import { AppButton } from '@/design-system/components/app-button';
+import { ConfettiBurst } from '@/design-system/components/confetti-burst';
 import { ContentImage } from '@/design-system/components/content-image';
 import { IconButton } from '@/design-system/components/icon-button';
 import { ScreenContainer } from '@/design-system/components/screen-container';
@@ -19,8 +22,10 @@ import { AppText } from '@/design-system/typography';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { playLessonDone } from '@/features/feedback/feedback-player';
 import { gameHref } from '@/features/navigation/game-hrefs';
-import { GAMES_HUB_HREF } from '@/features/navigation/index-route-hrefs';
+import { GAMES_HUB_HREF, NEW_STICKER_HREF } from '@/features/navigation/index-route-hrefs';
 import { itemHref, mapHref } from '@/features/navigation/learning-item-hrefs';
+import { useActiveProfile } from '@/features/progress/progress-store';
+import { celebrationHead } from '@/features/rewards/celebration-queue';
 
 interface Finished {
   text: string;
@@ -54,8 +59,21 @@ export default function LessonCompleteScreen() {
   const finished = game ? finishedGame(game) : item ? finishedLesson(item) : undefined;
   const lessonDone = getFeedback().sets.lessonDone;
   const starsImage = lessonDone?.starImages?.[stars ?? ''];
+  const badge = lessonDone?.badges?.[0];
+  const profile = useActiveProfile();
+  const celebrated = useRef(false);
+  const [returned, setReturned] = useState(false);
+  const offerGift = !returned && profile !== undefined && celebrationHead(profile) !== undefined;
   useScreenAudio(() => {
-    if (finished && starsImage) playLessonDone(stars);
+    if (!finished || !starsImage) return;
+    if (celebrated.current) {
+      // Back from the gift: no second fanfare. The button changes only now, not on the press:
+      // the second tap of a double tap on "Mở quà" would hit "Tiếp tục" and skip the gift.
+      setReturned(true);
+      return;
+    }
+    celebrated.current = true;
+    playLessonDone(stars);
   });
   if (!finished || !starsImage) return <Redirect href="/home" />;
   const { text, back, next } = finished;
@@ -65,7 +83,11 @@ export default function LessonCompleteScreen() {
       footer={
         <View style={styles.actions}>
           <IconButton icon="home" onPress={back.go} accessibilityLabel={back.label} />
-          <AppButton label={next.label} icon="play" minWidth={240} onPress={next.go} />
+          {offerGift ? (
+            <AppButton label="Mở quà" icon="star" swatch="pink" minWidth={240} onPress={() => router.push(NEW_STICKER_HREF)} />
+          ) : (
+            <AppButton label={next.label} icon="play" minWidth={240} onPress={next.go} />
+          )}
         </View>
       }
     >
@@ -73,6 +95,8 @@ export default function LessonCompleteScreen() {
         <StarCounter />
       </View>
       <View style={styles.center}>
+        {lessonDone?.confetti ? <ConfettiBurst path={lessonDone.confetti.png} size={520} /> : null}
+        {badge ? <ContentImage path={badge.png} size={224} style={styles.badge} accessibilityLabel={badge.text} /> : null}
         {lessonDone?.image ? <ContentImage path={lessonDone.image.png} size={180} accessibilityLabel="Bạn linh vật reo hò" /> : null}
         <AppText variant="hero" align="center">
           Giỏi quá!
@@ -89,5 +113,6 @@ export default function LessonCompleteScreen() {
 const styles = StyleSheet.create({
   counter: { alignItems: 'flex-end' },
   center: { alignItems: 'center', gap: spacing.sm },
+  badge: { height: 84 }, // 640×240 picture
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });

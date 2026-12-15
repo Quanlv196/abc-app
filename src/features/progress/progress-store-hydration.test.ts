@@ -89,6 +89,63 @@ describe('progress store hydration', () => {
     expect(store.getState().profiles.map((p) => p.profileId)).toEqual(['p-bin', 'p-na']);
   });
 
+  describe('celebration ack and "new" marks (persisted store)', () => {
+    // Fixture: p-bin (active) waits for sticker-ao. Here p-na (not active) also waits for a sticker.
+    const storedWithNaSticker = () => {
+      const root = JSON.parse(JSON.stringify(fixture)) as {
+        state: { profiles: Record<string, unknown>[] };
+        version: number;
+      };
+      root.state.profiles[1]!.stickers = [{ id: 'sticker-mat-trang', unlockedAt: '2026-12-10T10:00:00.000Z', seen: false }];
+      root.state.profiles[1]!.pendingCelebrations = ['sticker-mat-trang'];
+      return JSON.stringify(root);
+    };
+
+    it('ackCelebration removes the id from the active profile only; repeats and foreign ids are no-ops', async () => {
+      const { store } = await loadWith(storedWithNaSticker());
+      const naBefore = store.getState().profiles[1];
+      store.getState().ackCelebration('sticker-ao');
+      const bin = store.getState().profiles[0]!;
+      expect(bin.pendingCelebrations).toEqual([]);
+      expect(bin.stickers.map((s) => s.id)).toEqual(['sticker-huy-chuong', 'sticker-ao']);
+      expect(bin.stickers[1]!.seen).toBe(false); // ack keeps the "new" mark for the album
+      expect(store.getState().profiles[1]).toBe(naBefore);
+
+      const afterAck = store.getState().profiles;
+      store.getState().ackCelebration('sticker-ao'); // double tap
+      store.getState().ackCelebration('sticker-mat-trang'); // waits on p-na, not on the active profile
+      expect(store.getState().profiles).toBe(afterAck); // no state change at all
+    });
+
+    it('markStickersSeen clears "new" marks on the active profile only and keeps the queue', async () => {
+      const { store } = await loadWith(storedWithNaSticker());
+      store.getState().markStickersSeen();
+      const [bin, na] = store.getState().profiles;
+      expect(bin!.stickers.every((s) => s.seen)).toBe(true);
+      expect(bin!.pendingCelebrations).toEqual(['sticker-ao']); // seen ≠ ack
+      expect(na!.stickers[0]!.seen).toBe(false);
+
+      const afterSeen = store.getState().profiles;
+      store.getState().markStickersSeen();
+      expect(store.getState().profiles).toBe(afterSeen);
+    });
+
+    it('ack and seen marks survive persist + hydrate again, the other profile keeps its queue', async () => {
+      const first = await loadWith(storedWithNaSticker());
+      first.store.getState().ackCelebration('sticker-ao');
+      first.store.getState().markStickersSeen();
+      await new Promise((r) => setTimeout(r, 10));
+      const saved = await first.storage.getItem('abc-progress');
+
+      const second = await loadWith(saved);
+      expect(second.status.phase).toBe('ready');
+      const [bin, na] = second.store.getState().profiles;
+      expect(bin!.pendingCelebrations).toEqual([]);
+      expect(bin!.stickers.every((s) => s.seen)).toBe(true);
+      expect(na!.pendingCelebrations).toEqual(['sticker-mat-trang']);
+    });
+  });
+
   it('newer stored version → read-only, stored blob preserved', async () => {
     const newer = JSON.stringify({ ...fixture, version: 2 });
     const { storage, store, status } = await loadWith(newer);

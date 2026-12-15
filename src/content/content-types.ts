@@ -91,6 +91,11 @@ export interface FeedbackSet {
   /** `lessonDone` only, keyed by star count "1"–"3": voice ids and pictures. */
   starVoices?: Record<string, string>;
   starImages?: Record<string, ImageRef>;
+  /** `lessonDone`: celebration pictures. */
+  confetti?: ImageRef;
+  badges?: (ImageRef & { text: string })[];
+  /** `stickerUnlock` only: content refs played in order on screen 13. */
+  sequence?: string[];
   /** `thinking` only: silence before nudging the child. */
   idleSeconds?: number;
 }
@@ -164,9 +169,4 @@ export type ChoiceGame = ListenChooseGame | CountChooseGame;
 export interface GamesContent {
   games: (ChoiceGame | { id: string; type: 'trace' })[];
   prompts: Record<string, AudioClip>;
-}
-
-/** The part of rewards.json read so far (stickers arrive in P4). */
-export interface RewardsContent {
-  stars: { rule: { mistakesMax: number | null; stars: number }[] };
 }

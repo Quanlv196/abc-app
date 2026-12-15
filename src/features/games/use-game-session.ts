@@ -109,7 +109,7 @@ export function useGameSession(game: ChoiceGame, onComplete: (stars: LessonStars
   /** Runs once: the reducer reaches `done` a single time. Saved before the celebration. */
   const saveGame = (mistakes: number): LessonStars => {
     const stars = starsFromRule(mistakes, getRewards().stars.rule);
-    useProgressStore.getState().applyGameResult({ sessionId, stars });
+    useProgressStore.getState().applyGameResult({ sessionId, stars, now: new Date().toISOString() });
     return stars;
   };
 

@@ -4,7 +4,8 @@
  * The delayed voice uses `audioPlayer.runLater`, so leaving the screen cancels it.
  */
 import { getFeedback } from '@/content/content-loader';
-import { resolveAudioRef, resolveAudioRefs } from '@/content/content-ref-resolver';
+import { resolveAudioRef, resolveAudioRefs, type RefContext } from '@/content/content-ref-resolver';
+import type { StickerDef } from '@/content/rewards-content-types';
 import { APP_SOUNDS } from '@/features/audio/app-sound-assets';
 import { audioPlayer } from '@/features/audio/audio-player-service';
 import { diag } from '@/features/diagnostics/diag-log';
@@ -57,17 +58,28 @@ export function preloadFeedback(refs: readonly string[]): void {
   audioPlayer.preload(files.filter((f) => f !== undefined));
 }
 
-/** Screen 09: fanfare, then "Hoàn thành rồi!" and the star count ("1"–"3") read aloud. */
-export function playLessonDone(stars: string): void {
+/** All sfx of a set together, then the given voices one after another. */
+function celebrate(setName: string, voiceRefs: readonly string[], context?: RefContext): void {
   const { rules, sets } = getFeedback();
-  const starVoice = sets.lessonDone?.starVoices?.[stars];
-  const voices = ['lesson.hoan-thanh', ...(starVoice ? [starVoice] : [])];
-  const clips = resolveAudioRefs(voices.map((id) => `feedback.voices.${id}`));
+  const clips = resolveAudioRefs(voiceRefs, context);
   audioPlayer.preload(clips.map((c) => c.file));
-  playFeedbackRef('sfx.lesson-complete');
+  (sets[setName]?.sfx ?? []).forEach((key) => playFeedbackRef(`sfx.${key}`));
   audioPlayer.runLater(rules.voiceDelayMs, () => {
-    audioPlayer.playVoice(clips, rules.voiceDelayMs).catch((e: unknown) => diag('lesson-done voice failed', e));
+    audioPlayer.playVoice(clips, rules.voiceDelayMs).catch((e: unknown) => diag(`${setName} voice failed`, e));
   });
+}
+
+/** Screen 09: fanfare + confetti, then "Hoàn thành rồi!" and the star count ("1"–"3") read aloud. */
+export function playLessonDone(stars: string): void {
+  const starVoice = getFeedback().sets.lessonDone?.starVoices?.[stars];
+  celebrate('lessonDone', ['lesson.hoan-thanh', ...(starVoice ? [starVoice] : [])]);
+}
+
+/** Screen 13: "Bé nhận được sticker mới!", its name, and for a milestone what it is for. */
+export function playStickerUnlock(sticker: StickerDef): void {
+  const voices = (getFeedback().sets.stickerUnlock?.sequence ?? []).filter((ref) => !ref.startsWith('sfx.'));
+  const { celebrateVoice } = sticker.unlock;
+  celebrate('stickerUnlock', [...voices, ...(celebrateVoice ? [celebrateVoice] : [])], { sticker });
 }
 
 /**

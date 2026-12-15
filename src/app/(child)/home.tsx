@@ -1,7 +1,7 @@
 /**
  * Screen 03 — Trang chủ (Figma `6:83`): greeting header, mascot question bubble and the
- * 4 entries: Chữ cái (04), Số (numbers map), Trò chơi (hub), Sticker ("sắp có" until P4).
- * Parent button → "sắp có" until P5.
+ * 4 entries: Chữ cái (04), Số (numbers map), Trò chơi (hub), Sticker (12, or 13 while a new
+ * sticker waits; home opens 13 by itself once per child and app session). Parent button → "sắp có" until P5.
  */
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -14,16 +14,28 @@ import { ScreenContainer } from '@/design-system/components/screen-container';
 import { StarCounter } from '@/design-system/components/star-counter';
 import { colors, radius, sizes, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
-import { getLetters, getNumbers } from '@/content/content-loader';
+import { getLetters, getNumbers, getStickers } from '@/content/content-loader';
 import { speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { HomeEntryCard } from '@/features/home/home-entry-card';
-import { GAMES_HUB_HREF, LETTERS_MAP_HREF, NUMBERS_MAP_HREF } from '@/features/navigation/index-route-hrefs';
+import {
+  GAMES_HUB_HREF,
+  LETTERS_MAP_HREF,
+  NEW_STICKER_HREF,
+  NUMBERS_MAP_HREF,
+  STICKER_ALBUM_HREF,
+} from '@/features/navigation/index-route-hrefs';
 import { useActiveProfile } from '@/features/progress/progress-store';
+import { celebrationHead, takeAutoOpenTurn } from '@/features/rewards/celebration-queue';
 
 export default function HomeScreen() {
   const profile = useActiveProfile();
+  const giftWaiting = profile !== undefined && celebrationHead(profile) !== undefined;
   useScreenAudio(() => {
+    if (giftWaiting && takeAutoOpenTurn(profile.profileId)) {
+      router.push(NEW_STICKER_HREF);
+      return;
+    }
     void speakRefs(['prompts.home-question']);
   });
   if (!profile) return null; // layout redirects
@@ -32,6 +44,7 @@ export default function HomeScreen() {
   const numbers = getNumbers();
   const learnedLetters = letters.filter((l) => profile.lessons[l.id]).length;
   const learnedNumbers = numbers.filter((n) => profile.lessons[n.id]).length;
+  const stickerCount = getStickers().length;
   const soon = () => router.push('/coming-soon');
 
   return (
@@ -77,10 +90,12 @@ export default function HomeScreen() {
       />
       <HomeEntryCard
         title="Sticker"
-        subtitle="Bộ sưu tập của bé"
+        subtitle={`${profile.stickers.length} / ${stickerCount} sticker`}
+        progress={profile.stickers.length / Math.max(1, stickerCount)}
         accent={colors.pink}
         art={<ArtBlock color={colors.pink} shadow={colors.pinkShadow} icon="star" />}
-        onPress={soon}
+        hasNew={giftWaiting || profile.stickers.some((s) => !s.seen)}
+        onPress={() => router.push(giftWaiting ? NEW_STICKER_HREF : STICKER_ALBUM_HREF)}
       />
     </ScreenContainer>
   );

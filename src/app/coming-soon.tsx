@@ -1,5 +1,5 @@
 /**
- * Placeholder for entries not built yet (stickers P4, parent area P5): mascot + "Sắp có rồi!" + back.
+ * Placeholder for entries not built yet (parent area P5): mascot + "Sắp có rồi!" + back.
  */
 import { StyleSheet, View } from 'react-native';
 

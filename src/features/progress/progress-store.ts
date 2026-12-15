@@ -14,6 +14,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { diag } from '@/features/diagnostics/diag-log';
+import { ackAllCelebrations, ackCelebration, markStickersSeen } from '@/features/rewards/celebration-queue';
 
 import { applyGameResult, type GameResult } from './apply-game-result';
 import { applyLessonResult, type LessonResult } from './apply-lesson-result';
@@ -25,7 +26,14 @@ import {
   wasLastReadEmpty,
 } from './guarded-progress-storage';
 import { normalizeRoot } from './normalize-profile';
-import { createFreshInstallRoot, createProfile, recordConfusion, recordItemAttempt, selectProfile } from './progress-actions';
+import {
+  createFreshInstallRoot,
+  createProfile,
+  recordConfusion,
+  recordItemAttempt,
+  selectProfile,
+  updateActiveProfile,
+} from './progress-actions';
 import { createEmptyRoot } from './progress-defaults';
 import { setHydrationStatus } from './progress-hydration-status';
 import { PROGRESS_STORAGE_KEY, PROGRESS_VERSION, type ProfileProgress, type ProgressRoot } from './progress-types';
@@ -41,6 +49,12 @@ export interface ProgressActions {
   applyLessonResult(result: LessonResult): void;
   /** Add the stars of a finished game (idempotent per `sessionId`). */
   applyGameResult(result: GameResult): void;
+  /** The child has seen the celebration of this sticker (harmless when repeated). */
+  ackCelebration(stickerId: string): void;
+  /** "Nhận tất cả": no sticker waits for its celebration any more. */
+  ackAllCelebrations(): void;
+  /** The child has left the album: no sticker is "new" any more. */
+  markStickersSeen(): void;
   /** Replace all data (recovery / restore). Clears read-only. */
   replaceAll(root: ProgressRoot): void;
 }
@@ -110,6 +124,9 @@ export const useProgressStore = create<ProgressState>()(
         recordConfusion: (target, picked) => apply((r) => recordConfusion(r, target, picked)),
         applyLessonResult: (result) => apply((r) => applyLessonResult(r, result)),
         applyGameResult: (result) => apply((r) => applyGameResult(r, result)),
+        ackCelebration: (id) => apply((r) => updateActiveProfile(r, (p) => ackCelebration(p, id))),
+        ackAllCelebrations: () => apply((r) => updateActiveProfile(r, ackAllCelebrations)),
+        markStickersSeen: () => apply((r) => updateActiveProfile(r, markStickersSeen)),
         replaceAll: (root) => {
           setStorageReadOnly(false);
           set(sanitizeProgress(normalizeRoot(root)));

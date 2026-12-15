@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { NewDot } from '@/design-system/components/new-dot';
 import { PressScalePressable } from '@/design-system/components/press-scale-pressable';
 import { colors, radius, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
@@ -14,14 +15,16 @@ export interface HomeEntryCardProps {
   subtitle: string;
   art: ReactNode;
   accent: string;
-  /** 0..1 — omitted for entries without progress (games, stickers). */
+  /** 0..1 — omitted for entries without progress (games). */
   progress?: number;
+  /** Something new behind this card: dot in the corner. */
+  hasNew?: boolean;
   onPress: () => void;
 }
 
-export function HomeEntryCard({ title, subtitle, art, accent, progress, onPress }: HomeEntryCardProps) {
+export function HomeEntryCard({ title, subtitle, art, accent, progress, hasNew, onPress }: HomeEntryCardProps) {
   return (
-    <PressScalePressable onPress={onPress} accessibilityLabel={title} style={styles.card}>
+    <PressScalePressable onPress={onPress} accessibilityLabel={hasNew ? `${title}, có mới` : title} style={styles.card}>
       <View style={styles.art}>{art}</View>
       <View style={styles.text}>
         <AppText variant="title" numberOfLines={1}>
@@ -36,6 +39,7 @@ export function HomeEntryCard({ title, subtitle, art, accent, progress, onPress 
           </View>
         ) : null}
       </View>
+      {hasNew ? <NewDot /> : null}
     </PressScalePressable>
   );
 }

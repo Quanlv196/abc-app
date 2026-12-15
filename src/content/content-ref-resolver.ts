@@ -1,21 +1,28 @@
 /**
  * Resolve content references (strings used in games.json / feedback.json) to audio clips.
- * Scope grows per phase — supported so far (screens 01–09):
+ * Scope grows per phase — supported so far (screens 01–09, 13):
  *   prompts.<key>        → games.json prompts (welcome, letter-is, count-together…)
  *   sfx.<key>            → feedback.json sfx (tap…)
  *   item.audio           → current item's own audio (letter sound / number word)
  *   item.example.audio   → current letter's example word audio
- *   feedback.voices.<id> → feedback.json voice by id ("lesson.hoan-thanh", "lesson.ba-sao")
+ *   sticker.nameAudio    → current sticker's name
+ *   lesson.* / sticker.* / milestone.* → feedback.json voice by id ("lesson.ba-sao"), as
+ *                          written in `celebrateVoice` and the `stickerUnlock` sequence
  * Unknown refs resolve to `undefined` and are logged to diagnostics (never throw).
  */
 import { diag } from '@/features/diagnostics/diag-log';
 
 import { getFeedback, getPrompt } from './content-loader';
 import type { AudioClip, LearningItem } from './content-types';
+import type { StickerDef } from './rewards-content-types';
 
 export interface RefContext {
   item?: LearningItem;
+  sticker?: StickerDef;
 }
+
+/** First part of the voice ids that content uses as refs. */
+const VOICE_SCOPES = ['sticker', 'milestone', 'lesson'];
 
 export type ResolvedClip = Pick<AudioClip, 'file'>;
 
@@ -47,7 +54,8 @@ export function resolveAudioRef(ref: string, context: RefContext = {}): Resolved
   if (scope === 'prompts') clip = getPrompt(key);
   else if (scope === 'sfx') clip = getFeedback().sfx[key];
   else if (scope === 'item') clip = resolveItemRef(key, context.item);
-  else if (ref.startsWith('feedback.voices.')) clip = resolveFeedbackVoice(ref.slice('feedback.voices.'.length));
+  else if (ref === 'sticker.nameAudio') clip = context.sticker?.nameAudio;
+  else if (VOICE_SCOPES.includes(scope)) clip = resolveFeedbackVoice(ref);
   if (!clip) diag('unresolved audio ref', ref);
   return clip;
 }

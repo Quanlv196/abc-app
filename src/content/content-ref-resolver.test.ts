@@ -1,5 +1,5 @@
 import { assetRegistry } from './asset-registry.generated';
-import { getChoiceGames, getFeedback, getLetter, getNumber, getTracing } from './content-loader';
+import { getChoiceGames, getFeedback, getLetter, getNumber, getStickers, getTracing } from './content-loader';
 import { resolveAudioRef, resolveAudioRefs } from './content-ref-resolver';
 
 const P1_PROMPTS = ['welcome', 'who-is-learning', 'home-question', 'letter-is', 'number-is', 'tap-speaker', 'count-together'];
@@ -50,10 +50,24 @@ describe('content ref resolver (screens 01–09)', () => {
     const starVoices = getFeedback().sets.lessonDone!.starVoices!;
     expect(Object.keys(starVoices)).toEqual(['1', '2', '3']);
     ['lesson.hoan-thanh', ...Object.values(starVoices)].forEach((id) => {
-      expect(assetRegistry[resolveAudioRef(`feedback.voices.${id}`)!.file]).toBeDefined();
+      expect(assetRegistry[resolveAudioRef(id)!.file]).toBeDefined();
     });
-    expect(resolveAudioRef('feedback.voices.lesson.ba-sao')?.file).toBe('assets/audio/feedback/ba-sao.mp3');
-    expect(resolveAudioRef('feedback.voices.lesson.khong-co')).toBeUndefined();
+    expect(resolveAudioRef('lesson.ba-sao')?.file).toBe('assets/audio/feedback/ba-sao.mp3');
+    expect(resolveAudioRef('lesson.khong-co')).toBeUndefined();
+  });
+
+  it('resolves the whole unlock sequence and the milestone voice of every sticker (screen 13)', () => {
+    const { sequence, sfx } = getFeedback().sets.stickerUnlock!;
+    expect(sequence).toHaveLength(3);
+    for (const sticker of getStickers()) {
+      const { celebrateVoice } = sticker.unlock;
+      const refs = [...sequence!, ...sfx!.map((key) => `sfx.${key}`), ...(celebrateVoice ? [celebrateVoice] : [])];
+      const clips = resolveAudioRefs(refs, { sticker });
+      expect(clips).toHaveLength(refs.length);
+      expect(clips).toContain(sticker.nameAudio);
+      clips.forEach((clip) => expect(assetRegistry[clip.file]).toBeDefined());
+    }
+    expect(resolveAudioRef('sticker.nameAudio')).toBeUndefined(); // no current sticker
   });
 
   it('returns undefined for unknown refs and drops them from sequences', () => {
