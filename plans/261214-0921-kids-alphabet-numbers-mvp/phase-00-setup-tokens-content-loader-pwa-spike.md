@@ -192,6 +192,11 @@ Delete
 - Audio web = Web Audio (`audio-player-service.web.ts`) chọn trong phiên dù spike iPad chưa chạy.
 - Figma snapshot 02–13 chỉ metadata do quota; màn 02–07 của P1 dựa trên snapshot PARTIAL.
 
+## Sync 2026-12-15
+
+- Không có bằng chứng P0 mới. Mục mở giữ nguyên: GO/NO-GO trên iPad, ghi Expo Go version/SDK, token Cloudflare + deploy preview, secret scan + commit đầu, chốt URL production.
+- Ghi nhận: `web-boot.web.ts` xin `storage.persist()` lúc boot (P5). Precache 503 URL / 24,3 MB (build 2026-12-15) vượt mục tiêu 20 MB, xem phase-06.
+
 ## Success Criteria
 - Mọi GO item pass trên PWA preview; `tsc`, lint, `npm test` (integrity) pass.
 - Không file nhạy cảm trong commit đầu (secret scan sạch).

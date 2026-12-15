@@ -1,6 +1,6 @@
 # Nguyên tắc thiết kế (cho bé 3–6 tuổi)
 
-> Cập nhật: 2026-12-15 · Trạng thái: nguyên tắc từ plan, áp dụng cho P1–P4 (code xong, chưa QA iPad). Token màu, font, shadow lấy từ Figma `0:1`; snapshot Figma partial (xem [figma-snapshots/](./figma-snapshots/README.md)).
+> Cập nhật: 2026-12-15 · Trạng thái: nguyên tắc từ plan, áp dụng cho P1–P5 (code xong, chưa QA iPad). Token màu, font, shadow lấy từ Figma `0:1`; snapshot Figma partial (xem [figma-snapshots/](./figma-snapshots/README.md)).
 
 ## 1. Nguyên tắc cốt lõi
 
@@ -57,9 +57,10 @@ Giá trị màu, font và kích thước lấy từ Figma `0:1` qua `src/design-
 
 ## 6. Khu phụ huynh
 
-- Cổng bằng phép cộng 2 chữ số để bé không tự vào được. Không dùng nhấn giữ.
-- Sai thì chờ 30 giây, sau đó 2 phút.
-- Giới hạn thời gian mặc định tắt. Khi bật, hết giờ thì vào màn "Nghỉ thôi".
+- Cổng bằng phép cộng hai chữ số, nhập qua bàn phím số lớn (không có ô text, để iPad không che câu hỏi). Không dùng nhấn giữ. Đây là rào cản cho bé nhỏ, không phải bảo mật.
+- Sai 3 lần thì chờ 30 giây; các lần sai sau, cứ 3 lần lại chờ 2 phút. Thời gian chờ được nhớ qua khi tải lại app.
+- Giới hạn thời gian mặc định tắt, tính chung cho cả iPad. Hết giờ: bài hoặc game đang làm được làm nốt (tối đa 3 phút học), rồi vào "Nghỉ thôi". Phụ huynh có thể thêm 10 hoặc 20 phút cho hôm nay.
+- Sau khi qua cổng, khu phụ huynh mở 5 phút và gia hạn mỗi lần chạm, nên phụ huynh không bị hỏi lại liên tục khi đang chỉnh.
 
 ## 7. Nội dung hình ảnh
 

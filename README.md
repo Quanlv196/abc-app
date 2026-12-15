@@ -13,8 +13,9 @@ Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-ki
 | P2 Tô chữ/số (06), màn 09, sao lưu tối thiểu (Release 1) | Code xong, chưa deploy, chưa QA iPad |
 | P3 Trò chơi (08): nghe và chọn chữ/số, đếm và chọn | Code xong, chưa deploy, chưa QA iPad |
 | P4 Sticker, streak, màn 12 (bộ sưu tập), 13 (nhận sticker), 09 "Mở quà" | Code xong, chưa deploy, chưa QA iPad, chưa nghe âm thanh thật |
+| P5 Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, "Nghỉ thôi" | Code xong, chưa deploy, chưa test trên iPad, chưa nghe âm thật |
 
-Đã kiểm: jest 33 suite / 508 test pass, `tsc` 0 lỗi, lint 0 error / 9 warning, `build:web:prod` pass, smoke Chrome headless qua `serve:dist` pass (3 game, tap dồn, offline, reload, xuống nền rồi quay lại). Chưa có kết quả trên Safari iPad, chưa có audio thật, chưa deploy P4.
+Đã kiểm (P5): jest 41 suite / 607 test pass, `tsc` 0 lỗi, lint 0 error / 13 warning (12 `require()` trong test, 1 `eslint-disable` thừa ở `asset-registry.generated.ts`), `build:web:prod` pass, smoke Chrome headless qua `serve:dist` 62/62. Chưa có kết quả trên Safari iPad, chưa có audio thật, chưa deploy bản P2–P5.
 Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
 
 ## Tài liệu
@@ -50,7 +51,7 @@ npm ci                   # cài đúng lockfile
 npm run start:lan        # dev server cho Expo Go (ưu tiên --lan, không --tunnel)
 npm run web              # dev web
 npm run typecheck        # tsc --noEmit
-npm run lint             # expo lint (0 error; 9 warning: 8 require() trong test, có chủ ý; 1 eslint-disable thừa ở asset-registry.generated.ts)
+npm run lint             # expo lint (0 error; 13 warning: 12 require() trong test, có chủ ý; 1 eslint-disable thừa ở asset-registry.generated.ts)
 npm test                 # jest (jest-expo), quét src/**/*.test.ts(x)
 npm run content:import   # giải nén data-source/abc-app-data-v1.3.0.zip → content/ (kiểm sha256, chống zip-slip)
 npm run content:registry # sinh src/content/asset-registry.generated.ts (chạy sau khi đổi content/ hoặc assets/audio)
@@ -76,7 +77,8 @@ Firewall Windows (Expo Go qua LAN): rule profile Private, chỉ mở TCP 8081.
 
 - Thêm `?debug=1` vào URL → badge **DBG** góc phải dưới: BUILD_ID, Cache Storage, dung lượng, trạng thái SW, log 200 dòng
   (lỗi JS, CSP violation, SW lifecycle, audio). Log lưu ở `localStorage['abc-diag']`.
-- Không bao giờ hiện cho bé nếu không có `?debug=1`.
+- Trong khu phụ huynh (màn 11, khối **Ứng dụng**): chạm dòng "Phiên bản …" 5 lần để bật overlay. Chỉ nằm trong bộ nhớ: tải lại app là tắt.
+- Không hiện cho bé nếu không có `?debug=1` hoặc lần chạm đó.
 
 ## Checklist QA iPad (GO/NO-GO, từ spike P0)
 
@@ -93,5 +95,7 @@ Route spike `/dev/spike` đã xóa ở P2, nên kiểm lại trên màn thật: 
 | Máy bay → đóng hẳn → mở lại từ icon: canvas + audio chạy | _chờ iPad_ |
 | 0 vi phạm CSP; `curl -I` đủ headers; precache `.html` 200 không 308 | Headless Chrome qua `serve:dist`: OK — _chờ Safari + CF_ |
 | Deploy bản 2 → chỉ áp khi gọi `applyUpdateIfSafe()` | _chờ iPad_ |
+| Khu phụ huynh (P5): cổng phép cộng, sai 3 lần thì chờ 30 s; báo cáo đúng bé; "Thêm 10 phút" và "Nghỉ thôi" | _chờ iPad_ |
+| P5: "Sao chép tiến độ" rồi dán lại (khôi phục); "Tải lại dữ liệu offline" giữ mạng tới khi hiện lại "Sẵn sàng offline ✓" | _chờ iPad_ |
 
 **Impl audio thắng:** _chờ kết quả_ → quyết định `audio-player-service.web.ts` ở P1.

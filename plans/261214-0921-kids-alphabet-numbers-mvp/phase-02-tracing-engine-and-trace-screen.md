@@ -112,7 +112,7 @@ Delete
 - [x] use-trace-lesson (rounds, idle, hint, feedback, sessionId) — `use-trace-lesson.ts`, `trace-lesson-session.ts`; smoke pass
 - [x] Màn 06 + 09 cơ bản, nối từ 05/07 — `trace/[id].tsx`, `lesson-complete.tsx`; nút Tô ở `letters/[id].tsx`, `numbers/[id].tsx`
 - [x] Soát 7 chữ có dấu, xóa spike — smoke Chrome 7 chữ × 2 kiểu pass; đã đối chiếu ảnh chụp với `preview-strokes.png` bằng mắt, khớp; đã xóa `src/app/dev/spike.tsx`, `src/dev-spike/` (staged)
-- [x] **Sao lưu tối thiểu trước Release 1** (~2h) — `progress-backup.ts` (+test), `src/app/backup.tsx`, mở bằng 5 chạm mascot (`index.tsx`, user duyệt). Còn mở → P5 <!-- Updated: Validation Session 1 - backup sớm -->: `src/features/progress/progress-backup.ts` (`exportProgressJson()` / `importProgressJson(text)`: parse → version ≤ hiện tại → `normalizeProfile` + `sanitizeProgress` → thay store) + màn ẩn `src/app/backup.tsx` (mở bằng chạm 5 lần vào logo màn 01): nút "Sao chép tiến độ" (Clipboard/`navigator.share`) + ô dán "Khôi phục" có xác nhận; jest test round-trip + JSON hỏng. P5 dời UI này vào khu phụ huynh (tái dùng module).
+- [x] **Sao lưu tối thiểu trước Release 1** (~2h) — `progress-backup.ts` (+test), `src/app/backup.tsx`, mở bằng 5 chạm mascot (`index.tsx`, user duyệt). Còn mở → P5 <!-- Updated: Validation Session 1 - backup sớm -->: `src/features/progress/progress-backup.ts` (`exportProgressJson()` / `importProgressJson(text)`: parse → version ≤ hiện tại → `normalizeProfile` + `sanitizeProgress` → thay store) + màn ẩn `src/app/backup.tsx` (mở bằng chạm 5 lần vào logo màn 01): nút "Sao chép tiến độ" (Clipboard/`navigator.share`) + ô dán "Khôi phục" có xác nhận; jest test round-trip + JSON hỏng. P5 dời UI này vào khu phụ huynh (tái dùng module). **P5 xong**: UI ở màn 11, `src/app/backup.tsx` đã xóa.
 - [x] deployment-guide (release/rollback, cách sao lưu) — `docs/deployment-guide.md` mục 7, 12 và hướng dẫn phụ huynh
 - [ ] **Deploy Release 1** (chờ `CLOUDFLARE_API_TOKEN`, user tự làm): `deploy:preview` → QA iPad icon preview (BUILD_ID, offline, tô) → `deploy:prod` → mở icon production. Kiểm URL `/letters` + SW cài được: xem phase-06
 - [ ] Release 1 production (BUILD_ID đúng, mở từ icon)
@@ -137,7 +137,7 @@ Delete
 
 **Dời sang phase sau (đã ghi todo ở phase file tương ứng)**
 - Sfx phát trễ sau `stopAll` → phase-03.
-- `restoreFromJson`/`startOver` báo ok dù chưa ghi disk; `importProgressJson` cần từ chối khi read-only → phase-05.
+- `restoreFromJson`/`startOver` báo ok dù chưa ghi disk; `importProgressJson` cần từ chối khi read-only → phase-05 (đã xử lý ở P5, xem phase-05 Sync).
 - `BARELY_MOVED` = 5, ngón thứ hai gần start dot, URL `/letters` trên `*.pages.dev` → phase-06 (QA iPad).
 
 **Còn chặn Release 1**: token Cloudflare, deploy preview, QA iPad icon.

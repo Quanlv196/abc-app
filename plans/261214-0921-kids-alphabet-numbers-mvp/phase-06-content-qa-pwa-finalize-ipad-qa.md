@@ -84,7 +84,11 @@ Delete
 - [ ] (dời từ P2, QA iPad) Chốt `BARELY_MOVED` = 5 trên iPad thật: palm trôi bao nhiêu; iPadOS có gửi `pointercancel`/touchcancel cho palm không
 - [ ] (dời từ P2, QA iPad) Ngón thứ hai chạm gần start dot không cướp nét đang vẽ (cửa sổ ngắn, không cộng fail)
 - [ ] (dời từ P2, kiểm trên `*.pages.dev`) URL `/letters` (không `/` cuối) trả gì; SW cài được (precache clean URL, không 308). Lỗi → sửa `workbox-config.cjs`. Gating cho Release 1 ở phase-02
-- [ ] Precache hiện 522 URL / 27,2 MB (build 2026-12-15), vượt mục tiêu < 20 MB: giảm dung lượng hoặc chỉnh mục tiêu
+- [ ] Precache hiện 503 URL / 24,3 MB (build P5, 2026-12-15), vượt mục tiêu < 20 MB: giảm dung lượng hoặc chỉnh mục tiêu
+- [ ] (dời từ P5, QA iPad) Vuốt forward từ "Chọn bé" sau khi thoát khu phụ huynh có mở lại báo cáo không (M4)
+- [ ] (dời từ P5, QA iPad) "Tải lại dữ liệu offline": app mở được khi mất mạng giữa chừng; reload khi còn tiến độ chưa ghi không mất dữ liệu (H1, H2)
+- [ ] (dời từ P5) Chốt ngữ nghĩa `extendToday` khi chưa vượt giới hạn (cộng phần còn lại hay tính từ bây giờ) + test
+- [x] (dời từ P5, docs) `deployment-guide.md` mục sao lưu: bỏ "chạm mascot 5 lần", dẫn về màn 11; sửa ref `backup.tsx`/`features/backup/` ở `system-architecture.md`, `codebase-summary.md`. Phải xong trước release
 
 ## Success Criteria
 - Mọi tests, `tsc`, lint pass; checklist QA 100%; 40 mục học chạy offline.

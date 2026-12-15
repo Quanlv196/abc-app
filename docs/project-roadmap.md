@@ -11,7 +11,7 @@
 | 2 | Trace engine, màn 06, màn 09 cơ bản, sao lưu tối thiểu → **Release 1** | **Code xong — chưa deploy, chưa QA iPad** | 38h | [phase-02](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-02-tracing-engine-and-trace-screen.md) |
 | 3 | Trò chơi và question generator | **Code xong — chưa deploy, chưa QA iPad** | 16h | [phase-03](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-03-games-and-question-generator.md) |
 | 4 | Sticker, streak, màn 12, 13 | **Code xong — chưa deploy, chưa QA iPad** | 14h | [phase-04](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-04-rewards-stars-and-stickers.md) |
-| 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian | Chưa bắt đầu | 18h | [phase-05](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-05-profiles-parent-gate-report-time-limit.md) |
+| 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian, Nghỉ thôi | **Code xong — chưa deploy, chưa QA iPad** | 18h | [phase-05](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-05-profiles-parent-gate-report-time-limit.md) |
 | 6 | Content QA, QA iPad cuối, hoàn thiện docs | Chưa bắt đầu | 22h | [phase-06](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-06-content-qa-pwa-finalize-ipad-qa.md) |
 | — | Contingency 15% (gồm SDK-bump Expo Go 6–8h) | — | 25h | — |
 
@@ -50,7 +50,7 @@
 - [x] Feedback: sfx + voice `random_no_repeat`, trễ 250 ms.
 - [x] Progress store v1: hydrate an toàn, backup raw, read-only, recovery, timeout 3 s, golden fixture.
 - [x] Standalone guard (web chỉ chạy từ icon).
-- [x] Màn 01, 02, 03, 04, 05, 07, bản đồ số, `/coming-soon`.
+- [x] Màn 01, 02, 03, 04, 05, 07, bản đồ số. (`/coming-soon` đã gỡ ở P5.)
 - [x] Review lần 1 (H1–H3, M1–M7) đã xử lý; re-review: 0 Critical, 0 High (các Medium còn mở đã thấy xử lý trong code).
 - [x] Smoke headless Chrome: 38/38 check.
 
@@ -59,7 +59,7 @@
 - [ ] QA iPad Safari (PWA từ icon): audio thật, unlock sau nền/idle, standalone dương tính, lần chạm đầu có tiếng.
 - [ ] Test H1 tích hợp hook + router (push A→B, intro B không bị cancel).
 - [ ] Log `cancelled` cho `playVoice` để kiểm tự động ca voice không bị hủy ngay.
-- [ ] `replaceAll` chờ persist xong (quota đầy không báo thành công giả).
+- [~] `replaceAll` chờ persist xong: khôi phục, bắt đầu lại và sao lưu đã dùng `replaceAllSaved` (P5). Fresh install và `replaceAll` của store vẫn không chờ.
 - [ ] Đưa smoke sang E2E tự động (hiện là script ngoài repo).
 - [ ] Đối chiếu số test: báo cáo retest 67, lúc cập nhật docs 72.
 
@@ -70,7 +70,7 @@
 - [x] Tracing engine: evaluator, session, primary-pointer, idle prompter; canvas Skia (native và web host).
 - [x] Màn 06 `/trace/[id]`, màn 09 `/lesson-complete`.
 - [x] Ghi kết quả bài (`applyLessonResult`, idempotent) và bảng sao dùng chung.
-- [x] Sao lưu tối thiểu (`/backup`); khôi phục có raw backup và rollback khi ghi lỗi; banner `writeFailed`.
+- [x] Sao lưu tối thiểu (màn ẩn `/backup`, đã gỡ ở P5 và chuyển vào khu phụ huynh); khôi phục có raw backup và rollback khi ghi lỗi; banner `writeFailed`.
 - [x] Sửa precache `letters/`, `numbers/` (SW install, offline từ P1).
 - [x] Xóa spike (`src/app/dev/`, `src/dev-spike/`).
 - [x] Kiểm: jest 423 pass, tsc 0 lỗi, `build:web:prod` pass, smoke Chrome pass.
@@ -120,9 +120,32 @@
 - [ ] QA iPad Safari: cảm giác nhận quà, chấm mới, animation, âm mở sticker, tên sticker đọc đúng.
 - [ ] Nghe và thay 12 file audio tên và khen sticker (cùng việc của P6).
 - [x] Xác nhận nút DEV không có trong bản `build:web:prod`.
-- [ ] Gỡ 1 `eslint-disable` thừa ở `asset-registry.generated.ts` (warning thứ 9).
+- [ ] Gỡ 1 `eslint-disable` thừa ở `asset-registry.generated.ts` (vẫn còn ở P5, trong 13 warning).
 - [ ] Deploy preview cùng bản P2–P4 (chờ token Cloudflare).
 - [ ] Backlog: `bonusSticker`, `nextStickerHint` (không đọc trong code).
+
+## Phase 5: đã làm và còn lại
+
+**Đã làm (code xong, chưa deploy, chưa QA iPad)**
+
+- [x] Cổng `/parent/gate` (10): phép cộng 2 chữ số, bàn phím số, cooldown 30 s rồi 2 phút (lưu trong tiến độ), `next` chỉ nhận 3 giá trị.
+- [x] Phiên phụ huynh 5 phút trong bộ nhớ, gia hạn khi chạm; kết thúc khi vào khu bé, `/rest`, `/profiles`.
+- [x] Báo cáo `/parent/report` (11): tiến độ theo bé, thời gian tuần, cặp hay nhầm, cài đặt (giới hạn, âm hiệu ứng), quản lý bé, sao lưu, trạng thái app.
+- [x] Giới hạn thời gian theo thiết bị (đếm trong `(child)/_layout`), grace 180 s cho bài/game đang làm, màn "Nghỉ thôi" `/rest`, thêm 10/20 phút.
+- [x] Sao lưu: "Sao chép tiến độ" (clipboard, share sheet, ô text dự phòng); khôi phục bằng dán JSON có xác nhận; `replaceAllSaved` giữ màn khi ghi lỗi.
+- [x] PWA: "Sẵn sàng offline ✓", "Tải lại dữ liệu offline" (giữ cache); `storage.persist` khi boot; `savePendingProgress` trước khi tải lại.
+- [x] Gỡ `/backup` (màn ẩn, chạm mascot 5 lần) và `/coming-soon`.
+- [x] Overlay debug bật bằng 5 lần chạm dòng phiên bản trong màn 11 (trong bộ nhớ).
+- [x] Kiểm: jest 41 suite / 607 test pass; `tsc` 0 lỗi; lint 0 error / 13 warning; `build:web:prod` pass; smoke Chrome headless 62/62.
+
+**Còn lại**
+
+- [ ] QA iPad Safari: cổng (cooldown, bàn phím), sao chép và dán khôi phục (clipboard và share sheet), "Tải lại dữ liệu offline" (giữ mạng tới khi hiện lại ✓).
+- [ ] QA iPad: giới hạn thời gian, "Nghỉ thôi", và phiên phụ huynh khi app xuống nền rồi quay lại.
+- [ ] Nghe âm thật: "Nghỉ thôi" (bedtime) và khen; chưa có kết quả.
+- [ ] Đo lại precache sau P5 (số URL và dung lượng chưa đo; lần đo gần nhất là sau P4).
+- [ ] Chụp lại Figma 10, 11 khi có quota; đối chiếu khối "Các bé", "Sao lưu", "Ứng dụng".
+- [ ] Deploy preview cùng bản P2–P5 (chờ token Cloudflare).
 
 ## Milestones
 
@@ -151,7 +174,7 @@
 
 | Mục | Ảnh hưởng | Cách gỡ |
 |---|---|---|
-| Test iPad chưa có kết quả | Chặn M0, QA P1 | User test theo checklist GO |
+| Test iPad chưa có kết quả | Chặn M0, QA P1; QA P2–P5 cũng chờ | User test theo checklist GO và checklist P5 trong [README](../README.md) |
 | Token Cloudflare chưa có | Chặn deploy preview | User cấp token (scoped Pages:Edit) qua env phiên |
 | Figma MCP hết quota (Starter) | Snapshot màn 02–13 thiếu màu/font/variant | Nâng plan hoặc đợi reset quota; hoặc user xác nhận giá trị |
 | Expo Go chưa ghi version | Chỉ ảnh hưởng dev | Ghi README sau khi cài |
@@ -167,3 +190,4 @@
 | 2026-12-15 | P2 code xong (chưa deploy, chưa QA iPad); sửa precache `letters/`, `numbers/`; xóa spike |
 | 2026-12-15 | P3 code xong (trò chơi 08, hub `/games`; chưa deploy, chưa QA iPad) |
 | 2026-12-15 | P4 code xong (sticker, streak, màn 12–13, "Mở quà" ở 09; chưa deploy, chưa QA iPad) |
+| 2026-12-15 | P5 code xong (khu phụ huynh, giới hạn thời gian, Nghỉ thôi; gỡ `/backup`, `/coming-soon`; chưa deploy, chưa QA iPad) |

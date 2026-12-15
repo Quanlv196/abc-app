@@ -126,6 +126,10 @@ Modify
 - Reload giữa ván = ván mới, sai về 0 (tester xác nhận đúng luồng). Chấp nhận?
 - Dọn `games.json`: `starsPerRound`, `distractors` không còn code dùng.
 
+**Cập nhật 2026-12-15 (P5)**
+- Báo cáo P5 đọc `confusions` (`topConfusedPairs`: gộp hai chiều, ≥ 2 lần, top 3, gồm cả game đếm). Chưa kiểm trên iPad.
+- Câu hỏi mở ở trên vẫn mở, chưa có bằng chứng mới.
+
 ## Success Criteria
 - Tests pass như trên; sai không âm gắt; `confusions` ghi đúng cặp thực tế.
 - Game kết thúc 1–3 sao, cộng đúng 1 lần dù tap dồn.

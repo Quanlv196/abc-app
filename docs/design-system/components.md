@@ -8,13 +8,13 @@ Component dùng chung cho màn học. Quy tắc: component chỉ nhận props c�
 
 | Component | File | Props chính | Dùng ở | Ghi chú |
 |---|---|---|---|---|
-| `AppButton` | `components/app-button.tsx` | `label`, `onPress`, `swatch?`, `icon?`, `silent?` | 01, 02, 04, 05, 07 | Nút pill, `minWidth` 280 × 72, bóng đặc 6 |
-| `IconButton` | `components/icon-button.tsx` | `icon`, `onPress`, `accessibilityLabel`, `size?` (mặc định 64) | 02, 03 (nút phụ huynh), 04/05/07 | Nút tròn, icon từ `AppIcon` |
+| `AppButton` | `components/app-button.tsx` | `label`, `onPress`, `swatch?`, `icon?`, `silent?` | 01, 02, 04, 05, 07, panel thêm giờ, 11 (Sao chép tiến độ) | Nút pill, `minWidth` 280 × 72, bóng đặc 6 |
+| `IconButton` | `components/icon-button.tsx` | `icon`, `onPress`, `accessibilityLabel`, `size?` (mặc định 64) | 02, 03, `/rest` (nút phụ huynh), 04/05/07 | Nút tròn, icon từ `AppIcon` |
 | `StarCounter` | `components/star-counter.tsx` | `stars?` | Header 04/05/07; màn 02, 03 | Pill hiển thị sao |
 | `ScreenContainer` | `components/screen-container.tsx` | `children`, `footer?`, `background?`, `decorated?` (true) | Mọi màn | Nền cream, decor, `ScrollView`, cột max 600, footer ghim dưới |
-| `ScreenHeader` | `components/screen-header.tsx` | `title`, `right?` (mặc định `StarCounter`) | 04, 05, 07, 12 | Back + tiêu đề + `right`. Màn 12 đặt số `x/35` vào `right`. Thiếu history thì về `/home` |
+| `ScreenHeader` | `components/screen-header.tsx` | `title`, `right?` (mặc định `StarCounter`) | 04, 05, 07, 10, 11, 12 | Back + tiêu đề + `right`. Màn 12 đặt số `x/35` vào `right`. Thiếu history thì về `/home` |
 | `SpeakerButton` | `components/speaker-button.tsx` | `onPress`, `size?` (96) | 05, 07 (qua `ItemGlyphCard`) | Nút loa đọc lại |
-| `ContentImage` | `components/content-image.tsx` | `path`, `size`, `style?`, `accessibilityLabel?` | 01, 02, 03, 05, `/coming-soon`, màn recovery | Ảnh theo path nội dung qua registry. Path lạ: log `diag`, không crash |
+| `ContentImage` | `components/content-image.tsx` | `path`, `size`, `style?`, `accessibilityLabel?` | 01, 02, 03, 05, 09, `/rest`, panel thêm giờ, màn recovery | Ảnh theo path nội dung qua registry. Path lạ: log `diag`, không crash |
 | `ProfileAvatar` | `components/profile-avatar.tsx` | `name`, `color`, `size?` (96) | 03 | Vòng màu và chữ cái đầu tên |
 | `AppIcon` | `components/app-icon.tsx` | `name`, `size?` (32), `color?` | Nút, header | Icon vector: `back`, `home`, `sound`, `star`, `lock`, `parent`, `pencil`, `plus`, `play`, `check` |
 | `PressScalePressable` | `components/press-scale-pressable.tsx` | `onPress?`, `style?`, `accessibilityLabel`, `disabled?`, `silent?`, `children` | Thẻ 02, ô chữ 05, ô map | Pressable animated (scale), vùng chạm = vùng nhìn thấy |
@@ -53,7 +53,11 @@ Ngoài bảng:
 | `HighlightedWord` | `features/learning-item/highlighted-word.tsx` | Tô sáng ký tự theo chỉ số trong một từ (05) |
 | `StandaloneGuard`, `OpenFromHomeScreenScreen` | `features/pwa/` | Chặn chạy ngoài icon Màn hình chính |
 | `HydrationGate`, `ProgressRecoveryScreen` | `features/progress/` | Chặn khi tiến độ chưa đọc xong hoặc lỗi |
-| `DiagOverlay` | `features/diagnostics/diag-overlay.tsx` | Chỉ với `?debug=1` |
+| `AnswerInputPad` | `features/parent-gate/answer-input-pad.tsx` | Bàn phím số của cổng (10): 1–9, Xóa, 0, OK. Không có ô text, để iPad không che câu hỏi |
+| `ExtendTimePanel` | `features/parent-gate/extend-time-panel.tsx` | "Cho bé học thêm?" (10 hoặc 20 phút), mở khi qua cổng từ "Nghỉ thôi" |
+| `ReportCard`, `CompactButton`, `OptionChips` | `features/parent-report/` | Khung, nút nhỏ (`PressScalePressable`) và chọn một trong nhiều của màn 11 |
+| `ProgressOverview`, `WeekUsageCard`, `SettingsSection`, `ProfileManager`, `BackupPanel`, `DeviceStatusCard` | `features/parent-report/` | Các khối của màn 11, mô tả ở [system-architecture mục 16.5](../system-architecture.md#165-màn-11-báo-cáo) |
+| `DiagOverlay` | `features/diagnostics/diag-overlay.tsx` | Với `?debug=1` hoặc 5 lần chạm phiên bản trong màn 11 |
 
 ## 4. Thêm component mới
 

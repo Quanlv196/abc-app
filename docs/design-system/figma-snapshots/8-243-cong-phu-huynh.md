@@ -17,3 +17,9 @@
 
 ## Tương tác (suy luận)
 - Nhập đúng → màn 11. Sai → reset (chưa có spec).
+
+## Triển khai (code P5, chưa QA iPad)
+
+- Ô trả lời không có text field: chỉ bàn phím 1–9, Xóa, 0, OK (bàn phím iPad sẽ che câu hỏi). Tối đa 3 chữ số.
+- Đề: hai số 12–89, số tròn chục được +1 (không có "20 + 30").
+- Sai: đề mới, câu hỏi rung ngang. Mỗi 3 lần sai thì chờ 30 s, các lần sau 2 phút (`gate-cooldown.ts`).

@@ -1,6 +1,6 @@
 # Hướng dẫn build và deploy
 
-> Cập nhật: 2026-12-15 · Trạng thái: build, serve, tunnel, deploy scripts đã có. Release 1 (Phase 2) code xong, chưa deploy lần nào (chờ token Cloudflare, QA iPad). Quy trình: [mục 12](#12-release-1-phase-2-quy-trình).
+> Cập nhật: 2026-12-15 · Trạng thái: build, serve, tunnel, deploy scripts đã có. Release 1 (Phase 2) và các phase sau đến P5 code xong, chưa deploy lần nào (chờ token Cloudflare, QA iPad). Quy trình: [mục 12](#12-release-1-phase-2-quy-trình).
 
 ## 1. Môi trường
 
@@ -71,7 +71,7 @@ Trước khi deploy production: QA đủ checklist trên PWA preview, không cò
 
 ### Cập nhật SW cho bé
 
-Bản mới chỉ kích hoạt tại điểm an toàn (Trang chủ, cold start, khu phụ huynh). Không ép bé tải lại giữa bài. Sau deploy production, mở app và vào Trang chủ để SW áp bản mới.
+Bản mới chỉ kích hoạt tại điểm an toàn: màn 01 (lúc mở app, và khi bấm "Bắt đầu") và khu phụ huynh. Không ép bé tải lại giữa bài. Nút "Bắt đầu" và khu phụ huynh chỉ tải lại khi tiến độ đã ghi được vào máy. Sau deploy production, mở app và bấm "Bắt đầu" ở màn 01 (hoặc vào khu phụ huynh) để SW áp bản mới. Trang chủ không còn là điểm an toàn.
 
 ## 6. Kiểm tra sau deploy
 
@@ -118,7 +118,7 @@ Quy tắc khi rollback:
 | Build báo "Cloudflare Pages will not upload these files" | Asset của package npm được xuất vào `assets/node_modules/`, Wrangler không upload thư mục này | Chép asset vào `assets/` rồi import từ `@/assets/` |
 | Chữ sai font hoặc không chạy offline sau deploy | Có URL trả 404, SW không cài được | Mở `?debug=1` xem trạng thái SW; kiểm URL font trả 200 |
 | CSP violation trên iPad | Script hoặc style ngoài whitelist | Xem log `securitypolicyviolation` trên `?debug=1` |
-| SW báo `waiting` mãi | Chưa tới điểm an toàn | Vào Trang chủ hoặc mở khu phụ huynh |
+| SW báo `waiting` mãi | Chưa tới điểm an toàn, hoặc tiến độ chưa ghi được nên app không tải lại | Mở màn 01 rồi bấm "Bắt đầu", hoặc vào khu phụ huynh. Nếu có banner "Chưa lưu được tiến độ mới", xử lý bộ nhớ trước |
 | Deploy báo lỗi token | Thiếu `CLOUDFLARE_API_TOKEN` hoặc thiếu quyền | Đặt lại env phiên; kiểm scope Pages:Edit |
 
 ## 9. Checklist phát hành bản cho bé
@@ -128,16 +128,26 @@ Quy tắc khi rollback:
 - [ ] Đã deploy preview và QA trên icon preview.
 - [ ] `curl -I` đúng header (mục 6).
 - [ ] Không có request bên thứ ba (kiểm bằng `?debug=1` hoặc DevTools trên máy).
-- [ ] Phụ huynh đã sao lưu tiến độ trước khi cập nhật (từ P2 trở đi).
+- [ ] Phụ huynh đã sao chép tiến độ trước khi cập nhật (khu phụ huynh → Sao lưu → Sao chép tiến độ).
 - [ ] Không xóa icon trên iPad khi chưa sao lưu.
 
-## 10. Hướng dẫn phụ huynh (kế hoạch P6)
+## 10. Hướng dẫn phụ huynh
 
 - Cài từ Safari: mở URL production, Chia sẻ → Thêm vào Màn hình chính. Chỉ mở app từ icon.
-- Sao lưu tiến độ (có từ P2): ở màn đầu, chạm mascot 5 lần → **Sao lưu** → **Sao chép tiến độ**. Nếu không copy được, màn hiện ô text để chép tay.
-- Không xóa icon khi chưa sao lưu tiến độ (UI sao lưu đầy đủ ở P5).
+- Vào khu phụ huynh: nút biểu tượng phụ huynh ở Chọn bé (02), Trang chủ (03) hoặc màn "Nghỉ thôi". Trả lời phép cộng hai chữ số để vào. Sai 3 lần thì chờ 30 giây; các lần sai sau, cứ 3 lần lại chờ 2 phút.
+- **Sao lưu**: khu phụ huynh → khối Sao lưu → **Sao chép tiến độ**. Nội dung vào clipboard (hoặc mở share sheet). Nếu không copy được, màn hiện ô text để chép tay. Dán vào Ghi chú hoặc tin nhắn cho chính mình để giữ. Nút chỉ hiện khi đã có bé.
+- **Khôi phục**: khu phụ huynh → "Khôi phục từ bản đã giữ": dán nội dung đã sao chép, app hỏi xác nhận kèm tên các bé trong bản đó. Khôi phục **thay toàn bộ** tiến độ hiện có. Trước khi thay, app giữ dữ liệu cũ thành một bản backup. Bản từ app mới hơn, hoặc bản có bé bị hỏng một phần, bị từ chối và app không đổi gì.
+- **Sẵn sàng offline ✓**: khối Ứng dụng báo app đã tải đủ file để chạy không cần mạng. Nếu còn "Chưa sẵn sàng offline ✗", mở app khi có mạng và đợi.
+- **Tải lại dữ liệu offline**: tải lại bộ file offline, tiến độ giữ nguyên. Giữ mạng và để app mở tới khi dòng "Sẵn sàng offline ✓" hiện lại. Nút không chạy khi có tiến độ chưa ghi được vào máy.
+- **Giới hạn mỗi ngày**: khu phụ huynh → Cài đặt → Giới hạn mỗi ngày (Tắt, 10, 15, 20, 30 phút). Tính chung cho cả iPad. Hết giờ: bài tô hoặc game đang làm được làm nốt, tối đa 3 phút học, rồi màn "Nghỉ thôi" hiện. Ở "Nghỉ thôi", bấm nút phụ huynh để thêm 10 hoặc 20 phút cho hôm nay. Ngày mới thì tự hết giới hạn.
+- Không xóa icon khi chưa sao chép tiến độ. Xóa icon làm mất toàn bộ dữ liệu của bé.
 - Nên bật iOS Guided Access để khóa iPad trong app.
 - Giọng đọc edge-tts chỉ dùng trong gia đình; đổi sang Azure TTS trước khi chia sẻ rộng.
+
+### Mẹo QA giới hạn thời gian
+
+- Mức "1" phút trong Cài đặt chỉ có trên dev server (`__DEV__`). Preview và production không có.
+- Thử "Nghỉ thôi" trên preview: sao chép tiến độ, sửa `state.settings.dailyLimitMinutes` thành `1` trong JSON, khôi phục bản đó, rồi học khoảng một phút.
 
 ## 11. Import gói data mới (kế hoạch P0–P6)
 

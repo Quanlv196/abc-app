@@ -19,3 +19,11 @@
      (tỉ lệ 100px = 15 phút → 10/14/8/15/12/0/9 phút, TB ≈ 9.7 — lệch "TB 11", có thể tính trên ngày có học: 68/6 ≈ 11.3)
 5. Chữ bé hay nhầm (24, 470) 342×110: title (18,16); chip row (18,52): "b – d" 79×47 · "ô – ơ" 80×47 · "u – ư" 82×47 (gap 10, padding 16/6).
 6. Cài đặt (24, 596) 342×200: title "Cài đặt"; hàng "Giới hạn mỗi ngày" / "15 phút" (căn phải, x≤324) y58; line y94; "Nhạc nền" + toggle frame (272,104) 52×30 y108; line y144; "Giọng đọc" / "Miền Bắc" y158.
+
+## Triển khai (code P5, chưa QA iPad)
+
+- Khối "Cài đặt": không có "Nhạc nền" và "Giọng đọc" (app không có nhạc, chỉ một giọng). Thay bằng "Âm hiệu ứng" (switch). Giới hạn: Tắt, 10, 15, 20, 30 phút. Mức 1 phút chỉ có ở dev server.
+- "Thời gian học tuần này": TB chỉ tính các ngày có học. Đường nét đứt là giới hạn (khi bật).
+- "Chữ bé hay nhầm": tối đa 3 cặp, mỗi cặp sai ≥ 2 lần, hai chiều gộp chung.
+- Khối "Các bé", "Sao lưu", "Ứng dụng" không có trong snapshot partial này. Đối chiếu lại khi có quota Figma MCP.
+- Tiêu đề: "Tiến độ của <tên bé>"; vào từ "Chọn bé" thì là "Khu phụ huynh" và không có khối tiến độ.

@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu tối thiểu. Phase 3 code xong: trò chơi 08 và hub `/games`. Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09 (chưa deploy, chưa QA iPad, chưa nghe âm thật). Chưa có: khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu. Phase 3 code xong: trò chơi 08 và hub `/games`. Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09. Phase 5 code xong: khu phụ huynh (cổng, báo cáo, sao lưu, giới hạn thời gian, "Nghỉ thôi"; mục 16). Tất cả chưa deploy, chưa QA iPad, chưa nghe âm thật (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
@@ -43,6 +43,7 @@ App là **static site** (không server, không backend). Bé dùng PWA cài từ
 - [Tô chữ và kết thúc bài (Phase 2)](#13-tô-chữ-và-kết-thúc-bài-phase-2)
 - [Trò chơi (Phase 3)](#14-trò-chơi-phase-3)
 - [Phần thưởng: sticker, streak, màn 12–13 (Phase 4)](#15-phần-thưởng-sticker-streak-màn-1213-phase-4)
+- [Khu phụ huynh và giới hạn thời gian (Phase 5)](#16-khu-phụ-huynh-và-giới-hạn-thời-gian-phase-5)
 - [Standalone guard](#8-standalone-guard)
 - [Typed routes](#typed-routes)
 - [Route](#9-route)
@@ -72,7 +73,7 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 - `manifestTransforms` đổi `index.html` → `/`, `x/index.html` → `x/` (giữ dấu `/`), `/x.html` → `/x`. Cloudflare Pages trả 308 cho `/x.html`, precache không được lưu redirect.
 - Lỗi đã sửa (2026-12-15): regex cũ đổi `letters/index.html` thành `letters` (thiếu `/`). Một URL không phải 200 làm cả SW install thất bại, nên offline không chạy từ P1. Nay precache là `letters/` và `numbers/`. Kiểm trên *.pages.dev: xem [deployment-guide.md](./deployment-guide.md#12-release-1-phase-2-quy-trình).
 - `navigateFallback: '/'`: URL này phải đã có trong precache.
-- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 501 URL, ~24 MB (build 2026-12-15, sau P4); vượt mục tiêu NFR-03 (< 20 MB).
+- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 503 URL, ~24 MB (build 2026-12-15, sau P5); vượt mục tiêu NFR-03 (< 20 MB).
 
 ### 3.2 Cập nhật an toàn
 
@@ -93,7 +94,7 @@ sequenceDiagram
     WB-->>App: location.reload() (chỉ khi isUpdate)
 ```
 
-- Điểm an toàn hiện có: màn 01 (mount khi cold start, và nút "Bắt đầu"). Khu phụ huynh (P5) sẽ thêm.
+- Điểm an toàn: màn 01 (mount khi cold start) và màn 10, đều sau khi `savePendingProgress()` thành công (mục 16.2); nút "Bắt đầu" kiểm `writeFailed`. Trang chủ không gọi `applyUpdateIfSafe`.
 - Chỉ áp dụng **một lần** mỗi page load (`updateApplyAttempted`). Nếu không reload, nút "Bắt đầu" tiếp tục bình thường, không kẹt ở màn 01.
 - **Không** gọi giữa bài học hoặc trò chơi.
 
@@ -266,7 +267,8 @@ hydrate lỗi
 - `replaceAll(root)` (khôi phục/bắt đầu lại): tắt read-only, ghi state, đặt `phase: 'ready'`. Mọi thao tác phá dữ liệu đi qua `ensureRawBackup()` trước.
 - Bắt đầu lại bị từ chối nếu không tạo được backup (vd quota đầy).
 - Lỗi ghi (`setItem` ném lỗi): `writeFailed = true`, diag `progress write failed`, banner ở `HydrationGate`. Lần ghi thành công kế tiếp đặt lại `writeFailed = false`. Bộ nhớ vẫn giữ tiến độ, chỉ đĩa là chưa có.
-- Sao lưu (`importProgressJson`, màn `/backup`): nếu `writeFailed` thì ghi lại trước và chờ (`waitForLastWrite`). Sau đó copy raw backup, `replaceAll`, chờ ghi xong. Ghi lỗi → khôi phục state cũ trong bộ nhớ (rollback) và trả `write-failed`. Copy raw lỗi → trả `backup-failed`, không đổi gì.
+- Khôi phục từ khu phụ huynh (`importProgressJson`, mục 16.5): `savePendingProgress()` trước (ghi lại nếu `writeFailed`, vẫn lỗi → `backup-failed`). Sau đó copy raw backup, `replaceAllSaved`. Ghi lỗi → state, read-only và màn cũ được khôi phục y như trước (rollback) và trả `write-failed`. Copy raw lỗi → trả `backup-failed`, không đổi gì.
+- `replaceAllSaved(root)` dùng cho mọi đường thay toàn bộ có người dùng (khôi phục từ màn recovery, bắt đầu lại, khu phụ huynh). Chỉ đặt `phase: 'ready'` khi ghi thật sự xong; ghi lỗi thì màn recovery còn nguyên.
 
 ### 7.5 Màn recovery
 
@@ -309,19 +311,20 @@ Sau khi thêm hoặc đổi file trong `src/app/`: chạy `npx expo customize ts
 | `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài (`?id=` sau bài tô, `?gameId=` sau game) | Phase 2–4 (code xong; P4: confetti, huy hiệu, nút "Mở quà") |
 | `/stickers` | `src/app/(child)/stickers/index.tsx` | 12 Bộ sưu tập (`22:223`) | Phase 4 (code xong) |
 | `/stickers/new` | `src/app/(child)/stickers/new.tsx` | 13 Nhận sticker mới (`22:345`) | Phase 4 (code xong) |
-| `/backup` | `src/app/backup.tsx` | Sao lưu tiến độ (ẩn, chạm mascot 5 lần ở 01) | Phase 2 (tối thiểu) |
-| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: khu phụ huynh (10–11) | Có |
+| `/rest` | `src/app/rest.tsx` | "Nghỉ thôi" (không có màn Figma) | Phase 5 |
+| `/parent/gate` | `src/app/parent/gate.tsx` | 10 Cổng phụ huynh (`8:243`) | Phase 5 |
+| `/parent/report` | `src/app/parent/report.tsx` | 11 Báo cáo phụ huynh (`8:277`) | Phase 5 |
 
-Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. `/games/*` với `gameId` không phải game nghe/đếm thì `Redirect` về `/games`. `/stickers/new` không còn sticker chờ thì `Redirect` về `/stickers`. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
+Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. Layout này cũng đếm giờ và chuyển sang `/rest` khi hết giờ (mục 16.4). `/rest` và `/parent/*` nằm ngoài `(child)`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. `/games/*` với `gameId` không phải game nghe/đếm thì `Redirect` về `/games`. `/stickers/new` không còn sticker chờ thì `Redirect` về `/stickers`.
 
-Lưu ý: `/coming-soon` không tự claim audio, nên khi push từ màn trong `(child)` thì màn đó blur và release, audio dừng đúng.
+Nút "Khu phụ huynh": ở 02 → `/parent/gate?next=manage`; ở 03 → `?next=report`; ở "Nghỉ thôi" → `?next=extend`. Mục `next` khác ba giá trị trên bị bỏ (`parent-gate-next.ts`).
 
 ## 10. Chẩn đoán (diagnostics)
 
 - `diag-log.ts`: ring buffer 200 dòng, lưu `localStorage['abc-diag']`. Ghi lỗi localStorage bị nuốt, không làm vỡ app.
 - Bắt tự động: `error`, `unhandledrejection`, `console.error`, `console.warn`, `securitypolicyviolation`. Web-boot ghi thêm `visibilitychange` và `pageshow`.
 - Ghi từ app: SW lifecycle (`sw installed`, `sw waiting`, `sw controlling`), audio (`audio refused`, `webaudio unlocked`, `speakRefs failed`), progress (`progress hydrate failed`, `progress hydrate timeout`), standalone guard.
-- `DiagOverlay` chỉ khi `?debug=1`: BUILD_ID, `caches.keys()`, `storage.estimate()`, trạng thái SW. Đọc log qua `useSyncExternalStore`.
+- `DiagOverlay` chỉ khi `?debug=1` hoặc sau 5 lần chạm dòng phiên bản trong khu phụ huynh (trong bộ nhớ, mục 16.5): BUILD_ID, `caches.keys()`, `storage.estimate()`, trạng thái SW. Đọc log qua `useSyncExternalStore`.
 - BUILD_ID = `<git short sha | nogit>-<yyyymmdd>`, đưa vào app qua `EXPO_PUBLIC_BUILD_ID`. Màn 01 hiện dòng `build <id>`.
 - Không log secret, token, hay nội dung tiến độ đầy đủ.
 
@@ -356,8 +359,9 @@ Giới hạn đã biết:
 - Chưa kiểm trên Safari iPad thật: audio, offline, update, mở từ icon, standalone dương tính.
 - Chưa có E2E tự động; smoke test là script ngoài repo (headless Chrome).
 - Web không có UI thread thật (Reanimated chạy JS): giữ tiến độ tô ngoài React state (P2).
-- `replaceAll` không chờ persist xong: quota đầy có thể báo khôi phục thành công trong khi chưa lưu. Riêng đường sao lưu (`importProgressJson`) đã chờ ghi và rollback (mục 7.4).
+- `replaceAll` của store (fresh install trong `onRehydrateStorage`) không chờ persist xong: quota đầy có thể báo tạo mặc định thành công trong khi chưa lưu. Khôi phục, bắt đầu lại và sao lưu đi qua `replaceAllSaved`, chờ ghi và rollback (mục 7.4).
 - Giọng đọc edge-tts không chính thức: chỉ dùng trong gia đình.
+- Khu phụ huynh (P5): chưa QA iPad (cổng, bàn phím, sao chép/dán, share sheet, offline reload, giới hạn thời gian khi chuyển nền). Cổng chỉ là rào cản cho bé nhỏ, không phải bảo mật. Chi tiết: mục 16.
 - Trò chơi (P3): chưa QA iPad (âm đúng/sai, hỏi lại khi quay lại từ nền, công tắc im lặng). Chi tiết: mục 14.
 - Phần thưởng (P4): chưa QA iPad (cảm giác nhận quà, chấm "mới", animation, âm mở sticker); 12 file audio tên và khen sticker chưa có người nghe lại. Chi tiết: mục 15.
 
@@ -404,11 +408,7 @@ Skia và host:
 - `tracing-canvas-host.web.tsx`: render placeholder tới khi client, rồi `WithSkiaWeb` tải `/canvaskit.wasm` (đặt trong `public/`) và mới import `skia/`. Static export không chạm Skia.
 - Màn 06 có `ErrorBoundary`: CanvasKit lỗi → "Thử lại" (web: tải lại trang, vì promise đã reject).
 
-Sao lưu (`src/app/backup.tsx`, `progress-backup.ts`):
-
-- Xuất: `{ state, version }` dạng JSON, cùng định dạng màn recovery nhận. Copy qua `copyOrShareText`; nếu copy thất bại, hiện ô text để chép tay. Dữ liệu không gửi đi đâu.
-- Nhập: xem mục 7.4 (backup raw trước, `replaceAll`, rollback nếu ghi lỗi).
-- Truy cập: màn 01, chạm mascot 5 lần (`BACKUP_TAPS`).
+Sao lưu: không còn màn ẩn `/backup` (đã gỡ ở P5). Module `progress-backup.ts` giữ nguyên; giao diện ở khu phụ huynh, mục 16.5.
 
 ## 14. Trò chơi (Phase 3)
 
@@ -513,3 +513,78 @@ Lưu tiến độ:
 Dev server:
 
 - `features/rewards/dev-reward-actions.tsx` (nút "DEV: …" ở màn 12: +10 sao, xong tất cả chữ/số, 5 ngày liền). Chỉ tải bằng `require` sau `__DEV__` (xem [code-standards.md](./code-standards.md#5-nền-tảng-native-và-web)). Đã kiểm 2026-12-15: bundle của `build:web:prod` không chứa chuỗi "DEV: ".
+
+## 16. Khu phụ huynh và giới hạn thời gian (Phase 5)
+
+Code xong, chưa QA iPad. Màn: `/parent/gate` (10), `/parent/report` (11), `/rest` ("Nghỉ thôi"). Logic: `features/parent-gate/`, `features/parent-report/`, `features/session-timer/`. Schema tiến độ vẫn v1: `parentGate`, `device.extraSeconds`, `settings.sfxEnabled` được `normalizeRoot` điền mặc định khi thiếu.
+
+### 16.1 Phiên phụ huynh
+
+| Việc | Hành vi |
+|---|---|
+| Lưu trữ | `parent-session-store.ts`: zustand trong bộ nhớ, không xuống đĩa. Tải lại app là hết phiên |
+| Mở | `grantParentSession()` khi trả lời đúng cổng |
+| Gia hạn | `renewParentSession()` ở `onTouchStart` của màn 11, chỉ khi phiên còn hiệu lực. Phiên đã hết không sống lại vì một chạm của bé trên iPad đang mở |
+| Hết hạn | 5 phút không chạm. Màn 11 kiểm mỗi 5 s; hết hạn thì `Redirect` về cổng |
+| Kết thúc | `revokeParentSession()` khi một màn của `(child)` được focus, khi `/rest` được focus, và khi `/profiles` được focus lại (quay về từ khu phụ huynh) |
+
+`/parent/gate?next=extend` khi phiên còn hiệu lực thì không hỏi lại: hiện thẳng panel "Cho bé học thêm?".
+
+### 16.2 Cổng
+
+| Mục | Hành vi |
+|---|---|
+| Đề | `createMathChallenge()`: hai số 12–89 (số tròn chục +1 để không đoán được). Đáp án tối đa 3 chữ số |
+| Nhập | `AnswerInputPad`: bàn phím số tự vẽ, không có ô text (bàn phím iPad sẽ che câu hỏi) |
+| Sai | Đề mới, câu hỏi rung ngang. Mỗi 3 lần sai: `cooldownUntil` = 30 s (lần đầu), 2 phút (các lần sau), `gate-cooldown.ts` |
+| Lưu | `root.parentGate` = `{ fails, cooldownUntil }` trong tiến độ: tải lại trang không bỏ được cooldown. Đồng hồ lùi quá 2 phút thì coi như hết, không khóa lâu |
+| Đích | `parseNext`: chỉ `report`, `manage` (từ 02, không có bé), `extend` (từ "Nghỉ thôi") |
+| Đúng | `grantParentSession()`. Với `manage` và `report`: `replace` sang `/parent/report` (`?view=manage` với `manage`). Với `extend`: ở lại màn, hiện panel thêm giờ |
+| Khi màn mở | `savePendingProgress()`; chỉ khi đã ghi được mới `applyUpdateIfSafe()` (mục 16.3) |
+
+### 16.3 Lưu an toàn và tải lại trang
+
+- `savePendingProgress()`: nếu `writeFailed` thì ghi lại từ bộ nhớ và chờ `waitForLastWrite()`. `false` = tiến độ vẫn chỉ nằm trong bộ nhớ, nên **không tải lại trang**. Read-only hoặc không lỗi ghi thì trả `true`.
+- Mọi chỗ có thể tải lại trang đi qua hàm này: màn 01 lúc mount và cổng (trước khi áp SW), "Tải lại dữ liệu offline", "Thử lại" ở màn 06. Nút "Bắt đầu" ở 01 kiểm `writeFailed` trực tiếp.
+
+### 16.4 Giới hạn thời gian
+
+Đếm trong `(child)/_layout.tsx` (`useChildSessionTimer`) khi có màn con được focus, bé đã chọn và chưa hết giờ:
+
+| Mục | Giá trị |
+|---|---|
+| Đơn vị | Giây học, cộng vào `device.dailySeconds[ngày local]`. Tính cho cả thiết bị, không theo bé |
+| Đếm | Tick 5 s. Khoảng im quá 10 s (trang bị đóng băng) không tính. Ghi mỗi ~15 s, khi app xuống nền, và khi rời `(child)` |
+| Giới hạn | `settings.dailyLimitMinutes` (`null` = tắt, mặc định) cộng `device.extraSeconds[ngày]` |
+| Hết giờ, màn thường | Chuyển sang `/rest` ngay |
+| Hết giờ, đang tô hoặc chơi | Đường `trace/`, `games/`, `lesson-complete`, `stickers/new` được đi tiếp tới khi vượt giới hạn **180 s** học (đo bằng giây học, không dùng timer, nên tải lại trang không làm mất) |
+| Thêm giờ | `extendToday(minutes)` (10 hoặc 20 phút) từ "Nghỉ thôi": cộng từ bây giờ; phần đã vượt không bị trừ |
+| Qua ngày | `useDateKey` kiểm mỗi 30 s và khi app quay lại. `/rest` tự về `/home` khi còn giờ |
+| Âm | `playBedtime` (khi `/rest` được focus và đang nghỉ): "Hết giờ học hôm nay rồi. Mình nghỉ ngơi thôi!" |
+
+`/rest` nằm ngoài `(child)` nên không bị `(child)/_layout` chặn và không tự đếm giờ. Nút phụ huynh ở đó đi `?next=extend`.
+
+### 16.5 Màn 11 (báo cáo)
+
+| Khối | Nguồn | Ghi chú |
+|---|---|---|
+| Chữ cái và số đã học | `progress-overview.tsx` | `lessons[id]` của bé đang chọn. Không hiện khi `?view=manage` |
+| Thời gian học tuần này | `week-usage-card.tsx`, `progress-report.ts` | Cột T2–CN, vạch giới hạn khi có. "TB" tính trên ngày có học |
+| Chữ và số bé hay nhầm | `topConfusedPairs` | Tối đa 3 cặp, mỗi cặp ≥ 2 lần sai (hai chiều gộp chung) |
+| Cài đặt | `settings-section.tsx` | Giới hạn: Tắt, 10, 15, 20, 30 phút (mức 1 chỉ có khi `__DEV__`). Âm hiệu ứng: `sfxEnabled`, mọi sfx đi qua `feedback-player.ts` nên chặn được cả âm tap |
+| Các bé | `profile-manager.tsx` | Thêm (tối đa 3, tên tối đa 16 ký tự), độ khó tô Thường/Dễ, xóa có xác nhận |
+| Sao lưu | `backup-panel.tsx`, `progress-backup.ts` | Xem bên dưới |
+| Ứng dụng | `device-status-card.tsx` | Xem bên dưới |
+
+Sao lưu:
+
+- Xuất: `exportProgressJson(now)` ra `{ state, version }`, cùng định dạng màn recovery nhận. `copyOrShareText`: clipboard trước; nếu không có hoặc trình duyệt từ chối thì share sheet; nếu cả hai lỗi thì hiện ô text để chép tay. `lastBackupAt` chỉ ghi khi copy thành công. Không gửi đi đâu. Nút không hiện khi không có bé.
+- Nhập ("Khôi phục từ bản đã giữ", `ProgressRecoveryPasteForm` với xác nhận): `importProgressJson` từ chối khi: không đọc được, không phải tiến độ, phiên bản mới hơn, read-only, hoặc bản có bé không đọc được (`damaged-profile`). Nếu hợp lệ: ghi raw hiện tại vào `abc-progress.backup.<ts>`, rồi `replaceAllSaved` (mục 7.4).
+- Dữ liệu từ app mới hơn (`newerVersion`): khối chỉ hiện thông báo cập nhật app, không có sao chép hay khôi phục.
+
+Ứng dụng (web; native không hiện khối tải lại):
+
+- `checkOfflineReady()`: SW đang active và cache có `canvaskit.wasm` cùng giọng "time-up". Kiểm mỗi 5 s, nên dòng "Sẵn sàng offline ✓" tự cập nhật khi tải xong.
+- `requestPersistentStorage()`: chạy một lần khi boot (`web-boot.web.ts`), và kiểm lại ở đây để báo "Trình duyệt đã hứa giữ dữ liệu" hoặc "chưa hứa".
+- "Tải lại dữ liệu offline" (hai bước xác nhận): `savePendingProgress()` → thử `/sw.js` (timeout 8 s; không mạng thì dừng, không đổi gì) → hủy đăng ký SW → `location.assign('/')`. Cache **không** bị xóa: Workbox dùng lại file có sẵn và chỉ tải phần thiếu. Tiến độ nằm ở localStorage nên không bị ảnh hưởng.
+- Phiên bản: 5 lần chạm dòng "Phiên bản …" gọi `toggleDiagOverlay()`. Trạng thái nằm trong bộ nhớ, tải lại app là tắt.

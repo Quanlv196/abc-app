@@ -56,6 +56,8 @@
 | Lưu dữ liệu | Không ghi thẳng `localStorage`/AsyncStorage; đi qua `progress-store` và `guarded-progress-storage` |
 | Thao tác phá dữ liệu (restore, bắt đầu lại, thay toàn bộ) | Gọi `ensureRawBackup()` trước |
 | Thêm id nội dung mới vào tiến độ | `sanitizeProgress` phải biết id đó (`getKnownContentIds`), nếu không sẽ bị bỏ khi hydrate |
+| Đổi tiến độ từ UI (kể cả khu phụ huynh, đồng hồ giờ học) | `useProgressStore.getState().update(reducer)`, reducer thuần trong `progress-actions.ts` hoặc `daily-usage-tracker.ts`. Không `set` thẳng từ component |
+| Tải lại trang (đổi SW, "Tải lại dữ liệu offline") | Gọi `savePendingProgress()` trước. `false` (tiến độ còn trong bộ nhớ, ghi lỗi) thì **không** tải lại |
 
 ## 5. Nền tảng (native và web)
 
@@ -67,6 +69,8 @@
 | Không dùng `require()` động | Metro cần import tĩnh; asset registry được sinh bằng script. Ngoại lệ: code chỉ dev (dưới) |
 | Code chỉ dev: `const X = __DEV__ ? (require('@/…') as typeof import('@/…')).X : null` | Không import ở đầu file. Có `eslint-disable-next-line @typescript-eslint/no-require-imports` ngay trên dòng `require`. Ví dụ: `src/app/(child)/stickers/index.tsx` + `features/rewards/dev-reward-actions.tsx`. Đã kiểm: module không vào bundle prod |
 | Lưu trữ: AsyncStorage (zustand persist), không MMKV | MMKV không có trong Expo Go |
+| Mọi sfx (kể cả tiếng tap) đi qua `feedback-player.ts` (`playSfx`, `playFeedback`, `playTapSfx`). Chỉ đó kiểm `settings.sfxEnabled` | Màn không gọi `audioPlayer.playSfx` trực tiếp; tắt âm hiệu ứng phải tắt mọi sfx |
+| Ô nhập (`TextInput`) có font ≥ 16 px | Safari phóng to khi chữ nhỏ hơn 16 px (`typeScale.parentBody`) |
 
 ## 6. Expo và React Native
 
@@ -101,7 +105,7 @@
 
 | Loại | Công cụ | Phạm vi |
 |---|---|---|
-| Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate/apply-result/backup), tracing (evaluator, session, pointer, rules), sao, streak và luật sticker (rewards), layout bản đồ, ngày local |
+| Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate/apply-result/backup/recovery), tracing (evaluator, session, pointer, rules), sao, streak và luật sticker (rewards), layout bản đồ, ngày local, cổng phụ huynh (phép cộng, cooldown, phiên), giờ học (giới hạn, grace), báo cáo tuần |
 | Integrity dữ liệu | `src/content/content-integrity.test.ts` | Mọi asset trong registry tồn tại; số lượng 29/11/35/137; `confusableWith` và `unlock.lessonId` trỏ đúng |
 | Golden fixture | `src/features/progress/fixtures/progress-v1.json` | Đổi shape tiến độ phải bump version + thêm fixture |
 | Hệ thống | Giả lập CF local + Chrome headless (`serve:dist`) | Header, CSP, 308/404, hydrate, SW |

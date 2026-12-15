@@ -166,6 +166,11 @@ Modify
 - N9, L6, L9 giữ chủ ý: thiếu test tích hợp router; `needsUnlock` giữ theo plan; native dev only.
 - Chưa test trên iPad thật: audio thật, standalone thật, unlock sau idle, chuỗi 04 → 05.
 
+**Cập nhật 2026-12-15** (không chạy lại bằng chứng P1)
+- R2 đã xử lý ở P3 (`screenBound`, `feedback-player.ts`), chưa test iPad.
+- Recovery: `replaceAllSaved` + `parseProgressJson` (validator dùng chung, tên khác plan) dùng chung với P5. Ghi không được → giữ màn recovery; quyết định chờ user xác nhận (phase-05 Sync).
+- Vẫn mở: QA iPad PWA preview, chưa test audio thật, standalone thật, unlock sau idle.
+
 ## Success Criteria
 - Tests pass: loader/validator, resolver, audio token, no-repeat, normalize/sanitize, fixture, hydrate lỗi không tạo profile.
 - Mở URL trong Safari tab → màn "Mở app từ icon"; từ icon → app chạy.

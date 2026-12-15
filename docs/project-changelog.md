@@ -5,6 +5,49 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-15
 
+### Phase 5 — khu phụ huynh, giới hạn thời gian, Nghỉ thôi (code xong; chưa deploy, chưa QA iPad)
+
+#### Added
+- Cổng `/parent/gate` (10): phép cộng hai chữ số, bàn phím số, cooldown 30 s rồi 2 phút (`features/parent-gate/`). Cooldown lưu trong `root.parentGate`.
+- Phiên phụ huynh trong bộ nhớ, 5 phút, gia hạn khi chạm (`parent-session-store.ts`).
+- Báo cáo `/parent/report` (11) (`features/parent-report/`): tiến độ theo bé, thời gian tuần, cặp hay nhầm, cài đặt, quản lý bé, sao lưu/khôi phục, trạng thái app.
+- Giới hạn thời gian theo thiết bị (`features/session-timer/`): đếm trong `(child)/_layout.tsx`, grace 180 s cho bài/game đang làm, màn `/rest` "Nghỉ thôi", thêm 10/20 phút. `device.extraSeconds`, `settings.dailyLimitMinutes`.
+- Âm hiệu ứng bật/tắt (`settings.sfxEnabled`); mọi sfx qua `feedback-player.ts`.
+- PWA: `offline-readiness.ts` ("Sẵn sàng offline ✓", "Tải lại dữ liệu offline"), `storage-persist-status.ts` (xin `storage.persist` khi boot). Mỗi file có bản `.web.ts`.
+- `src/lib/use-now.ts`, `use-multi-tap.ts`, `build-id.ts`.
+- Tests: parent-gate (phép cộng, cooldown, `next`, phiên), session-timer (bộ đếm, giới hạn), parent-report (tuần, cặp), recovery-actions, feedback-player.
+
+#### Changed
+- `(child)/_layout.tsx`: đếm giờ, thu phiên phụ huynh, chuyển sang `/rest` khi hết giờ.
+- Nút "Khu phụ huynh" ở 02 và 03 đi `/parent/gate?next=…` (trước là `/coming-soon`); "Nghỉ thôi" đi `?next=extend`.
+- `progress-recovery-actions.ts`: `replaceAllSaved` (giữ màn recovery khi ghi lỗi, trả state cũ), `savePendingProgress` (chặn tải lại khi tiến độ chỉ còn trong bộ nhớ). Khôi phục và bắt đầu lại đi qua đó.
+- `progress-backup.ts`: `exportProgressJson(backedUpAt)`, `importProgressJson` (raw backup, rollback).
+- `diag-overlay`: bật thêm bằng 5 lần chạm dòng phiên bản trong màn 11 (trong bộ nhớ).
+- Schema tiến độ vẫn v1 (`normalizeRoot` điền mặc định cho field mới).
+
+#### Removed
+- `src/app/backup.tsx` (màn ẩn; vào bằng chạm mascot 5 lần ở 01) và `src/app/coming-soon.tsx`. Sao lưu nay ở màn 11.
+
+#### Decisions
+- Cổng là rào cản cho bé nhỏ, không phải bảo mật.
+- Phiên phụ huynh không lưu xuống đĩa: tải lại app thì phải qua cổng lại.
+- Giới hạn đo bằng giây học, không đo đồng hồ; nên tải lại trang không làm mất hay reset giờ.
+- Nút sao chép không hiện khi chưa có bé (bản rỗng không khôi phục được).
+- Cài đặt không có "Nhạc nền", "Giọng đọc" (app không có nhạc, chỉ một giọng). Mức "1 phút" chỉ có ở dev server để QA "Nghỉ thôi".
+- Không tải lại trang khi tiến độ còn trong bộ nhớ (ghi lỗi).
+
+#### Verified (2026-12-15)
+- `npm test` (jest): 41 suite, 607 test pass.
+- `npm run lint`: 0 error, 13 warning (12 `require()` trong test, 1 eslint-disable thừa ở `asset-registry.generated.ts`).
+- `tsc` 0 lỗi; `build:web:prod` pass; smoke Chrome headless qua `serve:dist` 62/62.
+- Review và test: `plans/reports/code-reviewer-261215-1638-phase-05-review.md`, `plans/reports/tester-261215-1638-phase-05-test-report.md`.
+
+#### Pending
+- QA iPad: cổng, sao chép/dán khôi phục, "Tải lại dữ liệu offline", giới hạn thời gian và "Nghỉ thôi".
+- Nghe âm thật (bedtime, khen).
+- Đo lại precache sau P5.
+- Deploy preview (chờ token Cloudflare).
+
 ### Fixed — lỗi font và mất offline trên bản deploy preview đầu tiên (mức cao)
 - **Triệu chứng:** mọi chữ rơi về font hệ thống; service worker không cài được nên app không chạy offline.
 - **Nguyên nhân:** `wrangler pages deploy` không upload thư mục tên `node_modules`, mà Expo xuất asset của package npm vào `assets/node_modules/`. Font trả 404; 39/531 URL precache trả 404 làm hỏng cả lần cài SW. Server giả lập trước đây không mô phỏng điều này.
