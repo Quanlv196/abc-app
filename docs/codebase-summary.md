@@ -1,6 +1,6 @@
 # Tóm tắt codebase
 
-> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong (tô chữ, màn 09, sao lưu tối thiểu; chưa deploy, chưa QA iPad). `src/` có 122 file (đếm bằng `find`).
+> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong (tô chữ, màn 09, sao lưu tối thiểu; chưa deploy, chưa QA iPad). Phase 3 code xong (trò chơi 08 và hub `/games`; chưa deploy, chưa QA iPad). `src/` có 144 file (đếm bằng `find`).
 
 Tài liệu tổng hợp từ việc đọc source trực tiếp. Chưa sinh `repomix-output.xml` (xem mục 6).
 
@@ -23,7 +23,10 @@ abc-app/
 │   │   │   ├── numbers/index.tsx   # Bản đồ số (`/numbers`)
 │   │   │   ├── numbers/[id].tsx    # 07 Học một số
 │   │   │   ├── trace/[id].tsx      # 06 Tô chữ/số (chữ: thường → hoa; số: ×2)
-│   │   │   └── lesson-complete.tsx # 09 Hoàn thành bài (sao, tiếp theo/bản đồ)
+│   │   │   ├── games/index.tsx     # Hub trò chơi (`/games`, 3 thẻ từ content)
+│   │   │   ├── games/listen-choose.tsx # 08 Nghe và chọn (`?gameId=`)
+│   │   │   ├── games/count-choose.tsx  # 08 Đếm và chọn (`?gameId=`)
+│   │   │   └── lesson-complete.tsx # 09 Hoàn thành bài (`?id=` hoặc `?gameId=`; sao, tiếp/bản đồ hoặc hub)
 │   │   └── backup.tsx              # Sao lưu/khôi phục tiến độ (ẩn: chạm mascot 5 lần ở 01)
 │   ├── content/                    # Lớp nội dung (đọc content/*.json)
 │   │   ├── content-types.ts        # Kiểu: LetterItem, NumberItem, AudioClip, FeedbackContent...
@@ -36,18 +39,19 @@ abc-app/
 │   │   ├── tokens.ts               # Màu, font, radius, shadow, spacing, size (từ Figma 0:1)
 │   │   ├── typography.tsx          # AppText (variant từ typeScale)
 │   │   ├── use-press-feedback.ts   # Tap sfx + haptic (native) khi nhấn
-│   │   └── components/             # 10 component, xem design-system/components.md
+│   │   └── components/             # 11 component (gồm answer-card), xem design-system/components.md
 │   ├── features/                   # Logic theo tính năng (không import route)
 │   │   ├── audio/                  # Audio 2 kênh, unlock, backend native/web
 │   │   ├── feedback/               # playFeedback, chọn voice không lặp
-│   │   ├── progress/               # Store, hydrate, apply-lesson-result, progress-backup, recovery, sanitize, fixture
+│   │   ├── games/                  # Trò chơi 08: sinh câu hỏi, reducer, hook phiên; components/ (khung, lưới đếm, hàng thẻ)
+│   │   ├── progress/               # Store, hydrate, apply-lesson-result, apply-game-result, apply-session-once, progress-backup, recovery, sanitize, fixture
 │   │   ├── pwa/                    # Boot web, SW update, standalone guard
 │   │   ├── learning-map/           # Lưới bản đồ chữ/số, layout ô
 │   │   ├── learning-item/          # Glyph card, từ tô sáng, lưới đếm vật
 │   │   ├── home/                   # HomeEntryCard (4 mục trang chủ)
 │   │   ├── tracing/                # Tô nét: evaluator thuần, session, primary-pointer; skia/ (Skia)
 │   │   ├── rewards/                # star-rules: bảng "số lỗi → sao" (tô và game)
-│   │   ├── navigation/             # Href: route index lồng nhau, /trace, /lesson-complete theo item
+│   │   ├── navigation/             # Href: route index lồng nhau, /trace, /lesson-complete theo item, game-hrefs (`/games/*`)
 │   │   └── diagnostics/            # diag-log (ring buffer), diag-overlay (?debug=1)
 │   └── lib/                        # use-is-client (false lúc hydrate), copy-or-share-text (sao lưu)
 ├── content/                        # JSON nội dung đã import (commit vào repo)
@@ -106,6 +110,13 @@ abc-app/
 | `src/features/tracing/skia/` | Canvas Skia, glyph path, hoạt ảnh bàn tay gợi ý | Chỉ import qua `tracing-canvas-host*.tsx` |
 | `src/features/rewards/star-rules.ts` | `starsFromRule(mistakes, rule)` | Bảng từ `tracing.json` (tô) và `rewards.json` (game, P3) |
 | `src/features/progress/apply-lesson-result.ts` | Ghi kết quả bài vào profile active | Idempotent theo `sessionId` (ring 20) |
+| `src/features/progress/apply-session-once.ts` | Ghi idempotent theo `sessionId` dùng chung cho bài và game | Ring 20 |
+| `src/features/progress/apply-game-result.ts` | Cộng sao của một game vào profile active | Không ghi `lessons`; lỗi sai đã ghi từng lần (`recordConfusion`) |
+| `src/features/games/question-generator.ts` | Sinh toàn bộ câu hỏi của một game (thuần, nhận `Rng`) | Cặp âm dễ nhầm `SAME_SOUND` (s/x, d/r) |
+| `src/features/games/distractor-picker.ts` | Chọn đáp án nhiễu | `DISTRACTOR_STRATEGY = 'random'` (hằng) |
+| `src/features/games/game-session-reducer.ts` | Trạng thái một game (thuần): khóa khi chọn, đếm sai | Lần chọn đầu khóa đồng bộ |
+| `src/features/games/use-game-session.ts` | Hook phiên game: tiếng, lưu sai ngay, lưu sao khi xong | Gọi `onComplete` một lần |
+| `src/features/navigation/game-hrefs.ts` | Href `/games/*` (kèm `gameId`) và `/lesson-complete` cho game | Hub: `GAMES_HUB_HREF` trong `index-route-hrefs.ts` |
 | `src/features/progress/progress-backup.ts` | Xuất JSON tiến độ; nhập = thay toàn bộ, có backup và rollback | Dùng bởi `src/app/backup.tsx` |
 
 File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là bản native hoặc no-op. Quy ước chi tiết: [code-standards.md](./code-standards.md).
@@ -148,8 +159,11 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/learning-map/map-node-layout.test.ts`, `learning-item/highlighted-word.test.ts` | Layout ô, tô sáng từ |
 | `src/features/tracing/*.test.ts`, `rewards/star-rules.test.ts` | Evaluator (1 bài, mọi glyph, auto-continue), session, pointer, idle, rules theo độ khó, sao |
 | `src/features/progress/apply-lesson-result.test.ts`, `progress-backup.test.ts` | Ghi kết quả bài (idempotent), xuất/nhập sao lưu |
+| `src/features/progress/apply-game-result.test.ts` | Cộng sao game (idempotent theo `sessionId`) |
+| `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game |
+| `src/features/audio/audio-player-service.test.ts` (bổ sung) | sfx `screenBound` bị hủy khi rời màn lúc đang tải |
 
-Số liệu đo ngày 2026-12-15: `npm test` 423 test pass; `npm run typecheck` 0 lỗi.
+Số liệu đo ngày 2026-12-15: `npm test` 29 suite, 460 test pass; `npm run typecheck` 0 lỗi.
 
 ## 5. Phụ thuộc chính
 

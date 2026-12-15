@@ -41,6 +41,7 @@
 - Validate dữ liệu ngoài (JSON nội dung, localStorage, backup) bằng hàm kiểm tra tay (`content-validator.ts`, `normalize-profile.ts`), không thêm schema lib khi chưa cần.
 - Dữ liệu nội dung (`content/*.json`) lỗi: `diag` và bỏ item. Dữ liệu **tiến độ** lỗi shape: không bỏ im lặng, vào recovery (xem mục 4a).
 - Không dùng `as` để ép kiểu dữ liệu ngoài; dùng type guard. Ngoại lệ đã có chủ ý: `as Href` ở `index-route-hrefs.ts` (typed routes).
+- Sau khi thêm hoặc đổi route trong `src/app/`: chạy `npx expo customize tsconfig.json` để sinh lại `.expo/types`. `expo export` không làm việc này; thiếu bước này `tsc` báo lỗi `Href`. Chi tiết: [system-architecture.md](./system-architecture.md#typed-routes).
 - Import alias `@/` cho `src/`, `@/assets/` cho `assets/`.
 - **TypeScript 6:** `tsconfig.json` khai báo `types` tường minh (hiện `["jest", "node"]`). TS 6 không tự nạp mọi `@types/*`; thêm `@types/*` mới thì thêm vào đây, nếu không `tsc` báo thiếu tên toàn cục.
 - Kiểm tra: `npm run typecheck` phải pass trước khi commit.

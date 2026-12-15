@@ -20,7 +20,7 @@ Expo app (Expo Router, TS strict). Bé dùng **PWA** (static export, Thêm vào 
 | 0 | Repo hygiene, **spike PWA (GO/NO-GO)**, setup, import data, registry, headers/CSP, diagnostics | In progress | 24h | [phase-00](./phase-00-setup-tokens-content-loader-pwa-spike.md) |
 | 1 | Content layer, audio 2 kênh, progress store + hydrate an toàn, màn 01–05, 07, bản đồ số | Implemented, chờ QA iPad | 34h | [phase-01](./phase-01-design-system-and-core-learning-screens.md) |
 | 2 | Trace engine + 06 + 09 cơ bản + sao lưu tối thiểu → **Release 1** | Implemented, chờ deploy + QA iPad | 38h | [phase-02](./phase-02-tracing-engine-and-trace-screen.md) |
-| 3 | Trò chơi + question generator | Pending | 16h | [phase-03](./phase-03-games-and-question-generator.md) |
+| 3 | Trò chơi + question generator | Implemented, chờ deploy + QA iPad | 16h | [phase-03](./phase-03-games-and-question-generator.md) |
 | 4 | Sticker rules, streak, 12, 13 | Pending | 14h | [phase-04](./phase-04-rewards-stars-and-stickers.md) |
 | 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian | Pending | 18h | [phase-05](./phase-05-profiles-parent-gate-report-time-limit.md) |
 | 6 | Content QA, QA iPad cuối, docs | Pending | 22h | [phase-06](./phase-06-content-qa-pwa-finalize-ipad-qa.md) |
@@ -32,6 +32,7 @@ Tổng ≈ **191h** công code. Nút thắt = vòng test trên iPad của user �
 - P0 còn mở: GO/NO-GO trên iPad (spike route đã xóa ở P2), Expo Go version, token Cloudflare + deploy preview, secret scan + commit đầu, chốt URL production.
 - P1: jest 12 suite / 72 test pass, tsc 0 lỗi, smoke headless 38/38, review vòng 3 9.5/10 APPROVED. Còn QA iPad. Lệch plan: xem phase-01 mục Sync.
 - P2: code xong. jest 24 suite / 423 test pass, tsc 0, lint 0 error / 8 warning, `build:web:prod` pass, smoke Chrome pass. Chưa chạy iPad, chưa deploy. Chặn Release 1: token CF, deploy preview, QA iPad icon. Chi tiết: phase-02 mục Sync.
+- P3: code xong. jest 29 suite / 460 test pass, tsc 0, lint 0 error / 8 warning, `build:web:prod` pass, smoke Chrome 3 game pass. Review 9/10, 2 Medium đã sửa. Chưa iPad, chưa deploy. Chờ Release 1. Chi tiết: phase-03 mục Sync.
 - Figma: `0:1` + màn 01 đầy đủ; 02–13 PARTIAL (hết quota MCP Starter).
 
 ## Key Dependencies
@@ -61,6 +62,7 @@ Tổng ≈ **191h** công code. Nút thắt = vòng test trên iPad của user �
 Chi tiết 15 finding audit + log validation 6 câu: [audit-and-validation-log.md](./audit-and-validation-log.md).
 
 ## Unresolved Questions
+- Bé chưa học chữ nào luôn gặp a/ă/â (P3): đúng plan, giữ hay mở rộng đáp án nhiễu? Chờ user chốt.
 - Expo Go version/SDK ghi README ở P0 bước 1 (chưa có).
 - Chưa có URL production chính thức (chốt ở P0, trước khi bé cài). `docs/deployment-guide.md` ghi `be-vui-hoc-ajbu5m.pages.dev`, chưa deploy.
 - Spike route đã xóa ở P2 nhưng GO/NO-GO iPad chưa chạy: gộp checklist GO vào QA iPad preview Release 1, hay chạy riêng?

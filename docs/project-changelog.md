@@ -5,6 +5,41 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-15
 
+### Phase 3 — trò chơi 08, hub `/games` (code xong; chưa deploy, chưa QA iPad)
+
+#### Added
+- Hub `/games` (`src/app/(child)/games/index.tsx`) và màn 08: `/games/listen-choose`, `/games/count-choose` (`?gameId=`). Thẻ trang chủ "Trò chơi" mở hub.
+- Engine game `src/features/games/`: `question-generator.ts` (thuần, nhận `Rng`), `distractor-picker.ts` (`DISTRACTOR_STRATEGY = 'random'`), `learned-pool.ts`, `game-session-reducer.ts` (khóa đồng bộ), `use-game-session.ts`, components khung/lưới/hàng thẻ.
+- `design-system/components/answer-card.tsx`: thẻ đáp án (đúng: xanh, check; sai: vàng, mờ, lắc; không đỏ).
+- `progress/apply-game-result.ts`, `progress/apply-session-once.ts` (idempotent theo `sessionId`, dùng chung bài và game).
+- `progress-actions.recordConfusion`: lưu cặp (đáp án, bé chọn) vào `confusions`, tăng `mistakes` của đáp án đúng.
+- Màn 09 nhận `?gameId=`: "Chơi lại" hoặc "Về trò chơi".
+- Test: question-generator, distractor-picker, learned-pool, game-session-reducer, apply-game-result, recordConfusion, sfx `screenBound`.
+
+#### Changed
+- `playSfx(file, { screenBound })` và `playOneShot(file, isCurrent)`: sfx đúng/sai/sao không phát sau khi rời màn lúc đang tải. Tap không bị ảnh hưởng.
+- `playFeedback` trả độ dài tiếng nói (ms); `preloadFeedback` nạp trước sfx và voice của câu hỏi.
+- `applyLessonResult` dùng `applySessionOnce` (hành vi không đổi).
+- Hỏi lại câu hỏi khi app quay lại từ nền (`AppState`).
+- `content-loader`: `getChoiceGames`, `getGame`, `getRewards`.
+- `coming-soon`: bỏ mục game (còn sticker, phụ huynh).
+
+#### Decisions
+- Đáp án nhiễu: random (`DISTRACTOR_STRATEGY`). Trường `distractors: "confusableWith"` trong `games.json` không được đọc.
+- Sao game: `rewards.json` `stars.rule` (0 sai → 3, ≤ 2 → 2, còn lại → 1). `starsPerRound` trong `games.json` không được đọc.
+- Cặp dễ nhầm khi nghe: s/x, d/r (không đứng chung một câu).
+- `items[id].mistakes` có thể lớn hơn `attempts`: sai trong game tăng `mistakes`, không tăng `attempts`.
+
+#### Verified (2026-12-15)
+- `npm test` (jest): 29 suite, 460 test pass.
+- `npm run typecheck`: 0 lỗi. `npm run lint`: 0 error, 8 warning (`require()` trong test).
+- `npm run build:web:prod`: pass.
+- Smoke headless Chrome qua `serve:dist`: 3 game, tap dồn, offline, reload, xuống nền rồi quay lại.
+
+#### Pending
+- QA iPad Safari: âm đúng/sai, hỏi lại khi quay lại từ nền, công tắc im lặng.
+- Deploy preview (chờ token Cloudflare).
+
 ### Phase 2 — tô chữ, màn 09, sao lưu tối thiểu (code xong; chưa deploy, chưa QA iPad)
 
 #### Added

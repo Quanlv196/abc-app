@@ -9,7 +9,7 @@
 | 0 | Repo hygiene, spike PWA (GO/NO-GO), setup, import data, registry, headers/CSP, diagnostics | **Đang làm** (còn test iPad, deploy) | 24h | [phase-00](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-00-setup-tokens-content-loader-pwa-spike.md) |
 | 1 | Content layer, audio 2 kênh, progress store, màn 01–05, 07, bản đồ số | **Implemented — chờ QA iPad** | 34h | [phase-01](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-01-design-system-and-core-learning-screens.md) |
 | 2 | Trace engine, màn 06, màn 09 cơ bản, sao lưu tối thiểu → **Release 1** | **Code xong — chưa deploy, chưa QA iPad** | 38h | [phase-02](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-02-tracing-engine-and-trace-screen.md) |
-| 3 | Trò chơi và question generator | Chưa bắt đầu | 16h | [phase-03](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-03-games-and-question-generator.md) |
+| 3 | Trò chơi và question generator | **Code xong — chưa deploy, chưa QA iPad** | 16h | [phase-03](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-03-games-and-question-generator.md) |
 | 4 | Sticker, streak, màn 12, 13 | Chưa bắt đầu | 14h | [phase-04](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-04-rewards-stars-and-stickers.md) |
 | 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian | Chưa bắt đầu | 18h | [phase-05](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-05-profiles-parent-gate-report-time-limit.md) |
 | 6 | Content QA, QA iPad cuối, hoàn thiện docs | Chưa bắt đầu | 22h | [phase-06](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-06-content-qa-pwa-finalize-ipad-qa.md) |
@@ -83,6 +83,24 @@
 - [ ] Kiểm lại các GO item cũ trên màn thật (`/trace/[id]`, `/letters/[id]`), vì route spike đã xóa.
 - [ ] Deploy production sau khi preview QA pass.
 
+## Phase 3: đã làm và còn lại
+
+**Đã làm (code xong, chưa deploy, chưa QA iPad)**
+
+- [x] Hub `/games` (thẻ từ content) và màn 08: `/games/listen-choose`, `/games/count-choose` (`?gameId=`).
+- [x] Sinh câu hỏi thuần (`question-generator.ts`), đáp án nhiễu random (`DISTRACTOR_STRATEGY`), cặp dễ nhầm s/x, d/r.
+- [x] Reducer khóa đồng bộ; chọn sai ghi `confusions` ngay; sao ghi một lần khi đúng vòng cuối (`applyGameResult`, idempotent).
+- [x] Màn 09 cho game (`?gameId=`): "Chơi lại" hoặc "Về trò chơi".
+- [x] Hỏi lại câu khi quay lại từ nền; sfx đúng/sai/sao không phát sau khi rời màn (`screenBound`).
+- [x] Kiểm: jest 29 suite / 460 test pass; `tsc` 0 lỗi; lint 0 error / 8 warning; `build:web:prod` pass; smoke Chrome headless (3 game, tap dồn, offline, reload, xuống nền rồi quay lại).
+
+**Còn lại**
+
+- [ ] QA iPad Safari: âm đúng/sai, hỏi lại khi quay lại từ nền, công tắc im lặng.
+- [ ] Deploy preview cùng bản P2 (chờ token Cloudflare).
+- [ ] Gộp hai lưới đếm (`CountingObjectsGrid`, `CountObjectsGrid`) nếu thấy trùng ý.
+- [ ] Quyết định giữ hay xóa các trường `games.json`/`rewards.json` không được đọc (xem [system-architecture mục 14](./system-architecture.md#14-trò-chơi-phase-3)).
+
 ## Milestones
 
 | Mốc | Điều kiện | Trạng thái |
@@ -124,3 +142,4 @@
 | 2026-12-14 | Khởi tạo lộ trình từ plan MVP (đã audit và validate ngày 2026-12-14) |
 | 2026-12-14 | Cập nhật: P0 phần setup/importer/registry/tokens xong; P1 Implemented chờ QA iPad |
 | 2026-12-15 | P2 code xong (chưa deploy, chưa QA iPad); sửa precache `letters/`, `numbers/`; xóa spike |
+| 2026-12-15 | P3 code xong (trò chơi 08, hub `/games`; chưa deploy, chưa QA iPad) |

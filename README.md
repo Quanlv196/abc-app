@@ -11,8 +11,9 @@ Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-ki
 | P0 Setup, importer, registry, tokens, spike PWA | Đang làm: còn test iPad (GO/NO-GO) và deploy preview (chờ token Cloudflare) |
 | P1 Content, audio, tiến độ, màn 01–05, 07, bản đồ số | Implemented, chờ QA iPad |
 | P2 Tô chữ/số (06), màn 09, sao lưu tối thiểu (Release 1) | Code xong, chưa deploy, chưa QA iPad |
+| P3 Trò chơi (08): nghe và chọn chữ/số, đếm và chọn | Code xong, chưa deploy, chưa QA iPad |
 
-Đã kiểm: jest 423 pass, `tsc` 0 lỗi, `build:web:prod` pass, smoke Chrome headless qua `serve:dist` pass. Chưa có kết quả trên Safari iPad và chưa có audio thật.
+Đã kiểm: jest 29 suite / 460 test pass, `tsc` 0 lỗi, `build:web:prod` pass, smoke Chrome headless qua `serve:dist` pass (3 game, tap dồn, offline, reload, xuống nền rồi quay lại). Chưa có kết quả trên Safari iPad và chưa có audio thật.
 Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
 
 ## Tài liệu

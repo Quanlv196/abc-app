@@ -14,6 +14,8 @@
 - SW **không** dùng skipWaiting/clientsClaim: bản mới tải nền, chỉ áp tại điểm an toàn (màn 01 / cold start / khu phụ huynh) qua `applyUpdateIfSafe()` → không bao giờ đổi bản giữa bài. (Sửa nhận định sai của bản plan trước.) <!-- audit -->
 - Storage PWA home-screen không bị xóa 7 ngày như Safari tab, nhưng **xóa icon = mất dữ liệu** → luật: không bao giờ xóa icon khi chưa sao lưu. Bỏ bước "xóa bản spike cũ → cài mới" (icon preview và production là 2 icon khác nhau từ đầu). <!-- audit -->
 - URL public = kênh phân phối; edge-tts chỉ chấp nhận vì `noindex` + dùng gia đình; **chuyển Azure TTS trước khi chia sẻ rộng**. <!-- audit -->
+- Giọng miền Bắc: cặp `s/x`, `d/r` gần âm. Game P3 không cho cùng lên thẻ (`SAME_SOUND`, chỉ `listen-choose`). Nghe lại khi QA audio; phát hiện cặp khác gần âm → thêm vào `SAME_SOUND`.
+- Hub trò chơi (`games/index.tsx`) chưa có giọng dẫn: content chưa có prompt. Để P6 quyết (chỉ dùng asset có trong gói data).
 
 ## Requirements
 Functional

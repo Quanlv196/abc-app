@@ -20,6 +20,7 @@
 - Cổng: phép cộng 2 chữ số (vd 23 + 48), ô nhập cố định 2–3 chữ số + nút OK; sai 3 lần → cooldown 30s, lần sau 2 phút (persist `parentGate`); phiên phụ huynh in-memory 5 phút, **thu hồi khi vào `(child)` hoặc `/rest`**; `next` chỉ nhận `'report'|'extend'|'manage'`. Bỏ nhấn giữ. <!-- audit -->
 - Hồ sơ: chỉ thêm (tên, màu tự gán) + xóa (1 xác nhận); bỏ đổi tên/màu/reset. <!-- audit -->
 - "Tải lại dữ liệu offline": xóa caches workbox + unregister SW + reload (chỉ khi online, xác nhận).
+- Báo cáo (P3 đã code): `items.mistakes` có thể > `attempts`, kể cả `attempts` = 0 (bé sai rồi thoát: `recordConfusion` ghi ngay, round đúng mới ghi attempt). Không chia `mistakes/attempts` khi chưa chặn mẫu 0.
 
 ## Requirements
 Functional

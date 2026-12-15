@@ -6,7 +6,7 @@
 - Figma snapshot: 08 `7:214` (Đếm và chọn tái dùng layout)
 
 ## Overview
-- Priority: P2 · Status: pending · Effort: **16h** <!-- audit -->
+- Priority: P2 · Status: **Implemented, chờ deploy + QA iPad** · Effort: **16h** <!-- audit -->
 - Generator thuần TS seedable; màn 08 dùng chung chữ/số; Đếm và chọn; hub 3 thẻ thay "sắp có" ở 03. Sao game 1–3 theo số lần chọn sai. Ghi cặp nhầm thực tế. Kết thúc: release cập nhật.
 
 ## Key Insights
@@ -86,15 +86,43 @@ Modify
 9. QA iPad PWA preview: profile 0 bài đã học + profile nhiều bài; tap dồn dập. Release cập nhật (`deploy:prod`, mở app 2 lần, check BUILD_ID).
 
 ## Todo List
-- [ ] Types + getGame
-- [ ] learned-pool + tests
-- [ ] distractor-picker (hằng random + nhánh confusableWith) + tests
-- [ ] question-generator + tests
-- [ ] game-session-reducer (lock/done) + tests
-- [ ] apply-game-result (sao theo mistakes, idempotent) + tests
-- [ ] answer-card, màn 08, Đếm và chọn, hub
-- [ ] QA iPad + release
-- [ ] (dời từ P2) sfx phát trễ sau `stopAll` khi rời màn. KHÔNG chặn bằng generation token (sẽ mất tiếng lần chạm đầu khi sfx đang chờ resume). Cách khác: truyền `isCurrent` cho backend, kiểm ngay trước khi phát; test trên iPad
+- [x] Types + getGame — `game-types.ts`, `content-loader.ts` (`getGame`)
+- [x] learned-pool + tests — `learned-pool.ts`
+- [x] distractor-picker (hằng random + nhánh confusableWith) + tests — `distractor-picker.ts`
+- [x] question-generator + tests — `question-generator.ts` (+ `SAME_SOUND`)
+- [x] game-session-reducer (lock/done) + tests — `game-session-reducer.ts`
+- [x] apply-game-result (sao theo mistakes, idempotent) + tests — `apply-game-result.ts`, `apply-session-once.ts`
+- [x] answer-card, màn 08, Đếm và chọn, hub — code xong; soát mắt trên iPad chưa làm
+- [ ] QA iPad + release — mở, chờ deploy Release 1 (P2)
+- [ ] (dời từ P2) sfx phát trễ sau `stopAll` — **code xong** cho feedback sfx (`screenBound`, `feedback-player.ts`, test `audio-player-service.test.ts`); tap sfx không bound (chủ đích). **Chưa test iPad** → chưa tick
+
+## Sync 2026-12-15
+
+**Bằng chứng**
+- Tester `tester-261215-1127-phase-03-test-report`: jest 29 suite / 460 pass; tsc 0; lint 0 error / 8 warning (có sẵn); `build:web:prod` pass; smoke Chrome 3 game, tap dồn, offline, reload, xuống nền/quay lại pass.
+- Review `code-reviewer-261215-1127-phase-03-review`: 9/10; 0 Critical, 0 High; M1 (`SAME_SOUND`), M2 (AppState) đã sửa.
+- Chưa test iPad, chưa deploy.
+
+**Lệch plan**
+- (a) `applyGameResult({sessionId, stars})`, không nhận `mistakes`: mỗi lần sai ghi ngay qua `recordConfusion`, không đếm đôi. Round đúng ghi 1 attempt.
+- (b) Màn 09 dùng `?gameId=` thay `source=game`.
+- (c) Thêm `apply-session-once.ts` (dùng chung bài + game), `shuffle.ts`, `game-screen-frame.tsx`, `game-hrefs.ts`.
+- (d) Không cần mở rộng resolver: `prompts.*` đã chạy; feedback set phát qua `playFeedbackRef`/`preloadFeedback`.
+- (e) `SAME_SOUND`: s/x, d/r không cùng lên thẻ khi nghe (giọng miền Bắc gần âm). Chỉ `listen-choose`.
+- (f) AppState: quay lại app thì đọc lại câu hỏi. Xuống nền giữa lời khen không phát câu kế.
+
+**Checklist QA iPad**
+- [ ] Home giữa câu hỏi và giữa lời khen: im lặng khi ẩn; quay lại thì đọc lại câu hỏi đúng 1 lần.
+- [ ] Tap dồn: 1 chạm = 1 lựa chọn; sao cộng 1 lần.
+- [ ] Profile 0 bài đã học (bù theo `order`) và profile nhiều bài.
+
+**Chặn deploy**: token Cloudflare + Release 1 (P2).
+
+**Câu hỏi mở**
+- s/x, d/r nghe có phân biệt được không? Cần người nghe file.
+- iPad: quay lại app có phát tiếng mà không cần chạm không?
+- Reload giữa ván = ván mới, sai về 0 (tester xác nhận đúng luồng). Chấp nhận?
+- Dọn `games.json`: `starsPerRound`, `distractors` không còn code dùng.
 
 ## Success Criteria
 - Tests pass như trên; sai không âm gắt; `confusions` ghi đúng cặp thực tế.

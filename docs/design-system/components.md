@@ -1,6 +1,6 @@
 # Component catalog
 
-> Cập nhật: 2026-12-14 · Nguồn: `src/design-system/components/` và `src/design-system/` · Token: [tokens.md](./tokens.md)
+> Cập nhật: 2026-12-15 · Nguồn: `src/design-system/components/` và `src/design-system/` · Token: [tokens.md](./tokens.md)
 
 Component dùng chung cho màn học. Quy tắc: component chỉ nhận props cần thiết (YAGNI). Logic phát âm và rung nằm trong `usePressFeedback`, không lặp ở từng nút.
 
@@ -18,6 +18,7 @@ Component dùng chung cho màn học. Quy tắc: component chỉ nhận props c�
 | `ProfileAvatar` | `components/profile-avatar.tsx` | `name`, `color`, `size?` (96) | 03 | Vòng màu và chữ cái đầu tên |
 | `AppIcon` | `components/app-icon.tsx` | `name`, `size?` (32), `color?` | Nút, header | Icon vector: `back`, `home`, `sound`, `star`, `lock`, `parent`, `pencil`, `plus`, `play`, `check` |
 | `PressScalePressable` | `components/press-scale-pressable.tsx` | `onPress?`, `style?`, `accessibilityLabel`, `disabled?`, `silent?`, `children` | Thẻ 02, ô chữ 05, ô map | Pressable animated (scale), vùng chạm = vùng nhìn thấy |
+| `AnswerCard` | `components/answer-card.tsx` | `label`, `accessibilityLabel`, `state` (`idle` \| `correct` \| `wrong`), `onPress` | 08 (qua `AnswerChoicesRow`) | Thẻ đáp án cao 124, rộng tối đa 140, viền 5, bóng đặc. Đúng: viền xanh, dấu check, nảy. Sai: viền vàng, mờ, lắc; không đỏ. `silent` (game tự phát âm) |
 
 Ngoài bảng:
 
@@ -41,7 +42,10 @@ Ngoài bảng:
 | `LearningMapScreen` | `features/learning-map/learning-map-screen.tsx` | Khung màn 04 và bản đồ số, dùng `LearningMap` và `buildMapNodes` |
 | `HomeEntryCard` | `features/home/home-entry-card.tsx` | 4 thẻ trang chủ |
 | `ItemGlyphCard` | `features/learning-item/item-glyph-card.tsx` | Thẻ glyph chữ/số ở 05, 07 |
-| `CountingObjectsGrid` | `features/learning-item/counting-objects-grid.tsx` | Lưới đếm vật cho số, `counted` theo ref |
+| `CountingObjectsGrid` | `features/learning-item/counting-objects-grid.tsx` | Lưới đếm vật cho số (07), bấm từng vật để đếm, `counted` theo ref |
+| `CountObjectsGrid` | `features/games/components/count-objects-grid.tsx` | Lưới vật cho game Đếm và chọn (08): chỉ hiển thị, tối đa 2 hàng × 5 |
+| `GameScreenFrame` | `features/games/components/game-screen-frame.tsx` | Khung chung của game 08: nút back, thanh tiến độ `N/5`, mascot + câu hỏi, nội dung, hàng thẻ, dòng khen |
+| `AnswerChoicesRow` | `features/games/components/answer-choices-row.tsx` | Hàng `AnswerCard` của một câu, tính `state` từ `GameState` |
 | `HighlightedWord` | `features/learning-item/highlighted-word.tsx` | Tô sáng ký tự theo chỉ số trong một từ (05) |
 | `StandaloneGuard`, `OpenFromHomeScreenScreen` | `features/pwa/` | Chặn chạy ngoài icon Màn hình chính |
 | `HydrationGate`, `ProgressRecoveryScreen` | `features/progress/` | Chặn khi tiến độ chưa đọc xong hoặc lỗi |

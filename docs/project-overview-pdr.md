@@ -1,6 +1,6 @@
 # Tổng quan dự án và PDR
 
-> Cập nhật: 2026-12-14 · Phiên bản tài liệu: 0.1 · Trạng thái dự án: **Phase 0 đang làm**
+> Cập nhật: 2026-12-15 · Phiên bản tài liệu: 0.1 · Trạng thái dự án: **Phase 0 đang làm** (còn test iPad, deploy); P1–P3 code xong, chờ QA iPad
 
 ## 1. Tổng quan
 
@@ -29,13 +29,13 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 |---|---|---|---|
 | Nền tảng | PWA static, SW precache, update tại điểm an toàn, CSP, diagnostics `?debug=1` | — | Có (một phần) |
 | Nền tảng | Build/serve/tunnel/deploy scripts | — | Có |
-| Nội dung | Import gói data `abc-app-data.zip` v1.3.0, allow-list, sha verify, asset registry | — | Kế hoạch (P0) |
-| Học | Chào mừng, chọn bé, Trang chủ | 01, 02, 03 | Kế hoạch (P1) |
-| Học | Bản đồ chữ cái, học một chữ | 04, 05 | Kế hoạch (P1) |
-| Học | Học một số, bản đồ số | 07 | Kế hoạch (P1) |
+| Nội dung | Import gói data `abc-app-data.zip` v1.3.0, allow-list, sha verify, asset registry | — | Có (P0) |
+| Học | Chào mừng, chọn bé, Trang chủ | 01, 02, 03 | Có, chờ QA iPad (P1) |
+| Học | Bản đồ chữ cái, học một chữ | 04, 05 | Có, chờ QA iPad (P1) |
+| Học | Học một số, bản đồ số | 07 | Có, chờ QA iPad (P1) |
 | Học | Tô chữ / tô số (engine Skia) | 06 | Code xong (P2), chờ QA iPad |
 | Học | Hoàn thành bài (sao, tiếp tục) | 09 | Code xong (P2), chờ QA iPad |
-| Trò chơi | Nghe và chọn (chữ/số), Đếm và chọn | 08 | Kế hoạch (P3) |
+| Trò chơi | Nghe và chọn (chữ/số), Đếm và chọn | 08 | Code xong (P3), chờ QA iPad |
 | Phần thưởng | Sticker, streak, bộ sưu tập, nhận sticker mới | 12, 13 | Kế hoạch (P4) |
 | Phụ huynh | Cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, Nghỉ thôi | 10, 11, Nghỉ thôi | Kế hoạch (P5) |
 | Hardening | Content QA, QA iPad cuối, Expo Go smoke test, docs hoàn thiện | — | Kế hoạch (P6) |
@@ -55,13 +55,13 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 
 | ID | Yêu cầu | Trạng thái |
 |---|---|---|
-| FR-01 | Hiển thị nội dung chữ/số từ bộ JSON đã import; mọi ref âm thanh/ảnh phải có trong asset registry | Kế hoạch P0–P1 |
+| FR-01 | Hiển thị nội dung chữ/số từ bộ JSON đã import; mọi ref âm thanh/ảnh phải có trong asset registry | Có (P0–P1), chờ QA iPad |
 | FR-02 | Phát âm chữ, từ ví dụ, số; sfx đúng/sai; không phát âm "ma" sau khi rời màn | Đã implement P1, chờ QA iPad |
 | FR-03 | Tô nét chữ/số, 1 ngón, bỏ qua ngón thứ 2, đánh giá theo `tracing.json` | Code xong P2, chờ QA iPad |
 | FR-04 | Sao bài tô theo tổng số lần sai của 2 vòng | Code xong P2, chờ QA iPad |
-| FR-05 | Trò chơi sinh câu hỏi ngẫu nhiên có seed; sao game theo số lần chọn sai | Kế hoạch P3 |
+| FR-05 | Trò chơi sinh câu hỏi ngẫu nhiên (nguồn random truyền vào, test dùng seed); sao game theo số lần chọn sai | Code xong P3, chờ QA iPad |
 | FR-06 | Mở khóa sticker theo `rewards.json`; streak theo ngày | Kế hoạch P4 |
-| FR-07 | Tiến độ lưu localStorage (zustand persist + AsyncStorage); lỗi hydrate không tự tạo dữ liệu mặc định | Kế hoạch P1 |
+| FR-07 | Tiến độ lưu localStorage (zustand persist + AsyncStorage); lỗi hydrate không tự tạo dữ liệu mặc định | Có (P1), chờ QA iPad |
 | FR-08 | Sao lưu/khôi phục tiến độ dạng JSON | Code xong P2 (tối thiểu), P5 (UI đầy đủ) |
 | FR-09 | Cổng phụ huynh bằng phép cộng 2 chữ số, có cooldown sau sai | Kế hoạch P5 |
 | FR-10 | Giới hạn thời gian theo thiết bị, mặc định tắt; màn Nghỉ thôi | Kế hoạch P5 |

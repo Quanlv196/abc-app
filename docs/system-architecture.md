@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu tối thiểu (chưa deploy, chưa QA iPad). Chưa có: games, sticker, khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu tối thiểu. Phase 3 code xong: trò chơi 08 và hub `/games` (chưa deploy, chưa QA iPad). Chưa có: sticker, khu phụ huynh (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
@@ -41,6 +41,7 @@ App là **static site** (không server, không backend). Bé dùng PWA cài từ
 - [Âm thanh](#6-âm-thanh)
 - [Lưu trữ tiến độ](#7-lưu-trữ-tiến-độ)
 - [Tô chữ và kết thúc bài (Phase 2)](#13-tô-chữ-và-kết-thúc-bài-phase-2)
+- [Trò chơi (Phase 3)](#14-trò-chơi-phase-3)
 - [Standalone guard](#8-standalone-guard)
 - [Typed routes](#typed-routes)
 - [Route](#9-route)
@@ -133,7 +134,7 @@ content/*.json + content/import-info.json   (commit vào repo)
 src/content/asset-registry.generated.ts     (require() tĩnh cho Metro, getAsset(path))
    │
    ▼
-content-loader / validator / ref-resolver → màn học, feedback, game (P3)
+content-loader / validator / ref-resolver → màn học, feedback, trò chơi
 ```
 
 Allow-list duy nhất: `scripts/content-asset-allow-list.mjs` (dùng cho importer và registry):
@@ -161,12 +162,12 @@ Ref không resolve: `diag('unresolved audio ref')` và bỏ qua, không throw.
 
 | Kênh | Hành vi | API |
 |---|---|---|
-| **sfx** | One-shot, chồng lên nhau và lên voice; không xếp hàng | `playSfx(file)` |
+| **sfx** | One-shot, chồng lên nhau và lên voice; không xếp hàng | `playSfx(file, { screenBound? })` |
 | **voice** | Độc quyền, latest-wins; chuỗi clip cách `SEQUENCE_GAP_MS` = 200 ms | `playVoice(clips, gapMs)` → `'done' \| 'cancelled' \| 'failed'` |
 
 `speakRefs(refs, { item })` là đường gọi chuẩn của màn: resolve ref rồi gọi `playVoice`.
 
-Feedback (`playFeedback(setName)`): sfx của set phát ngay; voice chọn `random_no_repeat` (không lặp voice liền trước cùng set) phát sau `voiceDelayMs` = 250 ms bằng `runLater`, nên rời màn là hủy.
+Feedback (`playFeedback(setName)`): sfx của set phát ngay; voice chọn `random_no_repeat` (không lặp voice liền trước cùng set) phát sau `voiceDelayMs` = 250 ms bằng `runLater`, nên rời màn là hủy. Sfx feedback (đúng, sai, sao) gọi với `screenBound: true`: nếu `stopAll()` xảy ra lúc sfx còn đang tải, sfx không phát over màn kế tiếp. Tiếng tap của nút thì không (`screenBound` mặc định `false`): tap mở màn phải được nghe.
 
 ### 6.2 Generation token và ownership theo màn
 
@@ -195,7 +196,7 @@ Lý do: expo-router push, màn mới focus **trước** khi màn cũ blur. Blur 
 Web backend:
 
 - `runningContext()`: nếu context chưa `running`, chờ `resume()` tối đa **300 ms** (Safari có thể treo `resume()` ngoài gesture). Vẫn chưa chạy thì throw "needs a tap".
-- `playOneShot` bị bỏ nếu không chạy được; không xếp hàng để phát dồn sau.
+- `playOneShot(file, isCurrent)` bị bỏ nếu không chạy được; không xếp hàng để phát dồn sau. `isCurrent()` được hỏi sau khi decode, ngay trước khi phát: `false` thì không phát (Expo backend làm tương tự trước `play()`).
 - `unlock()` chạy trong **mọi** gesture (`addUserGestureUnlock`, capture phase): phát buffer 1 frame im lặng (iOS cũ) rồi `resume()`.
 - `visibilitychange: hidden` và `pagehide` → `stopAll()`. Quay lại `visible` → `resume()` nếu context chưa chạy.
 - `navigator.audioSession.type = 'playback'` được đặt trong `web-boot.web.ts` (chơi được khi công tắc im lặng, nếu Safari hỗ trợ).
@@ -214,6 +215,7 @@ Web backend:
 |---|---|
 | Kho | zustand `persist` qua `guardedStorage` (AsyncStorage; web dùng localStorage) |
 | Khóa | `abc-progress`, `version: 1` (`PROGRESS_VERSION`) |
+| Hồ sơ (`ProfileProgress`) | `lessons` (bài tô/chữ), `items[id]` = `{ attempts, mistakes }`, `confusions` (`"target\|picked"` → số lần, ghi từng lần chọn sai trong game), `totalStars`, `traceDifficulty` |
 | Shape | `ProgressRoot`: `activeProfileId`, `profiles[]` (tối đa 3), `settings`, `device` (thời gian theo thiết bị), `appliedSessions` (ring 20), `parentGate`, `lastBackupAt` |
 | Khởi tạo | `createEmptyRoot()`; fresh install (storage trống thật) → một profile "Bé" qua `createFreshInstallRoot` |
 | Chuẩn hóa | `normalizeRoot` điền mặc định; `sanitizeProgress` bỏ id nội dung không còn tồn tại |
@@ -281,7 +283,9 @@ Quyết định được chốt một lần mỗi page load (`decided`). Snapsho
 
 ## Typed routes
 
-Expo Typed Routes sinh href khác nhau giữa `expo start` (`"/letters"`) và `expo export` (`"/letters/index"`). URL runtime giống nhau. `src/features/navigation/index-route-hrefs.ts` ép `LETTERS_MAP_HREF` và `NUMBERS_MAP_HREF` về `Href` để `tsc` ổn định, bất kể lệnh nào sinh `.expo/types` gần nhất. Dùng hằng này cho href của route index lồng nhau, không viết chuỗi trực tiếp.
+Expo Typed Routes sinh href khác nhau giữa `expo start` (`"/letters"`) và `expo export` (`"/letters/index"`). URL runtime giống nhau. `src/features/navigation/index-route-hrefs.ts` ép `LETTERS_MAP_HREF` và `NUMBERS_MAP_HREF` về `Href` để `tsc` ổn định, bất kể lệnh nào sinh `.expo/types` gần nhất. Dùng hằng này cho href của route index lồng nhau, không viết chuỗi trực tiếp. Hub trò chơi dùng `GAMES_HUB_HREF` (`/games`). Href game (`/games/listen-choose?gameId=…`, `/lesson-complete?gameId=…`) là object `{ pathname, params }` trong `game-hrefs.ts`, nên cần typed routes sinh đúng.
+
+Sau khi thêm hoặc đổi file trong `src/app/`: chạy `npx expo customize tsconfig.json` để sinh lại `.expo/types`. `expo export` không làm việc này, và thiếu bước này `tsc` báo lỗi `Href`.
 
 ## 9. Route
 
@@ -295,11 +299,14 @@ Expo Typed Routes sinh href khác nhau giữa `expo start` (`"/letters"`) và `e
 | `/numbers` | `src/app/(child)/numbers/index.tsx` | Bản đồ số (không có màn Figma riêng) | Phase 1 |
 | `/numbers/[id]` | `src/app/(child)/numbers/[id].tsx` | 07 Học một số (`7:179`) | Phase 1 |
 | `/trace/[id]` | `src/app/(child)/trace/[id].tsx` | 06 Tô chữ/số | Phase 2 (code xong) |
-| `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài | Phase 2 (code xong) |
+| `/games` | `src/app/(child)/games/index.tsx` | Hub trò chơi (dùng thẻ trang chủ, không có màn Figma riêng) | Phase 3 (code xong) |
+| `/games/listen-choose` | `src/app/(child)/games/listen-choose.tsx` | 08 Nghe và chọn (`?gameId=`) | Phase 3 (code xong) |
+| `/games/count-choose` | `src/app/(child)/games/count-choose.tsx` | 08 Đếm và chọn (`?gameId=`) | Phase 3 (code xong) |
+| `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài (`?id=` sau bài tô, `?gameId=` sau game) | Phase 2–3 (code xong) |
 | `/backup` | `src/app/backup.tsx` | Sao lưu tiến độ (ẩn, chạm mascot 5 lần ở 01) | Phase 2 (tối thiểu) |
-| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: game (08), sticker (12–13), phụ huynh (10–11) | Có |
+| `/coming-soon` | `src/app/coming-soon.tsx` | Placeholder: sticker (12–13), phụ huynh (10–11) | Có |
 
-Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
+Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. `/games/*` với `gameId` không phải game nghe/đếm thì `Redirect` về `/games`. Nút "Khu phụ huynh" hiện ở 02, 03 đều đi `/coming-soon` cho đến P5.
 
 Lưu ý: `/coming-soon` không tự claim audio, nên khi push từ màn trong `(child)` thì màn đó blur và release, audio dừng đúng.
 
@@ -345,6 +352,7 @@ Giới hạn đã biết:
 - Web không có UI thread thật (Reanimated chạy JS): giữ tiến độ tô ngoài React state (P2).
 - `replaceAll` không chờ persist xong: quota đầy có thể báo khôi phục thành công trong khi chưa lưu. Riêng đường sao lưu (`importProgressJson`) đã chờ ghi và rollback (mục 7.4).
 - Giọng đọc edge-tts không chính thức: chỉ dùng trong gia đình.
+- Trò chơi (P3): chưa QA iPad (âm đúng/sai, hỏi lại khi quay lại từ nền, công tắc im lặng). Chi tiết: mục 14.
 
 ## 13. Tô chữ và kết thúc bài (Phase 2)
 
@@ -394,3 +402,58 @@ Sao lưu (`src/app/backup.tsx`, `progress-backup.ts`):
 - Xuất: `{ state, version }` dạng JSON, cùng định dạng màn recovery nhận. Copy qua `copyOrShareText`; nếu copy thất bại, hiện ô text để chép tay. Dữ liệu không gửi đi đâu.
 - Nhập: xem mục 7.4 (backup raw trước, `replaceAll`, rollback nếu ghi lỗi).
 - Truy cập: màn 01, chạm mascot 5 lần (`BACKUP_TAPS`).
+
+## 14. Trò chơi (Phase 3)
+
+Hub `/games` có hai game chọn đáp án (màn 08): **Nghe và chọn** (chữ hoặc số, `/games/listen-choose`) và **Đếm và chọn** (số 1–10, `/games/count-choose`). Hai route nhận `?gameId=`. Mục `type: "trace"` trong `games.json` không được đọc: tô chữ/số dùng `tracing.json` (mục 13).
+
+Luồng một lượt chơi:
+
+```
+/games → thẻ → /games/<kiểu>?gameId=…
+  → useGameSession(game, onComplete)
+      → generateRounds(game, đã học, Math.random)   một lần khi mở màn, theo profile active
+          · nghe: pool = mục đã học, bù tới minPool (3) bằng mục chưa học theo thứ tự dạy
+          · đếm: số trong range có countObject; không cần học trước
+      → giọng hỏi (promptSequence) khi màn focus; nút loa hỏi lại
+      → pick(id) → reduceGame (thuần; ref đồng bộ nên chạm nhanh không lọt):
+          sai  → recordConfusion(target, picked) NGAY → sfx sai → khóa 300 ms → mở lại
+          đúng → recordItemAttempt(target, true) → khen (≥ 1400 ms) → vòng kế
+          đúng vòng cuối → applyGameResult({ sessionId, stars }) → onComplete(stars)
+  → router.replace('/lesson-complete', { gameId, stars })
+      → "Chơi lại" (game mới, câu hỏi mới) hoặc "Về trò chơi" (/games)
+```
+
+Quy tắc:
+
+| Mục | Giá trị |
+|---|---|
+| Số câu, số thẻ | `rounds` 5, `choices` 3 (đáp án đúng + 2 nhiễu); đầu màn hiện `N/5` |
+| Đáp án nhiễu | `DISTRACTOR_STRATEGY = 'random'` (hằng trong `distractor-picker.ts`). Trường `distractors` của `games.json` **không đọc**: quyết định của user (2026-12-14), chọn random |
+| Cặp dễ nhầm | `SAME_SOUND` trong `question-generator.ts`: **s/x**, **d/r** (giọng Bắc đọc gần giống). Hai cặp này không đứng chung một câu nghe |
+| Câu kế | Không lặp đích liền nhau (trừ khi chỉ còn một mục) |
+| Sao | `rewards.json` `stars.rule` (`mistakesMax`) dùng chung với tô: 0 sai → 3, ≤ 2 sai → 2, còn lại → 1. Không có 0 sao. `starsPerRound` trong `games.json` **không đọc** |
+| Thẻ sai | Mờ và lắc nhẹ, viền vàng, không đỏ |
+| Nhắc | Im `feedback.sets.thinking.idleSeconds` (mặc định 8 s), tối đa 3 lần, không khi đang có voice |
+
+Ghi tiến độ (cùng `sessionId` mở một lần khi vào màn):
+
+| Khi nào | Ghi |
+|---|---|
+| Chọn sai, lúc chọn | `confusions["target\|picked"]` +1 và `items[target].mistakes` +1. **Không** tăng `attempts` |
+| Chọn đúng một câu | `items[target].attempts` +1 |
+| Đúng vòng cuối | `totalStars` +sao, qua `applySessionOnce` (idempotent theo `sessionId`). **Không** ghi `lessons` |
+
+Hệ quả: `items[id].mistakes` có thể lớn hơn `attempts` (một câu sai nhiều lần rồi mới đúng: 1 attempt, N mistakes). Lỗi đã ghi không bị xóa khi bé thoát giữa game; khi đó không có sao và không có attempt cho câu đang dở.
+
+Timer và vòng đời:
+
+- Sao được lưu **trước** khi khen, nên rời màn lúc khen không mất sao. Timer bị hủy khi unmount: không chuyển màn muộn.
+- Nền app (`AppState` background): `stopAll` và tắt nhắc. Quay lại `active`: nếu câu chưa đúng thì hỏi lại câu và bật lại nhắc; câu đã đúng thì bỏ qua (timer tự chuyển câu). Trên web, `AppState` theo `visibility` của page.
+- Âm đúng, sai, sao gọi `playSfx(..., { screenBound: true })` (mục 6.1): sfx đang tải khi rời màn thì không phát.
+
+Quyết định và giới hạn:
+
+- Các trường `games.json` và `rewards.json` không được code đọc: `distractors`, `starsPerRound`, `rewards.gameRoundStars`, `feedback.roundDone`, `feedback.legacyPrompts`, `objectSource`. `pool` cố định là `learned`. Giữ hay xóa các trường này là việc riêng, không ảnh hưởng hành vi.
+- Hai lưới đếm: `CountingObjectsGrid` (`features/learning-item/`, bấm để đếm, màn 07) và `CountObjectsGrid` (`features/games/components/`, chỉ hiển thị). Trùng ý, có thể gộp sau.
+- Chưa QA iPad, chưa có âm thật trên Safari. Chỉ smoke headless Chrome.
