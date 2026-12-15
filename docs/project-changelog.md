@@ -1,7 +1,40 @@
 # Nhật ký thay đổi
 
 Định dạng: theo ngày, nhóm Added / Changed / Fixed / Security. Mốc phát hành chưa có tag git.
-Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0–1 bên dưới chưa commit.
+Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0–2 bên dưới chưa commit.
+
+## 2026-12-15
+
+### Phase 2 — tô chữ, màn 09, sao lưu tối thiểu (code xong; chưa deploy, chưa QA iPad)
+
+#### Added
+- Engine tô nét `src/features/tracing/`: `trace-evaluator.ts` (thuần, port `trace-engine.js`), `trace-lesson-session.ts` (nhiều vòng, hint), `primary-pointer.ts` (một ngón), `idle-prompter.ts`, `use-trace-lesson.ts`.
+- Canvas Skia `skia/` và host `tracing-canvas-host*.tsx`: web tải CanvasKit lazy qua `WithSkiaWeb`; màn 06 có `ErrorBoundary` ("Thử lại").
+- Màn 06 `/trace/[id]` (chữ: thường → hoa; số: ×2) và màn 09 `/lesson-complete` (sao, tiếp theo hoặc bản đồ).
+- `features/rewards/star-rules.ts`: bảng sao dùng chung (tô; game ở P3).
+- `features/progress/apply-lesson-result.ts`: ghi kết quả bài, idempotent theo `sessionId` (giữ 20), giữ sao cao nhất.
+- Sao lưu tối thiểu: `/backup` (ẩn, chạm mascot 5 lần ở màn 01), `progress-backup.ts`: copy JSON; nhập có raw backup trước và rollback khi ghi lỗi.
+- Banner "Chưa lưu được tiến độ mới" khi `writeFailed`.
+- Nút "Tô chữ" (05) và "Tô số" (07).
+- Test: tracing (evaluator, session, pointer, idle, rules), star-rules, apply-lesson-result, progress-backup.
+
+#### Changed
+- Xóa spike: `src/app/dev/spike.tsx` và `src/dev-spike/` (route `/dev/spike` không còn).
+- `features/navigation/learning-item-hrefs.ts`: `itemHref`, `traceHref`, `mapHref`.
+
+#### Fixed
+- SW install thất bại, nên offline không chạy từ Phase 1: precache URL `letters` và `numbers` thiếu `/` cuối (regex cũ đổi `letters/index.html` thành `letters`). Nay là `letters/`, `numbers/` (`workbox-config.cjs`).
+
+#### Verified (2026-12-15)
+- `npm test` (jest): 423 test pass.
+- `npm run typecheck`: 0 lỗi.
+- `npm run build:web:prod`: pass.
+- Smoke headless Chrome qua `serve:dist`: pass.
+
+#### Pending
+- Deploy preview (chờ token Cloudflare qua env phiên).
+- QA iPad Safari: tô nét, audio trong bài, offline, mở từ icon.
+- Chưa deploy production.
 
 ## 2026-12-14
 

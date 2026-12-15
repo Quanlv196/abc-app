@@ -27,14 +27,14 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 
 | Nhóm | Tính năng | Màn | Trạng thái |
 |---|---|---|---|
-| Nền tảng | PWA static, SW precache, update tại điểm an toàn, CSP, diagnostics `?debug=1` | — | Có (một phần, spike) |
+| Nền tảng | PWA static, SW precache, update tại điểm an toàn, CSP, diagnostics `?debug=1` | — | Có (một phần) |
 | Nền tảng | Build/serve/tunnel/deploy scripts | — | Có |
 | Nội dung | Import gói data `abc-app-data.zip` v1.3.0, allow-list, sha verify, asset registry | — | Kế hoạch (P0) |
 | Học | Chào mừng, chọn bé, Trang chủ | 01, 02, 03 | Kế hoạch (P1) |
 | Học | Bản đồ chữ cái, học một chữ | 04, 05 | Kế hoạch (P1) |
 | Học | Học một số, bản đồ số | 07 | Kế hoạch (P1) |
-| Học | Tô chữ / tô số (engine Skia) | 06 | Kế hoạch (P2) |
-| Học | Hoàn thành bài (sao, tiếp tục) | 09 | Kế hoạch (P2) |
+| Học | Tô chữ / tô số (engine Skia) | 06 | Code xong (P2), chờ QA iPad |
+| Học | Hoàn thành bài (sao, tiếp tục) | 09 | Code xong (P2), chờ QA iPad |
 | Trò chơi | Nghe và chọn (chữ/số), Đếm và chọn | 08 | Kế hoạch (P3) |
 | Phần thưởng | Sticker, streak, bộ sưu tập, nhận sticker mới | 12, 13 | Kế hoạch (P4) |
 | Phụ huynh | Cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, Nghỉ thôi | 10, 11, Nghỉ thôi | Kế hoạch (P5) |
@@ -56,13 +56,13 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | ID | Yêu cầu | Trạng thái |
 |---|---|---|
 | FR-01 | Hiển thị nội dung chữ/số từ bộ JSON đã import; mọi ref âm thanh/ảnh phải có trong asset registry | Kế hoạch P0–P1 |
-| FR-02 | Phát âm chữ, từ ví dụ, số; sfx đúng/sai; không phát âm "ma" sau khi rời màn | Kế hoạch P1 (spike đã probe) |
-| FR-03 | Tô nét chữ/số, 1 ngón, bỏ qua ngón thứ 2, đánh giá theo `tracing.json` | Kế hoạch P2 |
-| FR-04 | Sao bài tô theo tổng số lần sai của 2 vòng | Kế hoạch P2 |
+| FR-02 | Phát âm chữ, từ ví dụ, số; sfx đúng/sai; không phát âm "ma" sau khi rời màn | Đã implement P1, chờ QA iPad |
+| FR-03 | Tô nét chữ/số, 1 ngón, bỏ qua ngón thứ 2, đánh giá theo `tracing.json` | Code xong P2, chờ QA iPad |
+| FR-04 | Sao bài tô theo tổng số lần sai của 2 vòng | Code xong P2, chờ QA iPad |
 | FR-05 | Trò chơi sinh câu hỏi ngẫu nhiên có seed; sao game theo số lần chọn sai | Kế hoạch P3 |
 | FR-06 | Mở khóa sticker theo `rewards.json`; streak theo ngày | Kế hoạch P4 |
 | FR-07 | Tiến độ lưu localStorage (zustand persist + AsyncStorage); lỗi hydrate không tự tạo dữ liệu mặc định | Kế hoạch P1 |
-| FR-08 | Sao lưu/khôi phục tiến độ dạng JSON | Kế hoạch P2 (tối thiểu), P5 (UI đầy đủ) |
+| FR-08 | Sao lưu/khôi phục tiến độ dạng JSON | Code xong P2 (tối thiểu), P5 (UI đầy đủ) |
 | FR-09 | Cổng phụ huynh bằng phép cộng 2 chữ số, có cooldown sau sai | Kế hoạch P5 |
 | FR-10 | Giới hạn thời gian theo thiết bị, mặc định tắt; màn Nghỉ thôi | Kế hoạch P5 |
 | FR-11 | Áp bản cập nhật SW chỉ tại điểm an toàn (màn 01/cold start/khu phụ huynh), không giữa bài | Có (cơ chế), kế hoạch (gọi ở màn thật) |
@@ -74,7 +74,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 |---|---|---|
 | NFR-01 | Tô mượt cảm nhận 60fps trên iPad PWA | QA iPad thủ công |
 | NFR-02 | Offline 100% sau lần mở đầu; khởi động < 3s từ icon | QA iPad, kịch bản máy bay |
-| NFR-03 | Precache < 20MB (hiện 40 URL / ~11,2MB) | `build-web.mjs` in tổng size |
+| NFR-03 | Precache < 20MB (hiện 522 URL / ~27,2 MB, VƯỢT mục tiêu) | `build-web.mjs` in tổng size |
 | NFR-04 | CSP chặt: `script-src 'self' 'wasm-unsafe-eval'` + hash inline; 0 vi phạm | diagnostics + `curl -I` |
 | NFR-05 | 0 request bên thứ ba; noindex, X-Robots-Tag, robots.txt | QA + header check |
 | NFR-06 | Không lộ secret trong repo; token Cloudflare chỉ trong env phiên | secret scan trước push |
@@ -109,7 +109,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 
 ## 9. Tiêu chí thành công
 
-- Mọi GO item của spike pass trên PWA mở từ icon iPad (xem [project-roadmap.md](./project-roadmap.md#milestones)).
+- Mọi GO item (checklist trong README) pass trên PWA mở từ icon iPad (xem [project-roadmap.md](./project-roadmap.md#milestones)).
 - Release 1 (sau P2): bé học chữ và số hằng ngày trên URL production; tiến độ sao lưu được.
 - Full MVP (sau P6): 40 mục nội dung (29 chữ + 11 số) chạy offline; unit test pass cho evaluator tô, generator, progress store, timer, cổng phụ huynh.
 - Bé dùng đều trong 2 tuần (mục tiêu từ brainstorm, chưa đo).

@@ -1,6 +1,6 @@
 # Hướng dẫn build và deploy
 
-> Cập nhật: 2026-12-14 · Trạng thái: build, serve, tunnel, deploy scripts đã có. Chưa deploy lần nào (chờ token Cloudflare).
+> Cập nhật: 2026-12-15 · Trạng thái: build, serve, tunnel, deploy scripts đã có. Release 1 (Phase 2) code xong, chưa deploy lần nào (chờ token Cloudflare, QA iPad). Quy trình: [mục 12](#12-release-1-phase-2-quy-trình).
 
 ## 1. Môi trường
 
@@ -99,9 +99,13 @@ Trên iPad: mở từ icon, bật `?debug=1` và xem badge DBG (BUILD_ID, caches
 
 1. Vào dashboard Cloudflare Pages, project `be-vui-hoc-ajbu5m`, tab Deployments.
 2. Chọn deployment trước đó đang ổn định và chọn rollback cho branch production (thao tác có trên dashboard; xác nhận lại giao diện khi dùng).
-3. Kiểm tra `curl -I` và BUILD_ID trên `?debug=1`.
+3. Mở app hai lần khi có mạng, rồi kiểm tra `curl -I` và BUILD_ID trên `?debug=1`. (Hành vi SW khi rollback chưa kiểm trên iPad.)
 
-Lưu ý: SW đã cài trên iPad sẽ nhận bản cũ ở lần kiểm tra kế tiếp. Không rollback giữa lúc bé đang học nếu không cần.
+Quy tắc khi rollback:
+
+- Không rollback qua mốc đổi `PROGRESS_VERSION`. Bản cũ hơn dữ liệu sẽ chỉ đọc (banner "Cần cập nhật app") và không ghi được tiến độ.
+- Không bao giờ xóa icon app khi chưa sao lưu (xem mục 10). Xóa icon làm mất dữ liệu localStorage của origin.
+- Không rollback giữa lúc bé đang học nếu không cần.
 
 ## 8. Xử lý sự cố
 
@@ -109,7 +113,7 @@ Lưu ý: SW đã cài trên iPad sẽ nhận bản cũ ở lần kiểm tra kế
 |---|---|---|
 | `npm run build:web` báo thiếu file | Export lỗi hoặc `workbox` lỗi | Chạy lại, xem log `expo export` |
 | `build:web` báo không tìm thấy `script-src` | `_headers` bị sửa sai | Khôi phục dòng `script-src` trong `public/_headers` |
-| `build:web:prod` báo có `dist/dev` | Route dev chưa xóa | Xóa `src/app/dev/` (hoặc route spike) trước khi release |
+| `build:web:prod` báo có `dist/dev` | Còn route dev | Xóa `src/app/dev/` nếu còn tồn tại, trước khi release |
 | Precache có redirect 308 | Thiếu `manifestTransforms` hoặc bản precache cũ | Kiểm `workbox-config.cjs`, build lại |
 | CSP violation trên iPad | Script hoặc style ngoài whitelist | Xem log `securitypolicyviolation` trên `?debug=1` |
 | SW báo `waiting` mãi | Chưa tới điểm an toàn | Vào Trang chủ hoặc mở khu phụ huynh |
@@ -128,7 +132,8 @@ Lưu ý: SW đã cài trên iPad sẽ nhận bản cũ ở lần kiểm tra kế
 ## 10. Hướng dẫn phụ huynh (kế hoạch P6)
 
 - Cài từ Safari: mở URL production, Chia sẻ → Thêm vào Màn hình chính. Chỉ mở app từ icon.
-- Không xóa icon khi chưa sao lưu tiến độ (chức năng sao lưu có từ P2, UI đầy đủ ở P5).
+- Sao lưu tiến độ (có từ P2): ở màn đầu, chạm mascot 5 lần → **Sao lưu** → **Sao chép tiến độ**. Nếu không copy được, màn hiện ô text để chép tay.
+- Không xóa icon khi chưa sao lưu tiến độ (UI sao lưu đầy đủ ở P5).
 - Nên bật iOS Guided Access để khóa iPad trong app.
 - Giọng đọc edge-tts chỉ dùng trong gia đình; đổi sang Azure TTS trước khi chia sẻ rộng.
 
@@ -141,3 +146,26 @@ npm test
 ```
 
 Importer chỉ nhận `content/*.json` và asset khớp allow-list, verify sha256. Không chạy script trong gói data.
+
+## 12. Release 1 (Phase 2): quy trình
+
+Thứ tự: token → preview → kiểm trên `*.pages.dev` → QA iPad → production. Không bỏ bước.
+
+| Bước | Việc | Ghi chú |
+|---|---|---|
+| 1. Token | User tự tạo token Cloudflare (scope **Cloudflare Pages: Edit**), đặt `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` trong env của phiên | Không ghi giá trị vào docs, code, log, `.env` trong repo hoặc commit |
+| 2. Preview | `npm run deploy:preview` | Branch `preview`: `https://preview.be-vui-hoc-ajbu5m.pages.dev` |
+| 3. Kiểm trên `*.pages.dev` | Bảng dưới | Bắt buộc trước QA iPad |
+| 4. QA iPad | Cài icon **preview** riêng, QA theo mục 9 | Không dùng icon preview làm icon chính |
+| 5. Production | `npm run deploy:prod` | Chỉ sau khi bước 3 và 4 pass. Lệnh chạy `npm audit --omit=dev` trước |
+
+Kiểm trên `*.pages.dev` (chưa có kết quả, ghi kết quả thực tế vào changelog khi làm):
+
+| Kiểm tra | Cách | Kỳ vọng |
+|---|---|---|
+| SW cài được | Mở preview lần đầu khi có mạng, bật `?debug=1` | Log có `sw installed`, không có lỗi SW |
+| `/letters` (không `/` cuối) | `curl -I https://preview.be-vui-hoc-ajbu5m.pages.dev/letters` | Ghi mã và `Location` thực tế. Kỳ vọng: redirect về `/letters/` (Pages clean URL). Precache dùng `/letters/` |
+| `/letters/`, `/numbers/` | `curl -I` tương tự | 200 |
+| Offline | Mở từ icon khi có mạng, bật chế độ máy bay, đóng hẳn app, mở lại từ icon, vào Bản đồ chữ rồi mở một chữ | Vào được và tô được. Chưa kiểm trên iPad |
+
+Ghi chú: bản precache sửa ngày 2026-12-15 là lý do bước "SW cài được" và "offline" phải kiểm riêng, vì trước đó SW không cài được nên không có offline từ P1.

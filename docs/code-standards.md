@@ -1,6 +1,6 @@
 # Chuẩn mã nguồn
 
-> Cập nhật: 2026-12-14 · Áp dụng cho mọi code trong `src/`, `scripts/`. Nguyên tắc chung: **YAGNI · KISS · DRY**.
+> Cập nhật: 2026-12-15 · Áp dụng cho mọi code trong `src/`, `scripts/`. Nguyên tắc chung: **YAGNI · KISS · DRY**.
 
 ## 1. Nguyên tắc chung
 
@@ -19,7 +19,7 @@
 | File code (`.ts`, `.tsx`, `.mjs`, `.cjs`) | kebab-case, tên mô tả đủ nghĩa | `sw-update-manager.web.ts`, `build-web.mjs` |
 | Thư mục | kebab-case | `src/features/diagnostics/` |
 | Route Expo Router | theo tên màn/URL, đúng quy ước file-based | `src/app/(child)/trace/[id].tsx` |
-| Component React | PascalCase export | `DiagOverlay`, `SpikeTraceCanvasHost` |
+| Component React | PascalCase export | `DiagOverlay`, `TracingCanvasHost` |
 | Hàm, biến | camelCase | `applyUpdateIfSafe`, `buildId` |
 | Hằng số | UPPER_SNAKE_CASE | `MAX_LINES`, `DISTRACTOR_STRATEGY` |
 | Type, interface | PascalCase | Ví dụ kế hoạch: `ProfileProgress`, `TraceEvaluator` (chưa có trong code) |
@@ -61,7 +61,7 @@
 | Quy tắc | Lý do |
 |---|---|
 | Code riêng web: đặt trong file `*.web.ts(x)`; file base là no-op hoặc bản native | Metro chọn file theo platform; tránh `if (Platform.OS)` rải rác |
-| Chỉ `src/features/tracing/skia/` và host `*.web.tsx` được chạm Skia (sau P2) | Skia web phải lazy load `canvaskit.wasm` qua `WithSkiaWeb` |
+| Chỉ `src/features/tracing/skia/` và `tracing-canvas-host*.tsx` được import Skia | Skia web phải lazy load `canvaskit.wasm` qua `WithSkiaWeb` |
 | Không `import` trực tiếp Skia ở đầu file root hoặc route không cần vẽ | Static export chạy trong Node; tránh chạm Skia lúc render server |
 | Không dùng `require()` động | Metro cần import tĩnh; asset registry được sinh bằng script |
 | Lưu trữ: AsyncStorage (zustand persist), không MMKV | MMKV không có trong Expo Go |
@@ -99,10 +99,10 @@
 
 | Loại | Công cụ | Phạm vi |
 |---|---|---|
-| Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate), layout bản đồ, ngày local |
+| Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate/apply-result/backup), tracing (evaluator, session, pointer, rules), sao, layout bản đồ, ngày local |
 | Integrity dữ liệu | `src/content/content-integrity.test.ts` | Mọi asset trong registry tồn tại; số lượng 29/11/35/137; `confusableWith` và `unlock.lessonId` trỏ đúng |
 | Golden fixture | `src/features/progress/fixtures/progress-v1.json` | Đổi shape tiến độ phải bump version + thêm fixture |
-| Hệ thống | Giả lập CF local + Chrome headless (đã làm cho spike) | Header, CSP, 308/404, hydrate, SW |
+| Hệ thống | Giả lập CF local + Chrome headless (`serve:dist`) | Header, CSP, 308/404, hydrate, SW |
 | QA thủ công | iPad Safari (PWA từ icon) | Audio, tô, offline, update, kịch bản gián đoạn |
 
 - Không E2E (không có simulator iOS trên Windows).

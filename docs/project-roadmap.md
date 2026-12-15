@@ -1,6 +1,6 @@
 # Lộ trình dự án
 
-> Cập nhật: 2026-12-14 · Nguồn: [plan MVP](../plans/261214-0921-kids-alphabet-numbers-mvp/plan.md). Tổng công ước tính ~191h (gồm contingency 25h).
+> Cập nhật: 2026-12-15 · Nguồn: [plan MVP](../plans/261214-0921-kids-alphabet-numbers-mvp/plan.md). Tổng công ước tính ~191h (gồm contingency 25h).
 
 ## Trạng thái các phase
 
@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 0 | Repo hygiene, spike PWA (GO/NO-GO), setup, import data, registry, headers/CSP, diagnostics | **Đang làm** (còn test iPad, deploy) | 24h | [phase-00](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-00-setup-tokens-content-loader-pwa-spike.md) |
 | 1 | Content layer, audio 2 kênh, progress store, màn 01–05, 07, bản đồ số | **Implemented — chờ QA iPad** | 34h | [phase-01](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-01-design-system-and-core-learning-screens.md) |
-| 2 | Trace engine, màn 06, màn 09 cơ bản, sao lưu tối thiểu → **Release 1** | Chưa bắt đầu | 38h | [phase-02](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-02-tracing-engine-and-trace-screen.md) |
+| 2 | Trace engine, màn 06, màn 09 cơ bản, sao lưu tối thiểu → **Release 1** | **Code xong — chưa deploy, chưa QA iPad** | 38h | [phase-02](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-02-tracing-engine-and-trace-screen.md) |
 | 3 | Trò chơi và question generator | Chưa bắt đầu | 16h | [phase-03](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-03-games-and-question-generator.md) |
 | 4 | Sticker, streak, màn 12, 13 | Chưa bắt đầu | 14h | [phase-04](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-04-rewards-stars-and-stickers.md) |
 | 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian | Chưa bắt đầu | 18h | [phase-05](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-05-profiles-parent-gate-report-time-limit.md) |
@@ -21,7 +21,7 @@
 
 - [x] `.gitignore` (chặn secret, `dist/`, `data-source/`, `*.zip`).
 - [x] Scaffold Expo SDK 58 (expo ~58.1.3, RN 0.88.2, React 19.3, TS 6 strict + `noUncheckedIndexedAccess`, React Compiler bật).
-- [x] Spike PWA: route `/dev/spike`, canvas Skia, 2 backend audio.
+- [x] Spike PWA: route `/dev/spike` (đã xóa khi làm P2), canvas Skia, 2 backend audio.
 - [x] Lớp PWA: SW update tại điểm an toàn, boot web, chặn zoom.
 - [x] Diagnostics `?debug=1`.
 - [x] Script build, serve giả lập CF, tunnel, deploy preview/prod.
@@ -63,13 +63,33 @@
 - [ ] Đưa smoke sang E2E tự động (hiện là script ngoài repo).
 - [ ] Đối chiếu số test: báo cáo retest 67, lúc cập nhật docs 72.
 
+## Phase 2: đã làm và còn lại
+
+**Đã làm (code xong, chưa deploy, chưa QA iPad)**
+
+- [x] Tracing engine: evaluator, session, primary-pointer, idle prompter; canvas Skia (native và web host).
+- [x] Màn 06 `/trace/[id]`, màn 09 `/lesson-complete`.
+- [x] Ghi kết quả bài (`applyLessonResult`, idempotent) và bảng sao dùng chung.
+- [x] Sao lưu tối thiểu (`/backup`); khôi phục có raw backup và rollback khi ghi lỗi; banner `writeFailed`.
+- [x] Sửa precache `letters/`, `numbers/` (SW install, offline từ P1).
+- [x] Xóa spike (`src/app/dev/`, `src/dev-spike/`).
+- [x] Kiểm: jest 423 pass, tsc 0 lỗi, `build:web:prod` pass, smoke Chrome pass.
+
+**Còn lại**
+
+- [ ] Deploy preview: user cấp token Cloudflare qua env phiên, xem [deployment-guide](./deployment-guide.md#12-release-1-phase-2-quy-trình).
+- [ ] Kiểm trên *.pages.dev: SW cài được, `/letters` (không `/` cuối), offline.
+- [ ] QA iPad: tô nét (không cuộn/zoom), audio trong bài, offline từ icon, standalone.
+- [ ] Kiểm lại các GO item cũ trên màn thật (`/trace/[id]`, `/letters/[id]`), vì route spike đã xóa.
+- [ ] Deploy production sau khi preview QA pass.
+
 ## Milestones
 
 | Mốc | Điều kiện | Trạng thái |
 |---|---|---|
 | M0: Spike GO/NO-GO | Mọi GO item pass trên PWA mở từ icon (tô `c`, audio a–e, máy bay → mở lại, 0 vi phạm CSP, deploy bản 2 chỉ áp tại điểm an toàn) | Chờ iPad |
 | M0b: Fallback NO-GO | Nếu M0 fail: đổi render SVG và/hoặc Web Audio, timebox 4h; vẫn fail thì dừng và báo user | Chưa cần |
-| M1: Release 1 | Sau P2; URL production; bé học chữ và số; sao lưu tối thiểu | Chưa đến |
+| M1: Release 1 | Sau P2; URL production; bé học chữ và số; sao lưu tối thiểu | Code P2 xong; chờ QA iPad và deploy |
 | M2: MVP đầy đủ | Sau P6; QA iPad pass; 0 request bên thứ ba | Chưa đến |
 
 ### Bảng GO items (trùng README)
@@ -103,3 +123,4 @@
 |---|---|
 | 2026-12-14 | Khởi tạo lộ trình từ plan MVP (đã audit và validate ngày 2026-12-14) |
 | 2026-12-14 | Cập nhật: P0 phần setup/importer/registry/tokens xong; P1 Implemented chờ QA iPad |
+| 2026-12-15 | P2 code xong (chưa deploy, chưa QA iPad); sửa precache `letters/`, `numbers/`; xóa spike |

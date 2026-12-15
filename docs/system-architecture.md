@@ -70,7 +70,7 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 - `manifestTransforms` đổi `index.html` → `/`, `x/index.html` → `x/` (giữ dấu `/`), `/x.html` → `/x`. Cloudflare Pages trả 308 cho `/x.html`, precache không được lưu redirect.
 - Lỗi đã sửa (2026-12-15): regex cũ đổi `letters/index.html` thành `letters` (thiếu `/`). Một URL không phải 200 làm cả SW install thất bại, nên offline không chạy từ P1. Nay precache là `letters/` và `numbers/`. Kiểm trên *.pages.dev: xem [deployment-guide.md](./deployment-guide.md#12-release-1-phase-2-quy-trình).
 - `navigateFallback: '/'`: URL này phải đã có trong precache.
-- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 40 URL, ~11,2 MB (đo ở P0; đã thêm audio/ảnh P1 thì cần đo lại).
+- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 522 URL, ~27,2 MB (build 2026-12-15); vượt mục tiêu NFR-03 (< 20 MB).
 
 ### 3.2 Cập nhật an toàn
 
@@ -343,5 +343,54 @@ Giới hạn đã biết:
 - Chưa kiểm trên Safari iPad thật: audio, offline, update, mở từ icon, standalone dương tính.
 - Chưa có E2E tự động; smoke test là script ngoài repo (headless Chrome).
 - Web không có UI thread thật (Reanimated chạy JS): giữ tiến độ tô ngoài React state (P2).
-- `replaceAll` không chờ persist xong: quota đầy có thể báo khôi phục thành công trong khi chưa lưu.
+- `replaceAll` không chờ persist xong: quota đầy có thể báo khôi phục thành công trong khi chưa lưu. Riêng đường sao lưu (`importProgressJson`) đã chờ ghi và rollback (mục 7.4).
 - Giọng đọc edge-tts không chính thức: chỉ dùng trong gia đình.
+
+## 13. Tô chữ và kết thúc bài (Phase 2)
+
+Luồng một lần tô (`/trace/[id]`, màn 06 → `/lesson-complete`, màn 09):
+
+```
+ngón tay (1 ngón; primary-pointer.ts bỏ ngón thứ 2)
+  → skia/use-trace-gesture.ts (gesture, runOnJS; vẽ mực trong shared value)
+  → use-trace-lesson.ts: TraceInput { down, move, up, cancel }
+      → trace-lesson-session.ts: nhiều vòng (chữ: thường → hoa; số: cùng glyph ×2), đếm lỗi, cờ hint
+          → trace-evaluator.ts: thuần, O(32)/move, trả TraceEvent[]
+  ← TraceEvent: strokeDone, strokeFailed, offPath, progress, glyphDone ...
+  → audio: feedback (tracing.json.feedback): sfx.star, feedback.sets.traceDone, sfx.wrong-soft (≤1/s), idle
+  → glyphDone vòng cuối: applyLessonResult(sessionId, mistakes, stars) vào progress store (lưu NGAY)
+  → sau 3 s: router.replace('/lesson-complete', { id, stars })
+  → màn 09: sfx.lesson-complete + sao; "Tiếp" (item kế) hoặc về bản đồ (dismissTo)
+```
+
+Quy tắc (nguồn: `content/tracing.json`, `traceRulesFor`):
+
+| Mục | Giá trị |
+|---|---|
+| Hệ tọa độ | Box 100×100; mọi nét đổi về đây. Vẽ có lề 4 đơn vị (đuôi g, p, q, y) |
+| Nét xong | `completeAt` 0.85 của nét; tô kín phần còn lại |
+| Dung sai | `tolerance` 12; độ khó `easy`: `toleranceEasy` 16 (`ProfileProgress.traceDifficulty`) |
+| Bước đi mỗi move | `maxSkip` 0.15 độ dài nét; đi theo bước `WALK_STEP` 2 |
+| Lệch nét | Quá `failAfterOffPathMs` 400 ms → xóa nét, tính 1 lỗi (`strokeFailed`) |
+| Gợi ý | Sau `hintAfterFails` 2 lỗi trên một nét → hoạt ảnh bàn tay; im `idleHintSeconds` 6 s → `idle` sfx, tối đa 3 lần, không khi đang có voice |
+| Auto-continue | Nét kế bắt đầu luôn khi ngón đã ở start dot; nét này không thể fail (chỉ reset) |
+| Sao | `stars.rule`: 0 lỗi → 3 sao; ≤2 lỗi → 2 sao; còn lại → 1 sao (`starsFromRule`) |
+
+Ghi kết quả:
+
+- `applyLessonResult` không đổi state nếu `sessionId` đã có trong `appliedSessions` (giữ 20 id): double tap hay render lại không cộng sao hai lần.
+- `totalStars` cộng thêm; `lessons[id].bestStars` giữ mức cao nhất; `items[id]` tăng `attempts` và cộng `mistakes`.
+- Chỉ profile active được ghi. Profile không tồn tại → không đổi gì.
+- Thoát màn 06 trước khi xong bài: không lưu gì (lưu chỉ xảy ra khi glyph cuối xong). Thoát trong 3 s chờ sau glyph cuối: kết quả đã lưu, nhưng không chuyển sang màn 09 (timer bị hủy khi unmount).
+
+Skia và host:
+
+- Chỉ `src/features/tracing/skia/` được import Skia. `tracing-canvas-host.tsx` (native) import thẳng `skia/tracing-canvas`.
+- `tracing-canvas-host.web.tsx`: render placeholder tới khi client, rồi `WithSkiaWeb` tải `/canvaskit.wasm` (đặt trong `public/`) và mới import `skia/`. Static export không chạm Skia.
+- Màn 06 có `ErrorBoundary`: CanvasKit lỗi → "Thử lại" (web: tải lại trang, vì promise đã reject).
+
+Sao lưu (`src/app/backup.tsx`, `progress-backup.ts`):
+
+- Xuất: `{ state, version }` dạng JSON, cùng định dạng màn recovery nhận. Copy qua `copyOrShareText`; nếu copy thất bại, hiện ô text để chép tay. Dữ liệu không gửi đi đâu.
+- Nhập: xem mục 7.4 (backup raw trước, `replaceAll`, rollback nếu ghi lỗi).
+- Truy cập: màn 01, chạm mascot 5 lần (`BACKUP_TAPS`).

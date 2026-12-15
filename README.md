@@ -4,14 +4,15 @@ Expo (SDK 58, Expo Router, TS strict) app dạy 29 chữ cái tiếng Việt + s
 Bé dùng bản **PWA** (static export, "Thêm vào MH chính" trên iPad, offline bằng Workbox).
 Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-kids-alphabet-numbers-mvp/plan.md](plans/261214-0921-kids-alphabet-numbers-mvp/plan.md).
 
-**Trạng thái (2026-12-14):**
+**Trạng thái (2026-12-15):**
 
 | Phase | Trạng thái |
 |---|---|
 | P0 Setup, importer, registry, tokens, spike PWA | Đang làm: còn test iPad (GO/NO-GO) và deploy preview (chờ token Cloudflare) |
 | P1 Content, audio, tiến độ, màn 01–05, 07, bản đồ số | Implemented, chờ QA iPad |
+| P2 Tô chữ/số (06), màn 09, sao lưu tối thiểu (Release 1) | Code xong, chưa deploy, chưa QA iPad |
 
-Kiểm trên Chrome headless qua `serve:dist`: smoke 38/38 pass. Chưa có kết quả trên Safari iPad và chưa có audio thật.
+Đã kiểm: jest 423 pass, `tsc` 0 lỗi, `build:web:prod` pass, smoke Chrome headless qua `serve:dist` pass. Chưa có kết quả trên Safari iPad và chưa có audio thật.
 Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
 
 ## Tài liệu
@@ -75,9 +76,9 @@ Firewall Windows (Expo Go qua LAN): rule profile Private, chỉ mở TCP 8081.
   (lỗi JS, CSP violation, SW lifecycle, audio). Log lưu ở `localStorage['abc-diag']`.
 - Không bao giờ hiện cho bé nếu không có `?debug=1`.
 
-## Spike PWA (P0) — GO/NO-GO
+## Checklist QA iPad (GO/NO-GO, từ spike P0)
 
-Route tạm `/dev/spike` (xóa cuối P2). Kiểm trên **PWA preview mở từ icon** trên iPad.
+Route spike `/dev/spike` đã xóa ở P2, nên kiểm lại trên màn thật: tô `c` ở `/trace/[id]`, audio ở `/letters/[id]`. Kiểm trên **PWA preview mở từ icon** trên iPad. Quy trình release: [deployment-guide mục 12](docs/deployment-guide.md#12-release-1-phase-2-quy-trình).
 
 | GO item | Kết quả |
 |---|---|

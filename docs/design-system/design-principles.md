@@ -22,9 +22,9 @@
 | Cột nội dung tối đa | 600px, căn giữa trên iPad |
 | Hướng | Dọc là chính; layout chịu được ngang (iOS PWA không khóa xoay) |
 | Vùng tô chữ | `min(width, height × 0.55)` |
-| Nền | Kem nhạt (`#FFF7E8` trong spike) |
+| Nền | Kem nhạt (`colors.bgCream`) |
 
-Giá trị trong spike chỉ là tạm. Token chính thức sẽ đến từ Figma (`src/design-system/tokens.ts`, kế hoạch P0 bước 8).
+Giá trị màu, font và kích thước lấy từ Figma `0:1` qua `src/design-system/tokens.ts`. Snapshot Figma còn partial, có chỗ lệch: xem [tokens.md](./tokens.md).
 
 ## 3. Phản hồi và âm thanh
 
@@ -36,7 +36,7 @@ Giá trị trong spike chỉ là tạm. Token chính thức sẽ đến từ Fig
 | Bé im lâu | Sau vài giây, gợi ý bằng giọng `thinking` (bỏ qua khi đang có giọng khác) |
 | Hoàn thành bài | Confetti, badge, số sao, lời khen (kế hoạch P2–P4) |
 
-Âm thanh phải phát được khi công tắc im lặng bật (kiểm trong spike mục audio e).
+Âm thanh phải phát được khi công tắc im lặng bật (GO item audio e trong [README](../../README.md)).
 
 ## 4. Tô chữ
 

@@ -31,7 +31,7 @@ Tổng ≈ **191h** công code. Nút thắt = vòng test trên iPad của user �
 **Trạng thái 2026-12-15**
 - P0 còn mở: GO/NO-GO trên iPad (spike route đã xóa ở P2), Expo Go version, token Cloudflare + deploy preview, secret scan + commit đầu, chốt URL production.
 - P1: jest 12 suite / 72 test pass, tsc 0 lỗi, smoke headless 38/38, review vòng 3 9.5/10 APPROVED. Còn QA iPad. Lệch plan: xem phase-01 mục Sync.
-- P2: code xong. jest 24 suite / 423 test pass, tsc 0, lint 0 error / 8 warning, `build:web:prod` pass, smoke Chrome pass. Chưa chạy iPad, chưa deploy. Chặn Release 1: token CF, deploy preview, QA iPad icon, mục sao lưu trong `docs/deployment-guide.md`. Chi tiết: phase-02 mục Sync.
+- P2: code xong. jest 24 suite / 423 test pass, tsc 0, lint 0 error / 8 warning, `build:web:prod` pass, smoke Chrome pass. Chưa chạy iPad, chưa deploy. Chặn Release 1: token CF, deploy preview, QA iPad icon. Chi tiết: phase-02 mục Sync.
 - Figma: `0:1` + màn 01 đầy đủ; 02–13 PARTIAL (hết quota MCP Starter).
 
 ## Key Dependencies

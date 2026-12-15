@@ -82,6 +82,7 @@ Delete
 - [ ] (dời từ P2, QA iPad) Chốt `BARELY_MOVED` = 5 trên iPad thật: palm trôi bao nhiêu; iPadOS có gửi `pointercancel`/touchcancel cho palm không
 - [ ] (dời từ P2, QA iPad) Ngón thứ hai chạm gần start dot không cướp nét đang vẽ (cửa sổ ngắn, không cộng fail)
 - [ ] (dời từ P2, kiểm trên `*.pages.dev`) URL `/letters` (không `/` cuối) trả gì; SW cài được (precache clean URL, không 308). Lỗi → sửa `workbox-config.cjs`. Gating cho Release 1 ở phase-02
+- [ ] Precache hiện 522 URL / 27,2 MB (build 2026-12-15), vượt mục tiêu < 20 MB: giảm dung lượng hoặc chỉnh mục tiêu
 
 ## Success Criteria
 - Mọi tests, `tsc`, lint pass; checklist QA 100%; 40 mục học chạy offline.
