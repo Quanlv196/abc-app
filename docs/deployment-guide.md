@@ -86,14 +86,12 @@ Trước khi deploy production: QA đủ checklist trên PWA preview, không cò
 
 ### Cập nhật SW cho bé
 
-Bản mới được tải nền, chỉ kích hoạt tại điểm an toàn. Chi tiết: [system-architecture mục 3.2](./system-architecture.md#32-cập-nhật-an-toàn).
+Chi tiết: [system-architecture mục 3.2](./system-architecture.md#32-cập-nhật-an-toàn).
 
-- **Màn 01** (mở app, kể cả cold start): bản đang chờ được áp ngay, không cần bấm "Bắt đầu" hai lần.
-- **Khu phụ huynh** (cổng 10): áp khi tiến độ đã ghi được vào máy.
-- Trang chỉ tải lại khi tiến độ đã ghi được. Nếu bé đang tô hoặc đang chơi, app chờ tới khi bé rời màn đó. Chrome có thể hoãn kích hoạt SW mới khoảng 30 s khi SW cũ đang bận (đo trên Chrome headless), nên tải lại có thể tới sau khi bé đã vào bài. Không chờ qua cả màn khen, vì mỗi màn là một file JS riêng và file bản cũ không còn trong cache hay trên server.
-- Trang chủ không phải điểm an toàn.
-
-Sau deploy production: mở app một lần khi có mạng, rồi đợi ở màn 01 (hoặc vào khu phụ huynh) để SW áp bản mới.
+- **Không cần làm gì:** app tự kiểm bản mới mỗi lần mở hoặc quay lại từ nền, rồi tải nền. Đang ở màn 01 thì áp ngay khi tải xong; ở màn khác thì áp ở lần quay lại kế tiếp, hoặc khi mở lại app.
+- **Muốn có ngay:** khu phụ huynh → khối **Ứng dụng** → **Kiểm tra cập nhật** → **Cập nhật ngay**. App mở lại ở màn 01; so dòng "build …" với `BUILD_ID` vừa deploy.
+- App không đổi bản khi bé đang tô, đang chơi, đang ở màn khen, hoặc khi tiến độ chưa ghi được vào máy.
+- **Bản trên máy chưa có nút "Kiểm tra cập nhật"** (build `b4ffb0f` trở về trước): đóng hẳn app (vuốt khỏi danh sách app), mở lại khi có mạng, đợi khoảng nửa phút ở màn 01 rồi bấm "Bắt đầu". Chưa đổi thì làm lại lần nữa, hoặc dùng "Tải lại dữ liệu offline". Không xóa icon.
 
 ## 6. Kiểm tra sau deploy
 
@@ -166,7 +164,8 @@ Quy tắc khi rollback:
 - **Sao lưu**: khu phụ huynh → khối Sao lưu → **Sao chép tiến độ**. Nội dung vào clipboard (hoặc mở share sheet). Nếu không copy được, màn hiện ô text để chép tay. Dán vào Ghi chú hoặc tin nhắn cho chính mình để giữ. Nút chỉ hiện khi đã có bé.
 - **Khôi phục**: khu phụ huynh → "Khôi phục từ bản đã giữ": dán nội dung đã sao chép, app hỏi xác nhận kèm tên các bé trong bản đó. Khôi phục **thay toàn bộ** tiến độ hiện có. Trước khi thay, app giữ dữ liệu cũ thành một bản backup. Bản từ app mới hơn, hoặc bản có bé bị hỏng một phần, bị từ chối và app không đổi gì.
 - **Sẵn sàng offline ✓**: khối Ứng dụng báo app đã tải đủ file để chạy không cần mạng. Nếu còn "Chưa sẵn sàng offline ✗", mở app khi có mạng và đợi.
-- **Tải lại dữ liệu offline**: tải lại bộ file offline, tiến độ giữ nguyên. Giữ mạng và để app mở tới khi dòng "Sẵn sàng offline ✓" hiện lại. Nút không chạy khi có tiến độ chưa ghi được vào máy.
+- **Kiểm tra cập nhật**: khối Ứng dụng → "Kiểm tra cập nhật". Có bản mới thì app tải về rồi hiện "Cập nhật ngay"; tiến độ giữ nguyên.
+- **Tải lại dữ liệu offline** (khi app thiếu file hoặc không chạy được lúc mất mạng): tải lại bộ file offline, tiến độ giữ nguyên. Giữ mạng và để app mở tới khi dòng "Sẵn sàng offline ✓" hiện lại. Nút không chạy khi có tiến độ chưa ghi được vào máy.
 - **Giới hạn mỗi ngày**: khu phụ huynh → Cài đặt → Giới hạn mỗi ngày (Tắt, 10, 15, 20, 30 phút). Tính chung cho cả iPad. Hết giờ: bài tô hoặc game đang làm được làm nốt, tối đa 3 phút học, rồi màn "Nghỉ thôi" hiện. Ở "Nghỉ thôi", bấm nút phụ huynh để thêm 10 hoặc 20 phút cho hôm nay. Ngày mới thì tự hết giới hạn.
 - Không xóa icon khi chưa sao chép tiến độ. Xóa icon làm mất toàn bộ dữ liệu của bé.
 - **Sao lưu định kỳ** (ví dụ mỗi tuần, và trước khi xóa icon hoặc rollback): khu phụ huynh → Sao chép tiến độ, dán vào Ghi chú hoặc tin nhắn cho chính mình.
@@ -272,6 +271,9 @@ Chạy trên PWA mở từ icon (icon preview cho bản thử, icon production c
 - [ ] Hint sau 2 lần sai; idle 6 s.
 
 **Cập nhật SW**
+- [ ] Deploy bản mới → khu phụ huynh → "Kiểm tra cập nhật" → "Cập nhật ngay" → app mở ở 01 với build mới, tiến độ còn.
+- [ ] Deploy bản mới khi app treo nền ở trang chủ → mở lại (tải) → xuống nền, mở lại lần nữa → build mới. Không bấm gì.
+- [ ] Cài icon mới, deploy ngay trong lần mở đầu tiên → app vẫn nhận bản mới.
 - [ ] Deploy bản mới khi PWA đang treo nền → resume → màn tô vẫn chạy.
 - [ ] Bản mới áp ở màn 01 (cold start) hoặc cổng 10; BUILD_ID đổi; không reload giữa bài.
 

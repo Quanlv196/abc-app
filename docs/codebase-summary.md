@@ -114,8 +114,8 @@ abc-app/
 | `src/features/pwa/storage-persist-status.web.ts` | `storage.persist()` khi boot và hiển thị ở màn 11 | Bản native là no-op |
 | `src/features/navigation/index-route-hrefs.ts` | Href `/letters`, `/numbers` ép kiểu `Href` | Xem [system-architecture.md](./system-architecture.md#typed-routes) |
 | `src/features/diagnostics/diag-log.ts` | Ring buffer 200 dòng, `localStorage['abc-diag']`; overlay bật trong bộ nhớ | Bắt error, unhandledrejection, CSP, visibility, pageshow |
-| `src/features/pwa/sw-update-manager.web.ts` | Workbox: đăng ký SW, `applyUpdateIfSafe()` (xét cả `registration.waiting`), `reloadWhenSafe()` | Không `skipWaiting` tự động; reload chờ khi rời màn tô/game và tiến độ đã ghi |
-| `src/features/pwa/sw-update-manager.ts` | Bản native: no-op (`registerServiceWorker`, `hasWaitingUpdate`, `applyUpdateIfSafe`) | Expo Go không có SW |
+| `src/features/pwa/sw-update-manager.web.ts` | Đăng ký SW, tự kiểm bản mới khi quay lại từ nền, `applyUpdateIfSafe()`, `checkForUpdate()`, `reloadWhenSafe()` | API trình duyệt, không thư viện; bảng điểm an toàn: [system-architecture mục 3.2](./system-architecture.md#32-cập-nhật-an-toàn) |
+| `src/features/pwa/sw-update-manager.ts` | Bản native: no-op (`registerServiceWorker`, `hasWaitingUpdate`, `applyUpdateIfSafe`, `checkForUpdate`) | Expo Go không có SW |
 | `src/design-system/tokens.ts` | Nguồn token duy nhất | Shadow đặc qua `solidShadow()` (chuỗi `boxShadow`) |
 | `src/lib/use-multi-tap.ts`, `use-now.ts`, `build-id.ts` | Chạm nhiều lần (ẩn), giờ hiện tại có làm mới, BUILD_ID | Dùng ở màn 11 và 01 |
 | `scripts/import-content-package.mjs` | Importer gói data | Liệt kê zip trước khi giải nén |
@@ -186,14 +186,14 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/parent-gate/*.test.ts` | Phép cộng, cooldown, `next` hợp lệ, phiên phụ huynh |
 | `src/features/parent-report/progress-report.test.ts` | Tuần, trung bình, cặp hay nhầm |
 | `src/features/session-timer/daily-usage-tracker.test.ts` | Giới hạn, grace 180 s, bộ đếm theo tick và pause |
-| `src/features/pwa/sw-update-manager.test.ts` | Cold start áp bản chờ, race trước `register()`, reload đợi màn tô/game và tiến độ chưa ghi |
+| `src/features/pwa/sw-update-manager.test.ts` | Áp bản chờ theo từng màn, quay lại từ nền, lần cài đầu, reload đợi màn tô/game, kiểm tra cập nhật (mạng lỗi, tải đứt, timeout) |
 | `src/features/learning-map/map-node-layout.test.ts`, `learning-item/highlighted-word.test.ts` | Layout ô, tô sáng từ |
 | `src/features/tracing/*.test.ts`, `rewards/star-rules.test.ts` | Evaluator (1 bài, mọi glyph, auto-continue), session, pointer, idle, rules theo độ khó, sao |
 | `src/features/progress/apply-lesson-result.test.ts`, `apply-game-result.test.ts` | Ghi kết quả bài và game (idempotent) |
 | `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game |
 | `src/features/rewards/*.test.ts` | Streak, luật sticker (7 loại), apply-rewards, hàng đợi màn 13 |
 
-Số liệu đo ngày 2026-12-16 (sau P6 làm trên máy): `npm test` 42 suite, 621 test pass; lint 0 error, 14 warning.
+Số liệu đo ngày 2026-12-16 (sau P6 làm trên máy): `npm test` 42 suite, 642 test pass; lint 0 error, 14 warning.
 
 ## 5. Phụ thuộc chính
 
@@ -204,7 +204,7 @@ Số liệu đo ngày 2026-12-16 (sau P6 làm trên máy): `npm test` 42 suite, 
 | Âm thanh, rung | `expo-audio ~58.0.12`, `expo-haptics ~58.0.8`, `expo-asset ~58.0.21` |
 | Vẽ và cử chỉ | `@shopify/react-native-skia 2.14.0`, `react-native-gesture-handler ~3.3.0`, `react-native-reanimated 4.7.1`, `react-native-svg 15.16.0` |
 | Font và hình | File `.ttf` trong `assets/fonts/` (Baloo 2, Nunito; OFL), `expo-image`, `expo-font` |
-| PWA | `workbox-window ^7.4.1` (runtime); `workbox-cli 7.4.1` (dev, exact) |
+| PWA | `workbox-cli 7.4.1` (dev, exact); runtime dùng API trình duyệt |
 | Test và lint | `jest 30.5.2`, `jest-expo 58.0.16`, `eslint ^9`, `eslint-config-expo ~58.0.4` |
 | Deploy | `wrangler 4.173.1`, `cloudflared 0.9.0`, `sharp 0.35.6` (dev, exact) |
 

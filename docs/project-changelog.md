@@ -5,6 +5,26 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-16
 
+### Kiểm tra cập nhật trong app
+
+Lý do: sau khi deploy, app trên điện thoại vẫn chạy bản cũ. iOS đưa lại trang cũ từ nền nên không có page load, và không ai kiểm bản mới.
+
+#### Added
+- Khu phụ huynh, khối Ứng dụng: "Kiểm tra cập nhật" → "Cập nhật ngay" (`app-update-row.tsx`, `checkForUpdate()`).
+- App tự kiểm bản mới mỗi lần quay lại từ nền; áp bản đã tải khi quay lại ở màn không có việc dở.
+
+#### Changed
+- `sw-update-manager.web.ts` viết lại trên API Service Worker của trình duyệt; gỡ `workbox-window`.
+- `workbox-config.cjs`: thêm `clientsClaim` (chỉ tác dụng ở lần cài đầu).
+
+#### Fixed
+- Deploy trong lần mở đầu sau khi cài: trang không bao giờ biết có bản mới.
+- Bản tải xong khi đang ở màn 01 phải chờ bấm "Bắt đầu" mới áp.
+- Lần cài đầu bị đứt không tự cài lại khi quay lại từ nền.
+
+#### Verified
+- jest 42 suite / 642 test pass; `tsc` 0 lỗi. Smoke Chrome headless với mô phỏng deploy (mọi hash JS đổi, file cũ trả 404): cập nhật 19/19, deploy khi đang chơi 7/7, smoke tổng 40/40. Chưa kiểm trên iPhone/iPad.
+
 ### Phase 6 — PWA hardening, audio, docs (làm trên máy xong; chưa deploy, chưa QA iPad)
 
 #### Added

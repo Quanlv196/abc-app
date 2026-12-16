@@ -80,30 +80,37 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 
 ### 3.2 Cập nhật an toàn
 
-Cấu hình **không** có `skipWaiting` và `clientsClaim`. Bản mới nằm ở `waiting` cho đến khi app gọi `applyUpdateIfSafe()` ở điểm an toàn.
+Cấu hình **không** có `skipWaiting`. Bản mới nằm ở `registration.waiting` cho đến khi app gửi `SKIP_WAITING` ở điểm an toàn. `sw-update-manager.web.ts` dùng thẳng API Service Worker của trình duyệt và luôn đọc trạng thái từ registration, không giữ cờ riêng: iOS treo trang nhiều ngày nên event quanh lúc đó dễ bị lỡ.
 
 ```mermaid
 sequenceDiagram
     participant App as React app (sw-update-manager)
-    participant WB as Workbox (window)
-    participant SW as sw.js (waiting)
-    App->>WB: register('/sw.js')
-    WB->>SW: install + precache bản mới
-    SW-->>WB: event 'waiting' (không tự kích hoạt)
-    WB-->>App: hasWaitingUpdate() = true
-    Note over App: Chỉ tại điểm an toàn: màn 01 (mount, kể cả cold start), màn 10
-    App->>WB: applyUpdateIfSafe(): registration.waiting hoặc event 'waiting' → messageSkipWaiting()
-    SW-->>WB: event 'controlling' (có thể trễ ~30 s nếu SW cũ đang bận)
-    WB-->>App: reloadWhenSafe() → location.reload() (chỉ khi isUpdate)
-    Note over App: Đang ở màn tô/game thì chờ tới khi rời màn đó
+    participant Reg as ServiceWorkerRegistration
+    participant SW as sw.js bản mới
+    App->>Reg: lookForUpdate(): register('/sw.js') + update()
+    Note over App: Lúc mở trang, mỗi lần quay lại từ nền, ở điểm an toàn, khi phụ huynh bấm kiểm tra
+    Reg->>SW: install + precache phần thay đổi
+    SW-->>Reg: waiting (không tự kích hoạt)
+    App->>SW: SKIP_WAITING, chỉ ở màn cho phép
+    SW-->>App: controllerchange (có thể trễ ~30 s nếu SW cũ đang bận)
+    App->>App: reloadWhenSafe(): đang tô/game thì chờ rời màn
 ```
 
-- Điểm an toàn: màn 01 (mount, kể cả cold start) và màn 10, đều sau khi `savePendingProgress()` thành công (mục 16.2); nút "Bắt đầu" kiểm `writeFailed`. Trang chủ không gọi `applyUpdateIfSafe`.
-- Cold start: `applyUpdateIfSafe()` xét thêm `registration.waiting` sau khi `register()` xong. Bản chờ được áp ngay ở màn 01, không cần bấm "Bắt đầu" hai lần.
-- `reloadWhenSafe()` (khi `controlling` với `isUpdate`): nếu đang ở `/trace/*` hoặc `/games/*` thì chờ tới khi rời màn đó (kiểm mỗi 250 ms); và chờ khi `savePendingProgress()` trả `false`, tức tiến độ chỉ còn trong bộ nhớ (thử lại mỗi 5 s). Màn được kiểm sau cùng, ngay trước khi reload. Màn khác reload ngay, kể cả `/lesson-complete`: mỗi màn là một chunk JS riêng, chunk bản cũ không còn trong cache hay trên server.
-- Thời điểm `controlling` đo trên Chrome headless (SW cũ bận có thể hoãn ~30 s). Chưa đo trên Safari iPad.
-- Chỉ áp dụng **một lần** mỗi page load (`updateApplyAttempted` ở `src/app/index.tsx`). Nếu không reload, nút "Bắt đầu" tiếp tục bình thường, không kẹt ở màn 01.
-- **Không** gọi giữa bài học hoặc trò chơi.
+| Tình huống | Kiểm bản mới | Áp bản đã tải |
+|---|---|---|
+| Mở app, màn 01 | Có | Có, cả khi tải xong lúc đang đứng ở 01 |
+| Cổng phụ huynh (10) | Có | Có, sau `savePendingProgress()` |
+| Quay lại từ nền: trang chủ, bản đồ, học chữ/số, chọn bé, bộ sưu tập | Có | Có |
+| Quay lại từ nền: tô, game, hoàn thành bài, nhận sticker, `/parent/*` | Có | Không |
+| Nút "Kiểm tra cập nhật" (11, khối Ứng dụng) | Có | Khi bấm "Cập nhật ngay" |
+
+- Mọi đường tự áp đều dừng khi tiến độ chưa ghi được hoặc đang hiện màn recovery: SW mới kích hoạt là file bản cũ bị xóa.
+- `reloadWhenSafe()` chạy khi `controllerchange`, trừ lần cài đầu: ở `/trace/*`, `/games/*` thì chờ tới khi rời màn (kiểm mỗi 250 ms); chờ khi `savePendingProgress()` trả `false` (thử lại mỗi 5 s). Không chờ qua `/lesson-complete`: mỗi màn là một chunk JS riêng, chunk bản cũ không còn trong cache hay trên server. Từ `/parent/report` thì mở `/`, vì phiên phụ huynh mất khi tải lại.
+- `clientsClaim: true` chỉ có tác dụng ở lần cài đầu: trang đang mở thuộc về bản vừa cài. Thiếu nó, deploy trong cùng lần mở đó thay SW mà trang không nhận được event nào, và nút kiểm tra báo nhầm "mới nhất".
+- Lần cài đầu bị đứt: lần quay lại từ nền kế tiếp `register()` cài lại, file đã tải được dùng lại.
+- Quay lại từ nền mà mạng chưa lên: thử lại một lần sau 5 s.
+- Nút "Bắt đầu" áp tối đa một lần mỗi page load (`updateApplyAttempted` ở `src/app/index.tsx`). Không reload thì lần bấm sau đi tiếp.
+- Các mốc thời gian đo trên Chrome headless. Chưa đo trên Safari iPhone/iPad.
 
 ### 3.3 Điều kiện offline
 
@@ -356,7 +363,7 @@ File bắt buộc trong `dist/` (kiểm bởi `build-web.mjs`): `index.html`, `_
 | 2 | Hash inline script vào CSP lúc build | Expo export có script inline; CSP không cho `unsafe-inline` |
 | 3 | `navigateFallback: '/'` | URL phải đã có trong precache sau `manifestTransforms` |
 | 4 | Script giả lập CF Pages thay `serve` | Kiểm được `_headers`, 308, 404 giống CF |
-| 5 | Không `skipWaiting`/`clientsClaim` | Không đổi bản giữa bài |
+| 5 | Không `skipWaiting`; `clientsClaim` chỉ cho lần cài đầu | Không đổi bản giữa bài |
 | 6 | Web Audio cho web, không dùng HTMLAudio | Chạy từ timer sau unlock, chồng sfx và voice, resume sau nền (quyết định dựa trên spike; chờ xác nhận iPad) |
 | 7 | Store zustand, không MMKV | MMKV không có trong Expo Go |
 | 8 | Recovery thay vì ghi đè khi lỗi | Dữ liệu bé là không thể tái tạo |
