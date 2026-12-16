@@ -5,6 +5,26 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-16
 
+### Hình dạng, phase 1 — data v1.4.0 và nền tiến độ (branch `feat/shapes`, chưa phát hành)
+
+Bé chỉ thấy một thay đổi: album có 48 ô, 13 sticker mới còn khóa vì chưa có màn học hình.
+
+#### Added
+- `content/shapes.json` (12 hình, 7 tranh ghép) và 66 audio, 40 ảnh; `getShapes()`, `getShape()`, `getPuzzles()`, `getItemsOfType()`.
+- Hình là `LearningItem` thứ ba: tiến độ, nhãn (`item-labels.ts`), href, audio, câu hỏi game đã có nhánh hình.
+- Rule sticker `all_shapes_completed`; hình tính vào `lessons_completed` và `three_star_lessons`.
+- `scripts/compress-content-png.mjs`: importer nén 180 PNG, 4,99 → 0,86 MB.
+
+#### Changed
+- Precache 411 URL / 21,9 MB → 543 URL / 21,3 MB.
+- `getChoiceGames()` thành allow-list loại trò, nên trò mới trong data không hiện thành thẻ lỗi.
+
+#### Lưu ý
+- Bản app cũ không biết id hình: rollback sau khi bé đã học hình sẽ xóa tiến độ và sticker hình.
+
+#### Verified
+- jest 44 suite / 679 test, `tsc` 0 lỗi, lint 0 error, `build:web` pass. Chrome headless: hub 3 thẻ, album 15/48 với tiến độ hình giả lập, 0 lỗi console. Chưa kiểm trên iPad.
+
 ### Kiểm tra cập nhật trong app
 
 Lý do: sau khi deploy, app trên điện thoại vẫn chạy bản cũ. iOS đưa lại trang cũ từ nền nên không có page load, và không ai kiểm bản mới.

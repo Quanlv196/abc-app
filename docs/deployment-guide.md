@@ -39,7 +39,7 @@ npm run build:web:prod     # prod: như trên + fail nếu còn dist/dev
 
 Các file bắt buộc trong `dist/`: `index.html`, `_headers`, `robots.txt`, `404.html`, `manifest.webmanifest`, `canvaskit.wasm`, `sw.js`. Thiếu file thì build fail.
 
-**Giới hạn precache:** `MAX_PRECACHE_BYTES` = 23 MB trong `workbox-config.cjs`, build fail khi vượt. Đo 2026-12-16: 411 URL / 21,9 MB (trước khi thêm `(child)/**` vào `globIgnores`: 503 URL / 24,3 MB). Lớn nhất: `canvaskit.wasm` 8,1 MB, audio 3,8 MB, JS 3,3 MB, sticker 2,3 MB. Mục tiêu đổi từ < 20 MB sang ≤ 23 MB là quyết định của phiên 2026-12-16, **chờ user xác nhận**.
+**Giới hạn precache:** `MAX_PRECACHE_BYTES` = 23 MB trong `workbox-config.cjs`, build fail khi vượt. Đo 2026-12-16 sau khi thêm data hình và nén PNG: 543 URL / 21,3 MB. Trước đó: 411 URL / 21,9 MB (trước khi thêm `(child)/**` vào `globIgnores`: 503 URL / 24,3 MB). Lớn nhất: `canvaskit.wasm` 8,1 MB, audio 3,8 MB, JS 3,3 MB, sticker 2,3 MB. Mục tiêu đổi từ < 20 MB sang ≤ 23 MB là quyết định của phiên 2026-12-16, **chờ user xác nhận**.
 
 `globIgnores` bỏ `(child)/**`: Expo export mỗi trang của route group `(child)` hai lần (`/home` và `/(child)/home`), app chỉ link bản đầu.
 

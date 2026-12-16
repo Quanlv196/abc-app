@@ -75,7 +75,8 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 - Lỗi đã sửa (2026-12-15): regex cũ đổi `letters/index.html` thành `letters` (thiếu `/`). Một URL không phải 200 làm cả SW install thất bại, nên offline không chạy từ P1. Nay precache là `letters/` và `numbers/`. Kiểm trên *.pages.dev: xem [deployment-guide.md](./deployment-guide.md#12-release-1-phase-2-quy-trình).
 - `navigateFallback: '/'`: URL này phải đã có trong precache.
 - Giới hạn một file 15 MB (`maximumFileSizeToCacheInBytes`, `canvaskit.wasm` ~8 MB). Tổng precache giới hạn `MAX_PRECACHE_BYTES` = 23 MB: vượt thì build fail (hàm cuối trong `workbox-config.cjs`).
-- Đo 2026-12-16: 411 URL / 21,9 MB (trước khi thêm `(child)/**`: 503 URL / 24,3 MB). Thành phần lớn: `canvaskit.wasm` 8,1 MB, audio 3,8 MB, JS 3,3 MB, sticker 2,3 MB.
+- Đo 2026-12-16, sau khi thêm data hình và nén PNG: 543 URL / 21,3 MB (`canvaskit.wasm` 8,1 MB, audio 5,7 MB, JS 3,4 MB, HTML 2,6 MB, PNG 0,9 MB).
+- Trước đó: 411 URL / 21,9 MB (trước khi thêm `(child)/**`: 503 URL / 24,3 MB). Thành phần lớn: `canvaskit.wasm` 8,1 MB, audio 3,8 MB, JS 3,3 MB, sticker 2,3 MB.
 - NFR-03 đổi mục tiêu từ < 20 MB sang ≤ 23 MB: quyết định của phiên 2026-12-16, chờ user xác nhận.
 
 ### 3.2 Cập nhật an toàn
@@ -136,12 +137,13 @@ Hash inline script: `build-web.mjs` quét `dist/**/*.html`, tính sha256 từng 
 ## 5. Nội dung và registry
 
 ```
-data-source/abc-app-data-v1.3.0.zip   (gitignored)
+data-source/abc-app-data-1612.zip   (v1.4.0, gitignored)
    │  scripts/import-content-package.mjs
    │   1. liệt kê entry trước khi giải nén; từ chối tuyệt đối, drive, "..", backslash
    │   2. giải nén vào thư mục tạm; từ chối symlink; dọn tạm trong finally
    │   3. content/*.json: phải parse; có trong manifest thì verify sha256
    │   4. asset khớp allow-list: bắt buộc có trong manifest + sha256 (16–64 hex)
+   │   5. nén PNG sang palette trong bộ nhớ (compress-content-png.mjs), rồi mới ghi vào repo
    ▼
 content/*.json + content/import-info.json   (commit vào repo)
    │  scripts/generate-asset-registry.mjs
@@ -153,10 +155,14 @@ src/content/asset-registry.generated.ts     (require() tĩnh cho Metro, getAsset
 content-loader / validator / ref-resolver → màn học, feedback, trò chơi
 ```
 
+PNG trong repo đã nén nên **không khớp** sha256 trong `content/manifest.json`: sha chỉ kiểm trên file gốc lúc import. v1.4.0: 180 PNG, 4,99 → 0,86 MB.
+
+Trò chơi: `getChoiceGames()` là allow-list (`listen_choose`, `count_choose`, chưa nhận `itemType: shape`). Data có thể mang loại trò app chưa chơi được.
+
 Allow-list duy nhất: `scripts/content-asset-allow-list.mjs` (dùng cho importer và registry):
 
 ```
-^assets/(audio/(letters|words|numbers|prompts|sfx|feedback|stickers)|images/(words|feedback|badges)|stickers)/[a-z0-9-]+\.(png|mp3)$
+^assets/(audio/(letters|words|numbers|prompts|sfx|feedback|stickers|shapes/(names|descriptions|examples))|images/(words|feedback|badges|shapes(/(objects|puzzles))?)|stickers)/[a-z0-9-]+\.(png|mp3)$
 ```
 
 Âm UI của app (`assets/audio/ui/*.wav`, sinh bởi `scripts/generate-ui-tap-sounds.mjs`) nằm ngoài allow-list nên importer/registry không đụng tới. Backend audio tra module qua `getAudioModule` (`src/features/audio/app-sound-assets.ts`): content registry trước, âm của app sau.
@@ -167,7 +173,8 @@ Ref trong JSON (`content-ref-resolver.ts`):
 |---|---|
 | `prompts.<key>` | `games.json` prompts |
 | `sfx.<key>` | `feedback.json` sfx |
-| `item.audio` | audio của item hiện tại (chữ hoặc số) |
+| `item.audio` | audio của item hiện tại (chữ, số; với hình là `nameAudio`) |
+| `item.nameAudio`, `item.description.audio` | tên và câu mô tả của hình |
 | `item.example.audio` | audio từ ví dụ của chữ |
 | `sticker.nameAudio` | tên của sticker đang xem (màn 12 và 13, truyền `{ sticker }`) |
 | `lesson.*`, `sticker.*`, `milestone.*` | voice có id trong `feedback.json` (ví dụ `lesson.ba-sao`, voice của mốc). Không còn ref `feedback.voices.*` |
@@ -501,11 +508,11 @@ Quy tắc:
 |---|---|
 | Ngày | `localDateKey` (giờ máy, không UTC). `previousDateKey` cho "hôm qua" |
 | Streak | Hôm qua có hoạt động → +1; hôm nay đã có → giữ nguyên (tối thiểu 1); khác → 1. Hoạt động = một bài hoặc một game hoàn thành |
-| Rule sticker | `rewards.json` `stickers[].unlock.type`: `lesson_completed` (`lessonId`, `minStars` mặc định 1), `lessons_completed` (`count`, chữ + số), `all_letters_completed`, `all_numbers_completed`, `streak_days`, `three_star_lessons`, `total_stars` |
+| Rule sticker | `rewards.json` `stickers[].unlock.type`: `lesson_completed` (`lessonId`, `minStars` mặc định 1), `lessons_completed` (`count`, chữ + số + hình), `all_letters_completed`, `all_numbers_completed`, `all_shapes_completed`, `streak_days`, `three_star_lessons`, `total_stars` |
 | `all_*` | Danh sách id rỗng (content lỗi) không được coi là "đã học hết" |
 | Rule lạ | Loại không biết (content mới hơn app): `diag`, sticker không mở |
 | Không đọc | `bonusSticker`, `nextStickerHint` (backlog) |
-| Tổng | 35 sticker, 5 nhóm (`rewards.categories`) |
+| Tổng | 48 sticker, 6 nhóm (`rewards.categories`) |
 
 Hàng đợi và màn:
 
@@ -515,9 +522,9 @@ Hàng đợi và màn:
 | Ack theo id | Xóa đúng id, nên bấm lặp không bỏ nhầm sticker kế. Đóng app giữa chừng: sticker còn trong hàng đợi, lần sau vẫn hiện |
 | Tự mở 13 | Trang chủ (03) khi có hàng đợi: mở 13 **một lần mỗi phiên app cho từng hồ sơ** (`takeAutoOpenTurn(profileId)`, biến trong bộ nhớ, tải lại trang là reset). "Để sau" dùng lượt này, nên không tự mở lại |
 | Màn 09 | Khi có hàng đợi: nút chính là **"Mở quà"** (đi 13). Quay lại từ 13 (kể cả "Để sau") thì nút đổi về "Tiếp tục" (bài) hoặc "Chơi lại" (game). Âm khen chỉ phát lần đầu |
-| Màn 12 `/stickers` | Lưới theo nhóm. Sở hữu: hình + tên, chạm đọc tên (`sticker.nameAudio`), chấm hồng nếu `seen: false`. Chưa có: hình xám, "Chưa mở". Tiêu đề phải "x/35". Rời màn → `markStickersSeen()` |
-| Thẻ Sticker (03) | "x / 35 sticker"; chấm khi có hàng đợi hoặc có sticker chưa xem. Bấm: 13 nếu đang có quà, không thì 12 |
-| Âm | `playStickerUnlock`: sfx của `feedback.sets.stickerUnlock` (`sticker-unlock`, `confetti`); voice là `sequence` bỏ ref `sfx.*` (`sticker.sticker-moi`, rồi `sticker.nameAudio` = tên sticker đang mở), thêm `celebrateVoice` nếu là mốc (`milestone.*`). `sayStickerName` trong content không được đọc (tên luôn có trong `sequence`) |
+| Màn 12 `/stickers` | Lưới theo nhóm. Sở hữu: hình + tên, chạm đọc tên (`sticker.nameAudio`), chấm hồng nếu `seen: false`. Chưa có: hình xám, "Chưa mở". Tiêu đề phải "x/48". Rời màn → `markStickersSeen()` |
+| Thẻ Sticker (03) | "x / 48 sticker"; chấm khi có hàng đợi hoặc có sticker chưa xem. Bấm: 13 nếu đang có quà, không thì 12 |
+| Âm | `playStickerUnlock`: sfx của `feedback.sets.stickerUnlock` (`sticker-unlock`, `confetti`); voice là `sequence` bỏ ref `sfx.*` (`sticker.sticker-moi`, rồi `sticker.nameAudio` = tên sticker đang mở), thêm `celebrateVoice` nếu là mốc (`milestone.*`; "Hộp hình khối" dùng `prompts.shapes-done`). `sayStickerName` trong content không được đọc (tên luôn có trong `sequence`) |
 
 Lưu tiến độ:
 

@@ -15,6 +15,18 @@
 | 6 | Content QA, PWA hardening, QA iPad cuối, hoàn thiện docs | **Làm trên máy xong — chờ deploy, QA iPad, Expo Go** | 22h | [phase-06](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-06-content-qa-pwa-finalize-ipad-qa.md) |
 | — | Contingency 15% (gồm SDK-bump Expo Go 6–8h) | — | 25h | — |
 
+## Sau MVP: mục Hình dạng
+
+[Plan](../plans/261216-1119-shapes-learning-feature/plan.md), branch `feat/shapes`.
+
+| # | Phase | Trạng thái |
+|---|---|---|
+| 1 | Data v1.4.0, nén PNG, content layer, tiến độ, rule sticker | **Xong trên máy** |
+| 2 | Bản đồ hình, học hình, tô hình | Chưa làm |
+| 3 | Nghe chọn hình, Tìm đồ vật | Chưa làm |
+| 4 | Ghép hình | Chưa làm |
+| 5 | Hardening, QA iPad, phát hành | Chưa làm |
+
 ## Phase 0: đã xong và còn lại
 
 **Đã xong**
@@ -214,3 +226,4 @@
 | 2026-12-15 | P4 code xong (sticker, streak, màn 12–13, "Mở quà" ở 09; chưa deploy, chưa QA iPad) |
 | 2026-12-15 | P5 code xong (khu phụ huynh, giới hạn thời gian, Nghỉ thôi; gỡ `/backup`, `/coming-soon`; chưa deploy, chưa QA iPad) |
 | 2026-12-16 | P6 làm trên máy xong (precache 21,9 MB, SW cold start, audit 0 lỗ hổng, docs); chờ deploy, QA iPad, Expo Go |
+| 2026-12-16 | Hình dạng phase 1 xong trên máy (data v1.4.0, precache 21,3 MB); chưa có màn học hình |

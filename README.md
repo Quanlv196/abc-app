@@ -16,6 +16,8 @@ Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-ki
 | P5 Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, "Nghỉ thôi" | Code xong, chưa deploy, chưa test trên iPad, chưa nghe âm thật |
 | P6 Content QA, PWA hardening, docs | Làm trên máy xong: precache 21,9 MB, SW cập nhật ở cold start, audit 0 lỗ hổng. Chưa deploy, chưa QA iPad, chưa Expo Go, chưa nghe audio thật |
 
+Mục **Hình dạng** (12 hình, đang làm trên branch `feat/shapes`): xong phase 1 trên máy (data v1.4.0, nén PNG, content layer, tiến độ, 13 sticker mới); bé chưa có màn học hình. [Plan](plans/261216-1119-shapes-learning-feature/plan.md).
+
 Đã kiểm (P6, trên máy): jest 42 suite / 642 test pass, `tsc` 0 lỗi, lint 0 error / 14 warning (13 `require()` trong test, 1 `eslint-disable` thừa ở `asset-registry.generated.ts`), `build:web:prod` pass, smoke Chrome headless qua `serve:dist` 40/40 (chạy 5 lần). Chưa có kết quả trên Safari iPad, chưa có audio thật, chưa deploy bản P2–P6. Audio có 15 file cần người nghe (không nghe soát theo lựa chọn của user): [deployment-guide mục 13](docs/deployment-guide.md#13-audio-cần-lưu-ý).
 Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
 
@@ -54,7 +56,7 @@ npm run web              # dev web
 npm run typecheck        # tsc --noEmit
 npm run lint             # expo lint (0 error; 14 warning: 13 require() trong test, có chủ ý; 1 eslint-disable thừa ở asset-registry.generated.ts)
 npm test                 # jest (jest-expo), quét src/**/*.test.ts(x)
-npm run content:import   # giải nén data-source/abc-app-data-v1.3.0.zip → content/ (kiểm sha256, chống zip-slip)
+npm run content:import   # giải nén data-source/abc-app-data-1612.zip (v1.4.0) → content/ + assets/ (kiểm sha256, chống zip-slip, nén PNG)
 npm run content:registry # sinh src/content/asset-registry.generated.ts (chạy sau khi đổi content/ hoặc assets/audio)
 npm run sounds:ui        # sinh assets/audio/ui/tap-soft.wav (tiếng tap nút; --variant pop|wood, --preview <dir>)
 

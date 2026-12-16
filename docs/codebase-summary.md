@@ -31,14 +31,16 @@ abc-app/
 │   │       ├── games/count-choose.tsx  # 08 Đếm và chọn (`?gameId=`)
 │   │       ├── lesson-complete.tsx # 09 Hoàn thành bài (`?id=` hoặc `?gameId=`; sao, "Mở quà" khi có sticker)
 │   │       └── stickers/
-│   │           ├── index.tsx       # 12 Bộ sưu tập (`/stickers`, x/35)
+│   │           ├── index.tsx       # 12 Bộ sưu tập (`/stickers`, x/48)
 │   │           └── new.tsx         # 13 Nhận sticker mới (`/stickers/new`)
 │   ├── content/                    # Lớp nội dung (đọc content/*.json)
-│   │   ├── content-types.ts        # Kiểu: LetterItem, NumberItem, AudioClip, FeedbackContent...
-│   │   ├── content-loader.ts       # getLetters, getNumbers, getStickers, getSticker, getPrompt, getFeedback
+│   │   ├── content-types.ts        # Kiểu: LearningItem (chữ, số, hình), AudioClip, FeedbackContent...
+│   │   ├── content-loader.ts       # getLetters, getNumbers, getShapes, getPuzzles, getItemsOfType, getStickers, getSticker, getPrompt, getFeedback
 │   │   ├── content-validator.ts    # Kiểm shape bằng tay (letterErrors, numberErrors, validateItems)
+│   │   ├── shape-content-types.ts  # Kiểu shapes.json: ShapeItem, Puzzle, PuzzlePiece
+│   │   ├── shape-content-validator.ts # Kiểm hình và tranh ghép (shapeErrors, puzzleErrors)
 │   │   ├── content-ref-resolver.ts # Ref chuỗi → clip (prompts.*, sfx.*, item.*, sticker.nameAudio, voice lesson/sticker/milestone)
-│   │   ├── rewards-content-types.ts # Kiểu rewards.json: StickerDef, StickerUnlock (7 loại), StickerCategory
+│   │   ├── rewards-content-types.ts # Kiểu rewards.json: StickerDef, StickerUnlock (8 loại), StickerCategory
 │   │   ├── asset-registry.generated.ts  # SINH TỰ ĐỘNG: path → require() tĩnh
 │   │   └── *.test.ts               # content-integrity, content-loader, content-ref-resolver
 │   ├── design-system/              # Token và component dùng chung
@@ -68,12 +70,13 @@ abc-app/
 │   ├── letters.json (29), numbers.json (11), games.json, rewards.json
 │   ├── feedback.json, collection.json, tracing.json
 ├── assets/
-│   ├── audio/                      # letters, numbers, prompts, sfx, feedback, stickers, words
-│   ├── images/, stickers/          # Ảnh nội dung (mascot, feedback, badges)
+│   ├── audio/                      # letters, numbers, prompts, sfx, feedback, stickers, words, shapes/{names,descriptions,examples}
+│   ├── images/, stickers/          # Ảnh nội dung (words, feedback, badges, shapes/{objects,puzzles}); PNG palette, nén lúc import
 │   └── expo.icon/                  # Icon template (chưa dùng cho web)
 ├── data-source/                    # Zip gói data (gitignored)
 ├── scripts/                        # Node .mjs
 │   ├── import-content-package.mjs  # Zip → content/ + assets (allow-list, sha256, zip-slip)
+│   ├── compress-content-png.mjs    # Nén PNG sang palette (importer gọi)
 │   ├── content-asset-allow-list.mjs # Regex allow-list duy nhất (importer + registry)
 │   ├── generate-asset-registry.mjs # content/*.json → asset-registry.generated.ts
 │   ├── generate-ui-tap-sounds.mjs  # Sinh assets/audio/ui/tap-soft.wav (âm tap của nút)
@@ -157,7 +160,7 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `npm run typecheck` | `tsc --noEmit` | Phải pass trước commit |
 | `npm run lint` | `expo lint` | 0 error; 14 warning: 13 `require()` trong test (có chủ ý), 1 eslint-disable thừa ở file sinh tự động |
 | `npm test` | `jest` (preset jest-expo) | Chỉ quét `src/**/*.test.ts(x)` |
-| `npm run content:import` | `node scripts/import-content-package.mjs data-source/abc-app-data-v1.3.0.zip` | Cần zip ở `data-source/` (không commit) |
+| `npm run content:import` | `node scripts/import-content-package.mjs data-source/abc-app-data-1612.zip` | Cần zip ở `data-source/` (không commit) |
 | `npm run content:registry` | Sinh `src/content/asset-registry.generated.ts` | Chạy sau khi đổi `content/` hoặc `assets/audio` |
 | `npm run icons:pwa` | Sinh icon PWA từ mascot | |
 | `npm run build:web` / `build:web:prod` | Build static + SW + hash CSP | `--prod` fail nếu còn `dist/dev` |
@@ -172,9 +175,10 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 |---|---|
 | Chữ cái (`letters.json`) | 29 |
 | Số (`numbers.json`) | 11 (0–10) |
-| Sticker | 35 |
-| Nét tô (`tracing.json`) | 137 |
-| Audio | 163 file (prompts 19, sfx 10, feedback voices 30, sticker voices 35) |
+| Hình (`shapes.json`) | 12 (3 cấp, 19 đồ vật ví dụ, 7 tranh ghép) |
+| Sticker | 48 |
+| Nét tô | 137 chữ/số + 13 hình |
+| Audio | 229 file mp3 (prompts 29, sfx 10, feedback voices 30, sticker voices 48, hình 43) |
 
 | Test file | Phạm vi |
 |---|---|

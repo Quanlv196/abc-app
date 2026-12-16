@@ -29,7 +29,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 |---|---|---|---|
 | Nền tảng | PWA static, SW precache, update tại điểm an toàn, CSP, diagnostics `?debug=1` | — | Có (một phần) |
 | Nền tảng | Build/serve/tunnel/deploy scripts | — | Có |
-| Nội dung | Import gói data `abc-app-data.zip` v1.3.0, allow-list, sha verify, asset registry | — | Có (P0) |
+| Nội dung | Import gói data `abc-app-data-1612.zip` v1.4.0, allow-list, sha verify, asset registry | — | Có (P0) |
 | Học | Chào mừng, chọn bé, Trang chủ | 01, 02, 03 | Có, chờ QA iPad (P1) |
 | Học | Bản đồ chữ cái, học một chữ | 04, 05 | Có, chờ QA iPad (P1) |
 | Học | Học một số, bản đồ số | 07 | Có, chờ QA iPad (P1) |
@@ -76,7 +76,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 |---|---|---|
 | NFR-01 | Tô mượt cảm nhận 60fps trên iPad PWA | QA iPad thủ công |
 | NFR-02 | Offline 100% sau lần mở đầu; khởi động < 3s từ icon | QA iPad, kịch bản máy bay |
-| NFR-03 | Precache ≤ 23 MB (đo 2026-12-16: 411 URL / 21,9 MB; mục tiêu cũ < 20 MB, đổi có chờ user xác nhận) | `MAX_PRECACHE_BYTES` trong `workbox-config.cjs`: build fail khi vượt |
+| NFR-03 | Precache ≤ 23 MB (đo 2026-12-16: 543 URL / 21,3 MB; mục tiêu cũ < 20 MB, đổi có chờ user xác nhận) | `MAX_PRECACHE_BYTES` trong `workbox-config.cjs`: build fail khi vượt |
 | NFR-04 | CSP chặt: `script-src 'self' 'wasm-unsafe-eval'` + hash inline; 0 vi phạm | diagnostics + `curl -I` |
 | NFR-05 | 0 request bên thứ ba; noindex, X-Robots-Tag, robots.txt | QA + header check |
 | NFR-06 | Không lộ secret trong repo; token Cloudflare chỉ trong env phiên | secret scan trước push |
@@ -92,7 +92,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 - **Expo**: SDK 58 (`expo@~58.1.3`), `web.output: "static"`, Expo Router, TypeScript strict + `noUncheckedIndexedAccess`.
 - **Thư viện**: phải chạy được trên Safari iPad (bắt buộc) và Expo Go (best-effort). Cài bằng `npx expo install`.
 - **Hosting**: Cloudflare Pages, project `be-vui-hoc-ajbu5m`, production branch `main`, preview branch `preview`.
-- **Nội dung**: gói data v1.3.0 (chưa import). 15 file audio cần người nghe lại (âm ê, ô, "con ong", 12 file khen/tên sticker). Giọng edge-tts không chính thức: chỉ dùng trong gia đình; chuyển Azure TTS trước khi chia sẻ rộng.
+- **Nội dung**: gói data v1.4.0 (đã import 2026-12-16). 15 file audio cần người nghe lại (âm ê, ô, "con ong", 12 file khen/tên sticker). Giọng edge-tts không chính thức: chỉ dùng trong gia đình; chuyển Azure TTS trước khi chia sẻ rộng.
 - **Phụ thuộc đang chờ**: kết quả test trên iPad (GO/NO-GO), token Cloudflare để deploy preview.
 
 ## 8. Quyết định đã chốt (user)
