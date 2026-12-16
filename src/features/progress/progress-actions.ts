@@ -96,8 +96,9 @@ export function addUsageSeconds(root: ProgressRoot, dateKey: string, seconds: nu
 }
 
 /**
- * Give `minutes` more on this day, counted from NOW: time already used beyond the limit (a
- * lesson that was allowed to finish) is not taken off the extension. No-op without a limit.
+ * Give `minutes` more on this day, on top of what is left. Nothing left = counted from now:
+ * time already used beyond the limit (a lesson that was allowed to finish) is not taken off
+ * the extension. So a child never gets less than `minutes`. No-op without a limit.
  */
 export function extendToday(root: ProgressRoot, dateKey: string, minutes: number): ProgressRoot {
   const limit = root.settings.dailyLimitMinutes;

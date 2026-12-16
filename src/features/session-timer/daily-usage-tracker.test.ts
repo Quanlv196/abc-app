@@ -141,7 +141,6 @@ describe('extension after the limit (repeated)', () => {
   });
 
   it('below the limit an extension adds its minutes to what is left, and repeats keep adding', () => {
-    // Open question: over the limit the extension counts from now, below it on top of the rest.
     const twice = extendToday(extendToday(rootWith(10, 300), TODAY, 10), TODAY, 10);
     const at = (seconds: number) => ({ ...twice, device: { ...twice.device, dailySeconds: { [TODAY]: seconds } } });
     expect(isLimitReached(at(1799), TODAY)).toBe(false); // 10 min + 2 x 10 min = 30 min allowed

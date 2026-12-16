@@ -30,7 +30,7 @@ export async function checkOfflineReady(): Promise<boolean | null> {
   }
 }
 
-/** Slower than this is not a connection to download 24 MB over. */
+/** Slower than this is not a connection to download ~22 MB over. */
 const PROBE_TIMEOUT_MS = 8_000;
 
 /**
