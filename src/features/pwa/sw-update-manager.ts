@@ -9,3 +9,9 @@ export function hasWaitingUpdate(): boolean {
 }
 
 export function applyUpdateIfSafe(): void {}
+
+export type UpdateCheck = 'latest' | 'ready' | 'failed';
+
+export async function checkForUpdate(_onDownload: () => void): Promise<UpdateCheck> {
+  return 'latest';
+}

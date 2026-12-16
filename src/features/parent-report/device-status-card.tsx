@@ -13,6 +13,7 @@ import { requestPersistentStorage } from '@/features/pwa/storage-persist-status'
 import { BUILD_ID } from '@/lib/build-id';
 import { useMultiTap } from '@/lib/use-multi-tap';
 
+import { AppUpdateRow } from './app-update-row';
 import { CompactButton } from './compact-button';
 import { ReportCard } from './report-card';
 
@@ -70,6 +71,7 @@ export function DeviceStatusCard() {
               ? 'Trình duyệt đã hứa giữ dữ liệu khi máy đầy.'
               : 'Trình duyệt chưa hứa giữ dữ liệu khi máy đầy, nên hãy sao lưu đều.'}
           </AppText>
+          <AppUpdateRow />
           {reload === 'confirm' ? (
             <>
               <AppText variant="parentBody">App sẽ mở lại từ đầu, tiến độ của bé giữ nguyên. Giữ mạng và để app mở tới khi ở đây hiện lại “Sẵn sàng offline ✓”.</AppText>

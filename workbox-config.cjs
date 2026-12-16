@@ -1,6 +1,6 @@
 /**
  * Workbox generateSW config (run by scripts/build-web.mjs after `expo export -p web`).
- * No skipWaiting/clientsClaim: updates are applied only at safe points via
+ * No skipWaiting: updates are applied only at safe points via
  * src/features/pwa/sw-update-manager.web.ts → applyUpdateIfSafe().
  */
 
@@ -18,6 +18,9 @@ module.exports = {
   swDest: 'dist/sw.js',
   maximumFileSizeToCacheInBytes: 15 * 1024 * 1024, // canvaskit.wasm ~8MB
   cleanupOutdatedCaches: true,
+  // Only matters for the very first install: the open page then belongs to this version. Without
+  // it a later deploy would replace the worker silently and the page would never hear of it.
+  clientsClaim: true,
   // Must equal a precached URL: index.html is rewritten to '/' by manifestTransforms below.
   navigateFallback: '/',
   // Cloudflare Pages serves clean URLs and 308-redirects `/x.html` → `/x`; precache the
