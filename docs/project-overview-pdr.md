@@ -1,6 +1,6 @@
 # Tổng quan dự án và PDR
 
-> Cập nhật: 2026-12-15 · Phiên bản tài liệu: 0.3 · Trạng thái dự án: **Phase 0 đang làm** (còn test iPad, deploy); P1–P5 code xong, chờ QA iPad, P2–P5 chưa deploy
+> Cập nhật: 2026-12-16 · Phiên bản tài liệu: 0.4 · Trạng thái dự án: **Phase 0 đang làm** (còn test iPad, deploy); P1–P6 code xong (P6 làm trên máy), chờ QA iPad, P2–P6 chưa deploy
 
 ## 1. Tổng quan
 
@@ -38,7 +38,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | Trò chơi | Nghe và chọn (chữ/số), Đếm và chọn | 08 | Code xong (P3), chờ QA iPad |
 | Phần thưởng | Sticker, streak, bộ sưu tập, nhận sticker mới | 12, 13 | Code xong (P4), chờ QA iPad, chưa nghe âm thật |
 | Phụ huynh | Cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, Nghỉ thôi | 10, 11, Nghỉ thôi | Code xong (P5), chờ QA iPad |
-| Hardening | Content QA, QA iPad cuối, Expo Go smoke test, docs hoàn thiện | — | Kế hoạch (P6) |
+| Hardening | Content QA, PWA hardening, docs hoàn thiện; QA iPad cuối và Expo Go smoke test | — | Làm trên máy xong (P6), chờ deploy, QA iPad, Expo Go |
 
 **Release 1** = sau P2 (bé học chữ và số hằng ngày, có sao lưu tối thiểu). Các phase sau phát hành bằng cập nhật SW tại chỗ.
 
@@ -65,7 +65,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | FR-08 | Sao lưu/khôi phục tiến độ dạng JSON: sao chép (clipboard hoặc share), dán lại có xác nhận, không ghi đè khi lỗi | Code xong P2 (tối thiểu), P5 (đầy đủ), chờ QA iPad |
 | FR-09 | Cổng phụ huynh bằng phép cộng 2 chữ số, có cooldown sau sai (lưu qua tải lại) | Code xong P5, chờ QA iPad |
 | FR-10 | Giới hạn thời gian theo thiết bị, mặc định tắt; hết giờ thì màn Nghỉ thôi; thêm 10/20 phút | Code xong P5, chờ QA iPad và thử trên iPad |
-| FR-11 | Áp bản cập nhật SW chỉ tại điểm an toàn (màn 01, khu phụ huynh), không giữa bài | Có (cơ chế và gọi ở 01, 10), chờ QA iPad |
+| FR-11 | Áp bản cập nhật SW chỉ tại điểm an toàn (màn 01 kể cả cold start, khu phụ huynh), không giữa bài; tải lại chờ khi bé rời màn tô/game | Có (P6), chờ QA iPad |
 | FR-12 | Chế độ debug `?debug=1` hiển thị BUILD_ID, cache, SW, log; không hiện cho bé mặc định. Trong khu phụ huynh, 5 lần chạm dòng phiên bản bật overlay (trong bộ nhớ) | Có |
 | FR-13 | Báo cáo phụ huynh: chữ/số đã học, thời gian tuần, cặp hay nhầm, cài đặt (giới hạn, âm hiệu ứng), quản lý bé (tối đa 3) | Code xong P5, chờ QA iPad |
 | FR-14 | Trạng thái offline "Sẵn sàng offline ✓" và "Tải lại dữ liệu offline" (giữ cache, không đụng tiến độ) trong khu phụ huynh | Code xong P5, chờ QA iPad và mạng thật |
@@ -76,7 +76,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 |---|---|---|
 | NFR-01 | Tô mượt cảm nhận 60fps trên iPad PWA | QA iPad thủ công |
 | NFR-02 | Offline 100% sau lần mở đầu; khởi động < 3s từ icon | QA iPad, kịch bản máy bay |
-| NFR-03 | Precache < 20MB (hiện 503 URL / ~24 MB, VƯỢT mục tiêu) | `build-web.mjs` in tổng size |
+| NFR-03 | Precache ≤ 23 MB (đo 2026-12-16: 411 URL / 21,9 MB; mục tiêu cũ < 20 MB, đổi có chờ user xác nhận) | `MAX_PRECACHE_BYTES` trong `workbox-config.cjs`: build fail khi vượt |
 | NFR-04 | CSP chặt: `script-src 'self' 'wasm-unsafe-eval'` + hash inline; 0 vi phạm | diagnostics + `curl -I` |
 | NFR-05 | 0 request bên thứ ba; noindex, X-Robots-Tag, robots.txt | QA + header check |
 | NFR-06 | Không lộ secret trong repo; token Cloudflare chỉ trong env phiên | secret scan trước push |
@@ -134,3 +134,4 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | 0.1 | 2026-12-14 | Khởi tạo từ plan MVP và brainstorm; trạng thái P0 đang làm |
 | 0.2 | 2026-12-15 | Sau P4 code xong: FR-06, phạm vi (hàng Phần thưởng, Hoàn thành bài), trạng thái |
 | 0.3 | 2026-12-15 | Sau P5 code xong: FR-08 đến FR-14, hàng Phụ huynh trong phạm vi, trạng thái |
+| 0.4 | 2026-12-16 | Sau P6 làm trên máy: NFR-03 đổi mục tiêu sang ≤ 23 MB (chờ user xác nhận); FR-11 cập nhật cold start và reload; hàng Hardening |

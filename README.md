@@ -4,7 +4,7 @@ Expo (SDK 58, Expo Router, TS strict) app dạy 29 chữ cái tiếng Việt + s
 Bé dùng bản **PWA** (static export, "Thêm vào MH chính" trên iPad, offline bằng Workbox).
 Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-kids-alphabet-numbers-mvp/plan.md](plans/261214-0921-kids-alphabet-numbers-mvp/plan.md).
 
-**Trạng thái (2026-12-15):**
+**Trạng thái (2026-12-16):**
 
 | Phase | Trạng thái |
 |---|---|
@@ -14,8 +14,9 @@ Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-ki
 | P3 Trò chơi (08): nghe và chọn chữ/số, đếm và chọn | Code xong, chưa deploy, chưa QA iPad |
 | P4 Sticker, streak, màn 12 (bộ sưu tập), 13 (nhận sticker), 09 "Mở quà" | Code xong, chưa deploy, chưa QA iPad, chưa nghe âm thanh thật |
 | P5 Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, "Nghỉ thôi" | Code xong, chưa deploy, chưa test trên iPad, chưa nghe âm thật |
+| P6 Content QA, PWA hardening, docs | Làm trên máy xong: precache 21,9 MB, SW cập nhật ở cold start, audit 0 lỗ hổng. Chưa deploy, chưa QA iPad, chưa Expo Go, chưa nghe audio thật |
 
-Đã kiểm (P5): jest 41 suite / 607 test pass, `tsc` 0 lỗi, lint 0 error / 13 warning (12 `require()` trong test, 1 `eslint-disable` thừa ở `asset-registry.generated.ts`), `build:web:prod` pass, smoke Chrome headless qua `serve:dist` 62/62. Chưa có kết quả trên Safari iPad, chưa có audio thật, chưa deploy bản P2–P5.
+Đã kiểm (P6, trên máy): jest 42 suite / 621 test pass, `tsc` 0 lỗi, lint 0 error / 14 warning (13 `require()` trong test, 1 `eslint-disable` thừa ở `asset-registry.generated.ts`), `build:web:prod` pass, smoke Chrome headless qua `serve:dist` 40/40 (chạy 5 lần). Chưa có kết quả trên Safari iPad, chưa có audio thật, chưa deploy bản P2–P6. Audio có 15 file cần người nghe (không nghe soát theo lựa chọn của user): [deployment-guide mục 13](docs/deployment-guide.md#13-audio-cần-lưu-ý).
 Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
 
 ## Tài liệu
@@ -51,7 +52,7 @@ npm ci                   # cài đúng lockfile
 npm run start:lan        # dev server cho Expo Go (ưu tiên --lan, không --tunnel)
 npm run web              # dev web
 npm run typecheck        # tsc --noEmit
-npm run lint             # expo lint (0 error; 13 warning: 12 require() trong test, có chủ ý; 1 eslint-disable thừa ở asset-registry.generated.ts)
+npm run lint             # expo lint (0 error; 14 warning: 13 require() trong test, có chủ ý; 1 eslint-disable thừa ở asset-registry.generated.ts)
 npm test                 # jest (jest-expo), quét src/**/*.test.ts(x)
 npm run content:import   # giải nén data-source/abc-app-data-v1.3.0.zip → content/ (kiểm sha256, chống zip-slip)
 npm run content:registry # sinh src/content/asset-registry.generated.ts (chạy sau khi đổi content/ hoặc assets/audio)
@@ -82,7 +83,7 @@ Firewall Windows (Expo Go qua LAN): rule profile Private, chỉ mở TCP 8081.
 
 ## Checklist QA iPad (GO/NO-GO, từ spike P0)
 
-Route spike `/dev/spike` đã xóa ở P2, nên kiểm lại trên màn thật: tô `c` ở `/trace/[id]`, audio ở `/letters/[id]`. Kiểm trên **PWA preview mở từ icon** trên iPad. Quy trình release: [deployment-guide mục 12](docs/deployment-guide.md#12-release-1-phase-2-quy-trình).
+Route spike `/dev/spike` đã xóa ở P2, nên kiểm lại trên màn thật: tô `c` ở `/trace/[id]`, audio ở `/letters/[id]`. Kiểm trên **PWA preview mở từ icon** trên iPad. Quy trình release: [deployment-guide mục 12](docs/deployment-guide.md#12-release-1-phase-2-quy-trình). Checklist QA iPad đầy đủ (P6): [deployment-guide mục 14](docs/deployment-guide.md#14-checklist-qa-ipad-p6).
 
 | GO item | Kết quả |
 |---|---|

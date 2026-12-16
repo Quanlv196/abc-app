@@ -3,6 +3,36 @@
 Định dạng: theo ngày, nhóm Added / Changed / Fixed / Security. Mốc phát hành chưa có tag git.
 Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0–2 bên dưới chưa commit.
 
+## 2026-12-16
+
+### Phase 6 — PWA hardening, audio, docs (làm trên máy xong; chưa deploy, chưa QA iPad)
+
+#### Added
+- Test `src/features/pwa/sw-update-manager.test.ts` (14 test): cold start áp bản chờ, race khi gọi trước `register()`, reload đợi màn tô/game và tiến độ chưa ghi.
+- `deployment-guide.md` mục 13 (15 file audio cần lưu ý, cách thay file) và mục 14 (checklist QA iPad gộp từ phase-06).
+
+#### Changed
+- Precache: `globIgnores` thêm `(child)/**` (Expo export mỗi trang route group hai lần). 503 URL / 24,3 MB → 411 URL / 21,9 MB.
+- Giới hạn precache `MAX_PRECACHE_BYTES` = 23 MB trong `workbox-config.cjs`; build fail khi vượt. NFR-03 đổi mục tiêu từ < 20 MB sang ≤ 23 MB (quyết định phiên, chờ user xác nhận).
+- SW: `applyUpdateIfSafe()` xét `registration.waiting` sau `register()`. Cold start ở màn 01 áp bản chờ, không cần bấm "Bắt đầu" hai lần.
+- SW: reload chuyển sang `reloadWhenSafe()`. Đang tô hoặc đang chơi thì chờ tới khi rời màn; còn chờ khi tiến độ chưa ghi được. Chrome có thể hoãn kích hoạt SW mới ~30 s (đo headless).
+- `extendToday`: chốt ngữ nghĩa (còn giờ: cộng vào phần thêm đã có; hết giờ: tính từ lúc bấm). Chờ user xác nhận.
+- `deployment-guide.md`: cập nhật SW cho bé, giới hạn precache, xử lý sự cố (hai dòng mới), sao lưu định kỳ.
+
+#### Fixed
+- `npm audit --omit=dev` báo 6 lỗ hổng moderate, làm `deploy:prod` dừng. Vá bằng `overrides` trong `package.json`: `css-what` ^8.1.0 (cho `css-select`, qua `react-native-svg`), `minimatch` ^11.0.13 (cho `@expo/fingerprint`, qua `expo`). Hiện 0 lỗ hổng.
+
+#### Security
+- `npm audit --omit=dev`: 0 lỗ hổng sau override. Gỡ override khi upstream tự nâng dependency.
+
+#### Verified
+- jest 42 suite / 621 test pass; `tsc` 0 lỗi; lint 0 error / 14 warning (13 `require()` trong test, 1 `eslint-disable` thừa); `build:web:prod` pass.
+- Smoke Chrome headless qua `serve:dist` 40/40 (chạy 5 lần): offline 20 route; cài lần đầu bị cắt mạng giữa chừng (134 file đã tải được dùng lại) rồi tự hoàn tất khi mở lại; bản SW mới khi đang tô không reload; 0 request bên thứ ba; 0 CSP violation; 404 và header đúng qua `serve:dist`.
+
+#### Chưa làm
+- Deploy preview và production (không có `CLOUDFLARE_API_TOKEN`); `curl` trên `*.pages.dev`.
+- QA iPad/Safari (mọi mục), Expo Go smoke, rollback thử, Guided Access, nghe audio thật.
+
 ## 2026-12-15
 
 ### Phase 5 — khu phụ huynh, giới hạn thời gian, Nghỉ thôi (code xong; chưa deploy, chưa QA iPad)

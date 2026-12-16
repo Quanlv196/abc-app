@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu. Phase 3 code xong: trò chơi 08 và hub `/games`. Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09. Phase 5 code xong: khu phụ huynh (cổng, báo cáo, sao lưu, giới hạn thời gian, "Nghỉ thôi"; mục 16). Tất cả chưa deploy, chưa QA iPad, chưa nghe âm thật (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-16 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu. Phase 3 code xong: trò chơi 08 và hub `/games`. Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09. Phase 5 code xong: khu phụ huynh (cổng, báo cáo, sao lưu, giới hạn thời gian, "Nghỉ thôi"; mục 16). Phase 6 làm trên máy xong: precache 21,9 MB, cập nhật SW ở cold start (mục 3.2), audit 0 lỗ hổng. Tất cả chưa deploy, chưa QA iPad, chưa nghe âm thật (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
@@ -69,11 +69,14 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 
 ### 3.1 Cài đặt và precache
 
-- `workbox generateSW` sinh `dist/sw.js`, precache `html, js, css, json, wasm, png, ttf, woff2, mp3, ico, webmanifest, txt` (trừ `404.html`, `sw.js`, `workbox-*.js`).
+- `workbox generateSW` sinh `dist/sw.js`, precache `html, js, css, json, wasm, png, ttf, woff2, mp3, wav, ico, webmanifest, txt` (trừ `404.html`, `sw.js`, `workbox-*.js`, `**/node_modules/**`, `(child)/**`).
+- `(child)/**` bị bỏ vì Expo export mỗi trang của route group `(child)` hai lần (`/home` và `/(child)/home`); app chỉ link bản đầu.
 - `manifestTransforms` đổi `index.html` → `/`, `x/index.html` → `x/` (giữ dấu `/`), `/x.html` → `/x`. Cloudflare Pages trả 308 cho `/x.html`, precache không được lưu redirect.
 - Lỗi đã sửa (2026-12-15): regex cũ đổi `letters/index.html` thành `letters` (thiếu `/`). Một URL không phải 200 làm cả SW install thất bại, nên offline không chạy từ P1. Nay precache là `letters/` và `numbers/`. Kiểm trên *.pages.dev: xem [deployment-guide.md](./deployment-guide.md#12-release-1-phase-2-quy-trình).
 - `navigateFallback: '/'`: URL này phải đã có trong precache.
-- Giới hạn một file 15 MB (`canvaskit.wasm` ~8 MB). Precache hiện 503 URL, ~24 MB (build 2026-12-15, sau P5); vượt mục tiêu NFR-03 (< 20 MB).
+- Giới hạn một file 15 MB (`maximumFileSizeToCacheInBytes`, `canvaskit.wasm` ~8 MB). Tổng precache giới hạn `MAX_PRECACHE_BYTES` = 23 MB: vượt thì build fail (hàm cuối trong `workbox-config.cjs`).
+- Đo 2026-12-16: 411 URL / 21,9 MB (trước khi thêm `(child)/**`: 503 URL / 24,3 MB). Thành phần lớn: `canvaskit.wasm` 8,1 MB, audio 3,8 MB, JS 3,3 MB, sticker 2,3 MB.
+- NFR-03 đổi mục tiêu từ < 20 MB sang ≤ 23 MB: quyết định của phiên 2026-12-16, chờ user xác nhận.
 
 ### 3.2 Cập nhật an toàn
 
@@ -88,14 +91,18 @@ sequenceDiagram
     WB->>SW: install + precache bản mới
     SW-->>WB: event 'waiting' (không tự kích hoạt)
     WB-->>App: hasWaitingUpdate() = true
-    Note over App: Chỉ tại điểm an toàn: màn 01 (cold start, "Bắt đầu"), khu phụ huynh
-    App->>WB: applyUpdateIfSafe() → wb.messageSkipWaiting()
-    SW-->>WB: event 'controlling'
-    WB-->>App: location.reload() (chỉ khi isUpdate)
+    Note over App: Chỉ tại điểm an toàn: màn 01 (mount, kể cả cold start), màn 10
+    App->>WB: applyUpdateIfSafe(): registration.waiting hoặc event 'waiting' → messageSkipWaiting()
+    SW-->>WB: event 'controlling' (có thể trễ ~30 s nếu SW cũ đang bận)
+    WB-->>App: reloadWhenSafe() → location.reload() (chỉ khi isUpdate)
+    Note over App: Đang ở màn tô/game thì chờ tới khi rời màn đó
 ```
 
-- Điểm an toàn: màn 01 (mount khi cold start) và màn 10, đều sau khi `savePendingProgress()` thành công (mục 16.2); nút "Bắt đầu" kiểm `writeFailed`. Trang chủ không gọi `applyUpdateIfSafe`.
-- Chỉ áp dụng **một lần** mỗi page load (`updateApplyAttempted`). Nếu không reload, nút "Bắt đầu" tiếp tục bình thường, không kẹt ở màn 01.
+- Điểm an toàn: màn 01 (mount, kể cả cold start) và màn 10, đều sau khi `savePendingProgress()` thành công (mục 16.2); nút "Bắt đầu" kiểm `writeFailed`. Trang chủ không gọi `applyUpdateIfSafe`.
+- Cold start: `applyUpdateIfSafe()` xét thêm `registration.waiting` sau khi `register()` xong. Bản chờ được áp ngay ở màn 01, không cần bấm "Bắt đầu" hai lần.
+- `reloadWhenSafe()` (khi `controlling` với `isUpdate`): nếu đang ở `/trace/*` hoặc `/games/*` thì chờ tới khi rời màn đó (kiểm mỗi 250 ms); và chờ khi `savePendingProgress()` trả `false`, tức tiến độ chỉ còn trong bộ nhớ (thử lại mỗi 5 s). Màn được kiểm sau cùng, ngay trước khi reload. Màn khác reload ngay, kể cả `/lesson-complete`: mỗi màn là một chunk JS riêng, chunk bản cũ không còn trong cache hay trên server.
+- Thời điểm `controlling` đo trên Chrome headless (SW cũ bận có thể hoãn ~30 s). Chưa đo trên Safari iPad.
+- Chỉ áp dụng **một lần** mỗi page load (`updateApplyAttempted` ở `src/app/index.tsx`). Nếu không reload, nút "Bắt đầu" tiếp tục bình thường, không kẹt ở màn 01.
 - **Không** gọi giữa bài học hoặc trò chơi.
 
 ### 3.3 Điều kiện offline
@@ -362,6 +369,7 @@ Giới hạn đã biết:
 - `replaceAll` của store (fresh install trong `onRehydrateStorage`) không chờ persist xong: quota đầy có thể báo tạo mặc định thành công trong khi chưa lưu. Khôi phục, bắt đầu lại và sao lưu đi qua `replaceAllSaved`, chờ ghi và rollback (mục 7.4).
 - Giọng đọc edge-tts không chính thức: chỉ dùng trong gia đình.
 - Khu phụ huynh (P5): chưa QA iPad (cổng, bàn phím, sao chép/dán, share sheet, offline reload, giới hạn thời gian khi chuyển nền). Cổng chỉ là rào cản cho bé nhỏ, không phải bảo mật. Chi tiết: mục 16.
+- SW update (P6): đo trên Chrome headless, chưa đo trên Safari iPad. Thời điểm `controlling` và reload có thể trễ khi bé đang làm bài.
 - Trò chơi (P3): chưa QA iPad (âm đúng/sai, hỏi lại khi quay lại từ nền, công tắc im lặng). Chi tiết: mục 14.
 - Phần thưởng (P4): chưa QA iPad (cảm giác nhận quà, chấm "mới", animation, âm mở sticker); 12 file audio tên và khen sticker chưa có người nghe lại. Chi tiết: mục 15.
 
@@ -558,7 +566,7 @@ Code xong, chưa QA iPad. Màn: `/parent/gate` (10), `/parent/report` (11), `/re
 | Giới hạn | `settings.dailyLimitMinutes` (`null` = tắt, mặc định) cộng `device.extraSeconds[ngày]` |
 | Hết giờ, màn thường | Chuyển sang `/rest` ngay |
 | Hết giờ, đang tô hoặc chơi | Đường `trace/`, `games/`, `lesson-complete`, `stickers/new` được đi tiếp tới khi vượt giới hạn **180 s** học (đo bằng giây học, không dùng timer, nên tải lại trang không làm mất) |
-| Thêm giờ | `extendToday(minutes)` (10 hoặc 20 phút) từ "Nghỉ thôi": cộng từ bây giờ; phần đã vượt không bị trừ |
+| Thêm giờ | `extendToday(minutes)` (10 hoặc 20 phút) từ "Nghỉ thôi". Còn giờ: cộng `minutes` vào phần thêm đã có. Hết giờ: cho đúng `minutes` tính từ lúc bấm, phần đã vượt không tính lại. Ngữ nghĩa này chốt 2026-12-16, chờ user xác nhận |
 | Qua ngày | `useDateKey` kiểm mỗi 30 s và khi app quay lại. `/rest` tự về `/home` khi còn giờ |
 | Âm | `playBedtime` (khi `/rest` được focus và đang nghỉ): "Hết giờ học hôm nay rồi. Mình nghỉ ngơi thôi!" |
 

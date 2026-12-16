@@ -1,6 +1,6 @@
 # Tóm tắt codebase
 
-> Cập nhật: 2026-12-15 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2–5 code xong (tô chữ, trò chơi, sticker, khu phụ huynh; chưa deploy, chưa QA iPad). `src/` có 195 file (đếm bằng `find`, gồm test).
+> Cập nhật: 2026-12-16 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2–6 code xong (tô chữ, trò chơi, sticker, khu phụ huynh, PWA hardening; chưa deploy, chưa QA iPad). `src/` có 196 file (`find src -type f`, gồm test và 1 fixture JSON).
 
 Tài liệu tổng hợp từ việc đọc source trực tiếp. Chưa sinh `repomix-output.xml` (xem mục 6).
 
@@ -114,7 +114,8 @@ abc-app/
 | `src/features/pwa/storage-persist-status.web.ts` | `storage.persist()` khi boot và hiển thị ở màn 11 | Bản native là no-op |
 | `src/features/navigation/index-route-hrefs.ts` | Href `/letters`, `/numbers` ép kiểu `Href` | Xem [system-architecture.md](./system-architecture.md#typed-routes) |
 | `src/features/diagnostics/diag-log.ts` | Ring buffer 200 dòng, `localStorage['abc-diag']`; overlay bật trong bộ nhớ | Bắt error, unhandledrejection, CSP, visibility, pageshow |
-| `src/features/pwa/sw-update-manager.web.ts` | Workbox: đăng ký SW, `applyUpdateIfSafe()` | Không `skipWaiting` tự động |
+| `src/features/pwa/sw-update-manager.web.ts` | Workbox: đăng ký SW, `applyUpdateIfSafe()` (xét cả `registration.waiting`), `reloadWhenSafe()` | Không `skipWaiting` tự động; reload chờ khi rời màn tô/game và tiến độ đã ghi |
+| `src/features/pwa/sw-update-manager.ts` | Bản native: no-op (`registerServiceWorker`, `hasWaitingUpdate`, `applyUpdateIfSafe`) | Expo Go không có SW |
 | `src/design-system/tokens.ts` | Nguồn token duy nhất | Shadow đặc qua `solidShadow()` (chuỗi `boxShadow`) |
 | `src/lib/use-multi-tap.ts`, `use-now.ts`, `build-id.ts` | Chạm nhiều lần (ẩn), giờ hiện tại có làm mới, BUILD_ID | Dùng ở màn 11 và 01 |
 | `scripts/import-content-package.mjs` | Importer gói data | Liệt kê zip trước khi giải nén |
@@ -154,7 +155,7 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `npm ci` | Cài đúng `package-lock.json` | |
 | `npm run start` / `start:lan` / `web` | Dev server Expo | Dev: Expo Go (best-effort) hoặc trình duyệt |
 | `npm run typecheck` | `tsc --noEmit` | Phải pass trước commit |
-| `npm run lint` | `expo lint` | 0 error; 13 warning: 12 `require()` trong test (có chủ ý), 1 eslint-disable thừa ở file sinh tự động |
+| `npm run lint` | `expo lint` | 0 error; 14 warning: 13 `require()` trong test (có chủ ý), 1 eslint-disable thừa ở file sinh tự động |
 | `npm test` | `jest` (preset jest-expo) | Chỉ quét `src/**/*.test.ts(x)` |
 | `npm run content:import` | `node scripts/import-content-package.mjs data-source/abc-app-data-v1.3.0.zip` | Cần zip ở `data-source/` (không commit) |
 | `npm run content:registry` | Sinh `src/content/asset-registry.generated.ts` | Chạy sau khi đổi `content/` hoặc `assets/audio` |
@@ -185,13 +186,14 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/parent-gate/*.test.ts` | Phép cộng, cooldown, `next` hợp lệ, phiên phụ huynh |
 | `src/features/parent-report/progress-report.test.ts` | Tuần, trung bình, cặp hay nhầm |
 | `src/features/session-timer/daily-usage-tracker.test.ts` | Giới hạn, grace 180 s, bộ đếm theo tick và pause |
+| `src/features/pwa/sw-update-manager.test.ts` | Cold start áp bản chờ, race trước `register()`, reload đợi màn tô/game và tiến độ chưa ghi |
 | `src/features/learning-map/map-node-layout.test.ts`, `learning-item/highlighted-word.test.ts` | Layout ô, tô sáng từ |
 | `src/features/tracing/*.test.ts`, `rewards/star-rules.test.ts` | Evaluator (1 bài, mọi glyph, auto-continue), session, pointer, idle, rules theo độ khó, sao |
 | `src/features/progress/apply-lesson-result.test.ts`, `apply-game-result.test.ts` | Ghi kết quả bài và game (idempotent) |
 | `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game |
 | `src/features/rewards/*.test.ts` | Streak, luật sticker (7 loại), apply-rewards, hàng đợi màn 13 |
 
-Số liệu đo ngày 2026-12-15 (sau P5): `npm test` 41 suite, 607 test pass; lint 0 error, 13 warning.
+Số liệu đo ngày 2026-12-16 (sau P6 làm trên máy): `npm test` 42 suite, 621 test pass; lint 0 error, 14 warning.
 
 ## 5. Phụ thuộc chính
 

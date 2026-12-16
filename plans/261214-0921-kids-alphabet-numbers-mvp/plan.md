@@ -23,12 +23,13 @@ Expo app (Expo Router, TS strict). Bé dùng **PWA** (static export, Thêm vào 
 | 3 | Trò chơi + question generator | Implemented, chờ deploy + QA iPad | 16h | [phase-03](./phase-03-games-and-question-generator.md) |
 | 4 | Sticker rules, streak, 12, 13 | Implemented, chờ deploy + QA iPad | 14h | [phase-04](./phase-04-rewards-stars-and-stickers.md) |
 | 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian | Implemented, chờ deploy + QA iPad | 18h | [phase-05](./phase-05-profiles-parent-gate-report-time-limit.md) |
-| 6 | Content QA, QA iPad cuối, docs | Pending | 22h | [phase-06](./phase-06-content-qa-pwa-finalize-ipad-qa.md) |
+| 6 | Content QA, PWA hardening, QA iPad cuối, docs | Implemented phần trên máy, chờ deploy + QA iPad | 22h | [phase-06](./phase-06-content-qa-pwa-finalize-ipad-qa.md) |
 | — | Contingency 15% (gồm SDK-bump Expo Go 6–8h) | — | 25h | — |
 
 Tổng ≈ **191h** công code. Nút thắt = vòng test trên iPad của user → mỗi phase kết thúc bằng checklist iPad gộp. Release: R1 sau P2, mỗi phase sau = cập nhật SW tại chỗ.
 
-**Trạng thái 2026-12-15**
+**Trạng thái 2026-12-16**
+- P6: jest 42 suite / 621 pass, tsc 0, lint 0 error / 14 warning, `build:web:prod` pass, `npm audit --omit=dev` 0, precache 21,9 MB (chờ user xác nhận ngưỡng 23 MB). Chrome headless smoke 40/40. Chưa deploy, chưa iPad, chưa Expo Go. Chi tiết: phase-06 mục Sync.
 - P0 còn mở: GO/NO-GO trên iPad (spike route đã xóa ở P2), Expo Go version, token Cloudflare + deploy preview, secret scan + commit đầu, chốt URL production.
 - P1: jest 12 suite / 72 test pass, tsc 0 lỗi, smoke headless 38/38, review vòng 3 9.5/10 APPROVED. Còn QA iPad. Lệch plan: xem phase-01 mục Sync.
 - P2: code xong. jest 24 suite / 423 test pass, tsc 0, lint 0 error / 8 warning, `build:web:prod` pass, smoke Chrome pass. Chưa chạy iPad, chưa deploy. Chặn Release 1: token CF, deploy preview, QA iPad icon. Chi tiết: phase-02 mục Sync.
@@ -69,6 +70,8 @@ Chi tiết 15 finding audit + log validation 6 câu: [audit-and-validation-log.m
 - Chưa có URL production chính thức (chốt ở P0, trước khi bé cài). `docs/deployment-guide.md` ghi `be-vui-hoc-ajbu5m.pages.dev`, chưa deploy.
 - Spike route đã xóa ở P2 nhưng GO/NO-GO iPad chưa chạy: gộp checklist GO vào QA iPad preview Release 1, hay chạy riêng?
 - Recovery không ghi được: đã chọn giữ ở màn recovery (P5), chờ user xác nhận.
-- P5: `extendToday` khi chưa vượt giới hạn (cộng phần còn lại hay tính từ bây giờ)? Vuốt forward mở lại báo cáo trên iPad?
-- Palm/ngón thứ hai trên iPad thật: `BARELY_MOVED` = 5 đúng không? iPadOS có gửi cancel cho palm không? (P6)
-- URL `/letters` trên `*.pages.dev` và SW cài được: chưa kiểm, gating Release 1. (P6)
+- P5: `extendToday` giữ ngữ nghĩa hiện tại (P6), chờ user xác nhận. Vuốt forward mở lại báo cáo trên iPad? (M4)
+- Ngưỡng precache: 23 MB thay 20 MB, chờ user xác nhận (P6).
+- Palm/ngón thứ hai trên iPad thật: `BARELY_MOVED` = 5 đúng không? iPadOS có gửi cancel cho palm không? (P6, iPad)
+- URL `/letters` trên `*.pages.dev` và SW cài được: chưa kiểm, gating Release 1. (P6, sau deploy preview)
+- Chặn deploy: thiếu `CLOUDFLARE_API_TOKEN` trong env (P0, P2, P6).

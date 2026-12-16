@@ -140,7 +140,7 @@ Modify
 
 **Unresolved questions**
 1. Chờ user xác nhận: recovery khi không ghi được (giữ ở recovery).
-2. `extendToday` khi chưa vượt giới hạn: cộng vào phần còn lại (hiện tại) hay tính từ bây giờ? UI hiện chưa lộ nhánh này.
+2. `extendToday` khi chưa vượt giới hạn: cộng vào phần còn lại (hiện tại) hay tính từ bây giờ? UI hiện chưa lộ nhánh này. → P6 (2026-12-16): giữ ngữ nghĩa hiện tại, có test; chờ user xác nhận.
 3. Vuốt forward trên iPad có mở lại báo cáo không (M4)?
 4. Thông báo sao lưu/khôi phục có được VoiceOver đọc không (Low 5 vòng 2)? Thử trên iPad.
 5. Hook `use-child-session-timer` / `use-date-key` chưa có test. Có thêm devDependency renderer không? B2 (ghi nhầm ngày ≤ 15 s) đang chấp nhận.

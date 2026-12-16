@@ -1,6 +1,6 @@
 # Lộ trình dự án
 
-> Cập nhật: 2026-12-15 · Nguồn: [plan MVP](../plans/261214-0921-kids-alphabet-numbers-mvp/plan.md). Tổng công ước tính ~191h (gồm contingency 25h).
+> Cập nhật: 2026-12-16 · Nguồn: [plan MVP](../plans/261214-0921-kids-alphabet-numbers-mvp/plan.md). Tổng công ước tính ~191h (gồm contingency 25h).
 
 ## Trạng thái các phase
 
@@ -12,7 +12,7 @@
 | 3 | Trò chơi và question generator | **Code xong — chưa deploy, chưa QA iPad** | 16h | [phase-03](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-03-games-and-question-generator.md) |
 | 4 | Sticker, streak, màn 12, 13 | **Code xong — chưa deploy, chưa QA iPad** | 14h | [phase-04](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-04-rewards-stars-and-stickers.md) |
 | 5 | Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu, giới hạn thời gian, Nghỉ thôi | **Code xong — chưa deploy, chưa QA iPad** | 18h | [phase-05](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-05-profiles-parent-gate-report-time-limit.md) |
-| 6 | Content QA, QA iPad cuối, hoàn thiện docs | Chưa bắt đầu | 22h | [phase-06](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-06-content-qa-pwa-finalize-ipad-qa.md) |
+| 6 | Content QA, PWA hardening, QA iPad cuối, hoàn thiện docs | **Làm trên máy xong — chờ deploy, QA iPad, Expo Go** | 22h | [phase-06](../plans/261214-0921-kids-alphabet-numbers-mvp/phase-06-content-qa-pwa-finalize-ipad-qa.md) |
 | — | Contingency 15% (gồm SDK-bump Expo Go 6–8h) | — | 25h | — |
 
 ## Phase 0: đã xong và còn lại
@@ -143,9 +143,31 @@
 - [ ] QA iPad Safari: cổng (cooldown, bàn phím), sao chép và dán khôi phục (clipboard và share sheet), "Tải lại dữ liệu offline" (giữ mạng tới khi hiện lại ✓).
 - [ ] QA iPad: giới hạn thời gian, "Nghỉ thôi", và phiên phụ huynh khi app xuống nền rồi quay lại.
 - [ ] Nghe âm thật: "Nghỉ thôi" (bedtime) và khen; chưa có kết quả.
-- [ ] Đo lại precache sau P5 (số URL và dung lượng chưa đo; lần đo gần nhất là sau P4).
+- [x] Đo lại precache sau P5: 411 URL / 21,9 MB (2026-12-16, sau `globIgnores` `(child)/**`). Xem P6.
 - [ ] Chụp lại Figma 10, 11 khi có quota; đối chiếu khối "Các bé", "Sao lưu", "Ứng dụng".
 - [ ] Deploy preview cùng bản P2–P5 (chờ token Cloudflare).
+
+## Phase 6: đã làm và còn lại
+
+**Đã làm (trên máy, chưa deploy, chưa QA iPad)**
+
+- [x] Precache: `globIgnores` thêm `(child)/**`; 503 URL / 24,3 MB → 411 URL / 21,9 MB. Build fail khi > 23 MB (`MAX_PRECACHE_BYTES`). NFR-03 đổi mục tiêu sang ≤ 23 MB (quyết định phiên, chờ user xác nhận).
+- [x] SW: cold start ở màn 01 áp bản đang chờ (không cần bấm "Bắt đầu" hai lần). Reload chờ khi bé rời màn tô/game và tiến độ đã ghi được. Chi tiết: [system-architecture mục 3.2](./system-architecture.md#32-cập-nhật-an-toàn).
+- [x] `npm audit --omit=dev`: 6 lỗ hổng moderate (css-what, minimatch) làm `deploy:prod` dừng. Vá bằng `overrides` trong `package.json`; hiện 0 lỗ hổng.
+- [x] Hub trò chơi (`/games`): không thêm giọng dẫn, vì gói data chưa có câu phù hợp.
+- [x] Kiểm trên máy: jest 42 suite / 621 test pass; `tsc` 0 lỗi; lint 0 error / 14 warning; `build:web:prod` pass; smoke Chrome headless qua `serve:dist` 40/40 (chạy 5 lần): offline 20 route; cài lần đầu bị cắt mạng rồi tự hoàn tất khi mở lại; bản SW mới khi đang tô không reload; 0 request bên thứ ba; 0 CSP violation; 404 và header đúng.
+- [x] Docs: [deployment-guide](./deployment-guide.md) (giới hạn precache, audit, cập nhật SW, mục 13 audio, mục 14 checklist QA iPad), README, codebase-summary, system-architecture, changelog.
+- [x] Mục dời từ P5 (docs): sửa mục sao lưu trong deployment-guide, bỏ "chạm mascot 5 lần".
+
+**Còn lại**
+
+- [ ] Deploy preview và production (chờ `CLOUDFLARE_API_TOKEN`); `curl -I` trên `*.pages.dev`; kiểm `/letters` và SW cài được (dời từ P2).
+- [ ] QA iPad theo [deployment-guide mục 14](./deployment-guide.md#14-checklist-qa-ipad-p6), gồm các mục dời từ P2 và P5 (`BARELY_MOVED`, ngón thứ hai, M4, H1/H2).
+- [ ] Expo Go smoke test (01 → 05 → 06 → 09), ghi kết quả.
+- [ ] Rollback thử trên preview; Guided Access khóa app.
+- [ ] Nghe 15 file audio (mục 13 deployment-guide). Hiện không nghe soát theo lựa chọn của user; sai thì thay file.
+- [ ] Chờ user xác nhận: NFR-03 ≤ 23 MB; ngữ nghĩa `extendToday` (còn giờ thì cộng vào phần thêm đã có; hết giờ thì tính từ lúc bấm).
+- [ ] Gỡ `overrides` trong `package.json` khi upstream tự nâng dependency.
 
 ## Milestones
 
@@ -178,7 +200,7 @@
 | Token Cloudflare chưa có | Chặn deploy preview | User cấp token (scoped Pages:Edit) qua env phiên |
 | Figma MCP hết quota (Starter) | Snapshot màn 02–13 thiếu màu/font/variant | Nâng plan hoặc đợi reset quota; hoặc user xác nhận giá trị |
 | Expo Go chưa ghi version | Chỉ ảnh hưởng dev | Ghi README sau khi cài |
-| 15 file audio cần người nghe lại | Chặn P6 | User nghe, thay file, chạy `content:registry` |
+| 15 file audio chưa nghe soát (user chọn bỏ qua) | Rủi ro nhẹ: phát hiện sai khi dùng | User gửi file thay; copy đè, `npm run content:registry`, `npm test` (xem [deployment-guide mục 13](./deployment-guide.md#13-audio-cần-lưu-ý)) |
 | Giọng đọc edge-tts không chính thức | Rủi ro pháp lý/ổn định nguồn | Chỉ dùng trong gia đình (xem [system-architecture.md](./system-architecture.md#12-quyết-định-kiến-trúc-và-giới-hạn)) |
 
 ## Lịch sử thay đổi
@@ -191,3 +213,4 @@
 | 2026-12-15 | P3 code xong (trò chơi 08, hub `/games`; chưa deploy, chưa QA iPad) |
 | 2026-12-15 | P4 code xong (sticker, streak, màn 12–13, "Mở quà" ở 09; chưa deploy, chưa QA iPad) |
 | 2026-12-15 | P5 code xong (khu phụ huynh, giới hạn thời gian, Nghỉ thôi; gỡ `/backup`, `/coming-soon`; chưa deploy, chưa QA iPad) |
+| 2026-12-16 | P6 làm trên máy xong (precache 21,9 MB, SW cold start, audit 0 lỗ hổng, docs); chờ deploy, QA iPad, Expo Go |
