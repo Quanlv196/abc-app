@@ -11,8 +11,10 @@
  *   must be listed in `content/manifest.json.files` with a valid sha256 (16–64 hex,
  *   shortened prefix allowed) matching the file. Content JSON must parse, and is also
  *   sha-verified when the manifest lists it. Everything else is skipped.
- * - Copies accepted files to `<repo>/content/` and `<repo>/assets/` (same relative path)
+ * - Writes accepted files to `<repo>/content/` and `<repo>/assets/` (same relative path)
  *   only after ALL checks pass, then writes `content/import-info.json`.
+ * - PNGs are compressed on the way (compress-content-png.mjs), so on disk they no longer
+ *   match the sha256 in `manifest.json`: that one covers the package and is checked here.
  * Exit code 1 on any failure; the temp dir is always removed.
  */
 import { spawnSync } from 'node:child_process';
@@ -22,6 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { compressContentPng } from './compress-content-png.mjs';
 import { ASSET_ALLOW_LIST } from './content-asset-allow-list.mjs';
 
 const CONTENT_JSON = /^content\/[a-z0-9-]+\.json$/;
@@ -114,7 +117,23 @@ function verifyPackage(pkgDir) {
   return { manifest, accepted, skipped };
 }
 
-function main() {
+/** File contents by relative path, PNGs compressed. Nothing is written to the repo yet. */
+async function readAccepted(pkgDir, accepted) {
+  const files = new Map();
+  const png = { count: 0, before: 0, after: 0 };
+  for (const rel of accepted) {
+    const original = fs.readFileSync(path.join(pkgDir, rel));
+    const bytes = rel.endsWith('.png') ? await compressContentPng(original) : original;
+    files.set(rel, bytes);
+    if (!rel.endsWith('.png')) continue;
+    png.count++;
+    png.before += original.length;
+    png.after += bytes.length;
+  }
+  return { files, png };
+}
+
+async function main() {
   const zipArg = process.argv[2];
   if (!zipArg) fail('usage: node scripts/import-content-package.mjs <zip>');
   const zipFile = path.resolve(zipArg);
@@ -127,21 +146,24 @@ function main() {
     if (!fs.existsSync(pkgDir)) fail(`zip must contain top folder ${PACKAGE_ROOT}/`);
     const { manifest, accepted, skipped } = verifyPackage(pkgDir);
 
-    for (const rel of accepted) {
+    const { files, png } = await readAccepted(pkgDir, accepted);
+
+    for (const [rel, bytes] of files) {
       const dest = path.join(repoRoot, ...rel.split('/'));
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.copyFileSync(path.join(pkgDir, rel), dest);
+      fs.writeFileSync(dest, bytes);
     }
     const info = { zipSha256: sha256Of(zipFile), contentVersion: manifest.contentVersion, importedAt: new Date().toISOString() };
     fs.writeFileSync(path.join(repoRoot, 'content', 'import-info.json'), `${JSON.stringify(info, null, 2)}\n`);
     console.log(`✓ imported ${accepted.length} files (content v${manifest.contentVersion}); skipped ${skipped}`);
+    console.log(`✓ compressed ${png.count} PNG: ${(png.before / 1e6).toFixed(2)} MB → ${(png.after / 1e6).toFixed(2)} MB`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(`✗ ${error instanceof ImportError ? error.message : error}`);
   process.exit(1);

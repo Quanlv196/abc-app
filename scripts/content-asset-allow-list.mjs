@@ -3,4 +3,4 @@
  * Only PNG/MP3 under the known content folders, kebab-case file names.
  */
 export const ASSET_ALLOW_LIST =
-  /^assets\/(audio\/(letters|words|numbers|prompts|sfx|feedback|stickers)|images\/(words|feedback|badges)|stickers)\/[a-z0-9-]+\.(png|mp3)$/;
+  /^assets\/(audio\/(letters|words|numbers|prompts|sfx|feedback|stickers|shapes\/(names|descriptions|examples))|images\/(words|feedback|badges|shapes(\/(objects|puzzles))?)|stickers)\/[a-z0-9-]+\.(png|mp3)$/;

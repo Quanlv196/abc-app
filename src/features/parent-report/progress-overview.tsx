@@ -7,6 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { getLearningItem, getLetters, getNumbers } from '@/content/content-loader';
 import { colors, radius, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
+import { itemLabel } from '@/features/learning-item/item-labels';
 import type { ProfileProgress } from '@/features/progress/progress-types';
 
 import { topConfusedPairs } from './progress-report';
@@ -29,8 +30,7 @@ function StatCard({ label, done, total, color }: { label: string; done: number; 
 
 function glyphOf(id: string): string {
   const item = getLearningItem(id);
-  if (!item) return '?';
-  return item.type === 'letter' ? item.char : item.digit;
+  return item ? itemLabel(item) : '?';
 }
 
 export function ProgressOverview({ profile }: { profile: ProfileProgress }) {

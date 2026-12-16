@@ -1,5 +1,5 @@
 {
- "version": "1.2.0",
+ "version": "1.4.0",
  "rules": {
   "pickVoice": "random_no_repeat",
   "voiceDelayMs": 250,
@@ -535,6 +535,30 @@
    "sfx": [
     "page-flip"
    ]
+  },
+  "puzzleDone": {
+   "description": "Bé ghép xong một bức tranh",
+   "sfx": [
+    "lesson-complete",
+    "confetti"
+   ],
+   "voices": [
+    {
+     "id": "prompts.puzzle-done",
+     "file": "assets/audio/prompts/puzzle-done.mp3",
+     "text": "Bé ghép xong rồi, đẹp quá!",
+     "duration": 2.3
+    }
+   ],
+   "image": {
+    "svg": "assets/images/feedback/mascot-cheer.svg",
+    "png": "assets/images/feedback/mascot-cheer.png"
+   },
+   "confetti": {
+    "svg": "assets/images/feedback/confetti-burst.svg",
+    "png": "assets/images/feedback/confetti-burst.png"
+   },
+   "durationMs": 2500
   }
  }
 }

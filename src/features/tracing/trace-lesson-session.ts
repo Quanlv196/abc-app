@@ -1,7 +1,7 @@
 /**
  * One tracing lesson (pure state machine, no React/audio): a letter is lower → upper, a
- * number is the same glyph twice. Wraps one evaluator per round, adds up fails over the
- * whole lesson and decides when the hand hint shows.
+ * number is the same glyph twice, a shape is traced once. Wraps one evaluator per round,
+ * adds up fails over the whole lesson and decides when the hand hint shows.
  */
 import type { LearningItem, TraceStroke } from '@/content/content-types';
 
@@ -42,6 +42,8 @@ export function traceRoundsFor(item: LearningItem): TraceRound[] {
       { label: item.upper, strokes: item.trace.upper.strokes },
     ];
   }
+  // The title already says "hình": "Tô hình" + "tròn".
+  if (item.type === 'shape') return [{ label: item.name.replace(/^Hình /, ''), strokes: item.trace.strokes }];
   const round = { label: item.digit, strokes: item.trace.strokes };
   return [round, round];
 }

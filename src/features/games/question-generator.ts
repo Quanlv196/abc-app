@@ -2,7 +2,7 @@
  * Builds all rounds of a game up front. Pure: same content + same random source → same
  * questions.
  */
-import { getLetters, getNumbers } from '@/content/content-loader';
+import { getItemsOfType, getNumbers } from '@/content/content-loader';
 import type { ChoiceGame, CountChooseGame, LearningItem, ListenChooseGame } from '@/content/content-types';
 
 import { pickDistractors } from './distractor-picker';
@@ -39,7 +39,7 @@ export function generateListenChooseRounds(
   learnedIds: ReadonlySet<string>,
   rng: Rng,
 ): GameRound[] {
-  const allOfType: readonly LearningItem[] = game.itemType === 'letter' ? getLetters() : getNumbers();
+  const allOfType = getItemsOfType(game.itemType);
   const pool = buildLearnedPool(allOfType, learnedIds, game.minPool);
   return pickTargets(pool, game.rounds, rng).map((target) => {
     const distinct = allOfType.filter((item) => !soundsLike(item, target));

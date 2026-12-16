@@ -1,6 +1,6 @@
 {
- "contentVersion": "1.3.0",
- "generatedAt": "2026-12-11T10:16:13Z",
+ "contentVersion": "1.4.0",
+ "generatedAt": "2026-12-16T02:56:49Z",
  "locale": "vi-VN",
  "voice": {
   "engine": "edge-tts (dịch vụ đọc của Microsoft Edge, miễn phí)",
@@ -26,16 +26,19 @@
  "counts": {
   "letters": 29,
   "numbers": 11,
-  "prompts": 19,
-  "audioFiles": 163,
+  "prompts": 29,
+  "audioFiles": 229,
   "images": 29,
-  "stickers": 35,
+  "stickers": 48,
   "feedbackImages": 10,
   "badges": 5,
   "sfx": 10,
   "feedbackVoices": 30,
-  "stickerNameVoices": 35,
-  "traceStrokes": 137
+  "stickerNameVoices": 48,
+  "traceStrokes": 137,
+  "shapes": 12,
+  "shapeExamples": 19,
+  "puzzles": 7
  },
  "content": [
   "content/letters.json",
@@ -44,7 +47,8 @@
   "content/rewards.json",
   "content/feedback.json",
   "content/collection.json",
-  "content/tracing.json"
+  "content/tracing.json",
+  "content/shapes.json"
  ],
  "files": [
   {
@@ -398,6 +402,11 @@
    "sha256": "e48e8b34cece6480"
   },
   {
+   "path": "assets/audio/prompts/build-picture.mp3",
+   "bytes": 34059,
+   "sha256": "617e36e569b33e27"
+  },
+  {
    "path": "assets/audio/prompts/correct-1.mp3",
    "bytes": 19639,
    "sha256": "34239fa86b198129"
@@ -418,9 +427,19 @@
    "sha256": "75471ffdeb2947ab"
   },
   {
+   "path": "assets/audio/prompts/count-sides.mp3",
+   "bytes": 37193,
+   "sha256": "a110cf7eb0d57102"
+  },
+  {
    "path": "assets/audio/prompts/count-together.mp3",
    "bytes": 27789,
    "sha256": "211bc25764671be0"
+  },
+  {
+   "path": "assets/audio/prompts/find-object.mp3",
+   "bytes": 24028,
+   "sha256": "2732358b8ab7fe49"
   },
   {
    "path": "assets/audio/prompts/home-question.mp3",
@@ -448,6 +467,31 @@
    "sha256": "7cbe4f4d72b1e9e2"
   },
   {
+   "path": "assets/audio/prompts/puzzle-done.mp3",
+   "bytes": 33745,
+   "sha256": "8616af2bbaf1f386"
+  },
+  {
+   "path": "assets/audio/prompts/shape-is.mp3",
+   "bytes": 17445,
+   "sha256": "476242378519eb31"
+  },
+  {
+   "path": "assets/audio/prompts/shapes-done.mp3",
+   "bytes": 31551,
+   "sha256": "8cf57f3d043383c5"
+  },
+  {
+   "path": "assets/audio/prompts/shapes-intro.mp3",
+   "bytes": 29670,
+   "sha256": "6db8ee15fe6aeeaf"
+  },
+  {
+   "path": "assets/audio/prompts/sort-shapes.mp3",
+   "bytes": 34686,
+   "sha256": "5612fd54a44387dd"
+  },
+  {
    "path": "assets/audio/prompts/tap-speaker.mp3",
    "bytes": 35626,
    "sha256": "3a6b7004637bb927"
@@ -468,6 +512,11 @@
    "sha256": "6499e91cb55e051e"
   },
   {
+   "path": "assets/audio/prompts/trace-shape.mp3",
+   "bytes": 34686,
+   "sha256": "162e3b728b243464"
+  },
+  {
    "path": "assets/audio/prompts/try-again.mp3",
    "bytes": 42209,
    "sha256": "278e8c257745467a"
@@ -486,6 +535,11 @@
    "path": "assets/audio/prompts/which-number.mp3",
    "bytes": 24028,
    "sha256": "f9c4e4af405a653c"
+  },
+  {
+   "path": "assets/audio/prompts/which-shape.mp3",
+   "bytes": 21520,
+   "sha256": "3b4a37d24c436fa2"
   },
   {
    "path": "assets/audio/prompts/who-is-learning.mp3",
@@ -541,6 +595,221 @@
    "path": "assets/audio/sfx/wrong-soft.mp3",
    "bytes": 13370,
    "sha256": "6e75eea6ebbf9656"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/ban-nguyet.mp3",
+   "bytes": 36880,
+   "sha256": "ce91e9f02e1c76e2"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/chu-nhat.mp3",
+   "bytes": 44717,
+   "sha256": "d959932429303ff7"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/elip.mp3",
+   "bytes": 38761,
+   "sha256": "511b9a6723e49508"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/luc-giac.mp3",
+   "bytes": 35940,
+   "sha256": "15970a845b25b33e"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/ngoi-sao.mp3",
+   "bytes": 32805,
+   "sha256": "a127c19ddf870a6c"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/ngu-giac.mp3",
+   "bytes": 37507,
+   "sha256": "afefa814d64cee0b"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/tam-giac.mp3",
+   "bytes": 37507,
+   "sha256": "c1874e7a817b4b08"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/thang.mp3",
+   "bytes": 39074,
+   "sha256": "3b181c4ae5593770"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/thoi.mp3",
+   "bytes": 48478,
+   "sha256": "65e68274e0581c04"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/trai-tim.mp3",
+   "bytes": 36253,
+   "sha256": "405d736be67fb397"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/tron.mp3",
+   "bytes": 38134,
+   "sha256": "90870c90f89b773c"
+  },
+  {
+   "path": "assets/audio/shapes/descriptions/vuong.mp3",
+   "bytes": 35313,
+   "sha256": "0d7d8df0f4929f7d"
+  },
+  {
+   "path": "assets/audio/shapes/examples/ban-nguyet--cau-vong.mp3",
+   "bytes": 33432,
+   "sha256": "e6ea2369be5b181e"
+  },
+  {
+   "path": "assets/audio/shapes/examples/ban-nguyet--dua-hau.mp3",
+   "bytes": 31865,
+   "sha256": "1b2799174e377076"
+  },
+  {
+   "path": "assets/audio/shapes/examples/chu-nhat--canh-cua.mp3",
+   "bytes": 27789,
+   "sha256": "2dedb05a04dcdde6"
+  },
+  {
+   "path": "assets/audio/shapes/examples/chu-nhat--quyen-sach.mp3",
+   "bytes": 27789,
+   "sha256": "934e6fbf26fd81e8"
+  },
+  {
+   "path": "assets/audio/shapes/examples/elip--bong-bau-duc.mp3",
+   "bytes": 30611,
+   "sha256": "eedc9808a03848ec"
+  },
+  {
+   "path": "assets/audio/shapes/examples/elip--qua-trung.mp3",
+   "bytes": 26222,
+   "sha256": "e92635ae1a0d3a70"
+  },
+  {
+   "path": "assets/audio/shapes/examples/luc-giac--to-ong.mp3",
+   "bytes": 28730,
+   "sha256": "654c2da4256cd27e"
+  },
+  {
+   "path": "assets/audio/shapes/examples/ngoi-sao--ngoi-sao.mp3",
+   "bytes": 29670,
+   "sha256": "0957ec444af1572e"
+  },
+  {
+   "path": "assets/audio/shapes/examples/ngoi-sao--sao-bien.mp3",
+   "bytes": 32805,
+   "sha256": "cb36f142ce203cea"
+  },
+  {
+   "path": "assets/audio/shapes/examples/ngu-giac--ngoi-nha.mp3",
+   "bytes": 28730,
+   "sha256": "a211d376e79bb426"
+  },
+  {
+   "path": "assets/audio/shapes/examples/tam-giac--cay-thong.mp3",
+   "bytes": 28416,
+   "sha256": "28af8948ad614610"
+  },
+  {
+   "path": "assets/audio/shapes/examples/tam-giac--non-la.mp3",
+   "bytes": 27789,
+   "sha256": "8460e26f7126e9cc"
+  },
+  {
+   "path": "assets/audio/shapes/examples/thang--cai-xo.mp3",
+   "bytes": 27162,
+   "sha256": "8f1f8d586123a58d"
+  },
+  {
+   "path": "assets/audio/shapes/examples/thoi--con-dieu.mp3",
+   "bytes": 25595,
+   "sha256": "fe76fabfbc5f29e0"
+  },
+  {
+   "path": "assets/audio/shapes/examples/trai-tim--trai-tim.mp3",
+   "bytes": 29357,
+   "sha256": "7532d793dc63dfdb"
+  },
+  {
+   "path": "assets/audio/shapes/examples/tron--dong-ho.mp3",
+   "bytes": 27789,
+   "sha256": "facac3b055029484"
+  },
+  {
+   "path": "assets/audio/shapes/examples/tron--qua-bong.mp3",
+   "bytes": 27476,
+   "sha256": "91723270d192bac1"
+  },
+  {
+   "path": "assets/audio/shapes/examples/vuong--banh-chung.mp3",
+   "bytes": 29357,
+   "sha256": "03e78201d0cb1dd6"
+  },
+  {
+   "path": "assets/audio/shapes/examples/vuong--hop-qua.mp3",
+   "bytes": 25909,
+   "sha256": "6a7acc4815c2c4d1"
+  },
+  {
+   "path": "assets/audio/shapes/names/ban-nguyet.mp3",
+   "bytes": 20580,
+   "sha256": "d064b1728f57f0ae"
+  },
+  {
+   "path": "assets/audio/shapes/names/chu-nhat.mp3",
+   "bytes": 19639,
+   "sha256": "27421530c9a684fa"
+  },
+  {
+   "path": "assets/audio/shapes/names/elip.mp3",
+   "bytes": 18385,
+   "sha256": "a3dec2163a9dd184"
+  },
+  {
+   "path": "assets/audio/shapes/names/luc-giac.mp3",
+   "bytes": 19639,
+   "sha256": "f44dfe0bebeb9650"
+  },
+  {
+   "path": "assets/audio/shapes/names/ngoi-sao.mp3",
+   "bytes": 21520,
+   "sha256": "6405a360a0b24200"
+  },
+  {
+   "path": "assets/audio/shapes/names/ngu-giac.mp3",
+   "bytes": 19953,
+   "sha256": "a3793379b902aade"
+  },
+  {
+   "path": "assets/audio/shapes/names/tam-giac.mp3",
+   "bytes": 20580,
+   "sha256": "853988a20c83404f"
+  },
+  {
+   "path": "assets/audio/shapes/names/thang.mp3",
+   "bytes": 17445,
+   "sha256": "777defb8317ddabd"
+  },
+  {
+   "path": "assets/audio/shapes/names/thoi.mp3",
+   "bytes": 19326,
+   "sha256": "9bb028b4f0a1d4b6"
+  },
+  {
+   "path": "assets/audio/shapes/names/trai-tim.mp3",
+   "bytes": 21207,
+   "sha256": "e58df40361ad12b1"
+  },
+  {
+   "path": "assets/audio/shapes/names/tron.mp3",
+   "bytes": 19639,
+   "sha256": "eb39b158be2b5151"
+  },
+  {
+   "path": "assets/audio/shapes/names/vuong.mp3",
+   "bytes": 18072,
+   "sha256": "5b918d989226037b"
   },
   {
    "path": "assets/audio/stickers/ao.mp3",
@@ -648,9 +917,74 @@
    "sha256": "1b3a05dd06b3b63e"
   },
   {
+   "path": "assets/audio/stickers/hinh-ban-nguyet.mp3",
+   "bytes": 23401,
+   "sha256": "f2963931ae8e3708"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-chu-nhat.mp3",
+   "bytes": 23087,
+   "sha256": "d49ea0cf59db112b"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-elip.mp3",
+   "bytes": 21207,
+   "sha256": "540252a5a95a1232"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-luc-giac.mp3",
+   "bytes": 23087,
+   "sha256": "045640d6b05e5be3"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-ngoi-sao.mp3",
+   "bytes": 24341,
+   "sha256": "5ae211ff4d193e58"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-ngu-giac.mp3",
+   "bytes": 22774,
+   "sha256": "b2dc37ff4fd3e4a1"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-tam-giac.mp3",
+   "bytes": 23401,
+   "sha256": "6dd61849fe384e56"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-thang.mp3",
+   "bytes": 21520,
+   "sha256": "d65ff3a0324825e7"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-thoi.mp3",
+   "bytes": 20893,
+   "sha256": "f8c7c7d88a2127d0"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-trai-tim.mp3",
+   "bytes": 24028,
+   "sha256": "05d2164e7300ef52"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-tron.mp3",
+   "bytes": 22460,
+   "sha256": "cbd06cba398f5d7a"
+  },
+  {
+   "path": "assets/audio/stickers/hinh-vuong.mp3",
+   "bytes": 22147,
+   "sha256": "efe3b0db718dfa5a"
+  },
+  {
    "path": "assets/audio/stickers/hon-bi.mp3",
    "bytes": 26849,
    "sha256": "966101c4fdab13eb"
+  },
+  {
+   "path": "assets/audio/stickers/hop-hinh.mp3",
+   "bytes": 21520,
+   "sha256": "1b544ba7693cc97b"
   },
   {
    "path": "assets/audio/stickers/huy-chuong.mp3",
@@ -1011,6 +1345,406 @@
    "path": "assets/images/feedback/stars-3.svg",
    "bytes": 8545,
    "sha256": "d616a44295ca4735"
+  },
+  {
+   "path": "assets/images/shapes/ban-nguyet.png",
+   "bytes": 22406,
+   "sha256": "4e35ffc9a55f3031"
+  },
+  {
+   "path": "assets/images/shapes/ban-nguyet.svg",
+   "bytes": 9069,
+   "sha256": "adb2df6080915656"
+  },
+  {
+   "path": "assets/images/shapes/chu-nhat.png",
+   "bytes": 13648,
+   "sha256": "50217b1bfde52061"
+  },
+  {
+   "path": "assets/images/shapes/chu-nhat.svg",
+   "bytes": 8960,
+   "sha256": "fbf60d5921f0a305"
+  },
+  {
+   "path": "assets/images/shapes/elip.png",
+   "bytes": 27609,
+   "sha256": "c5e0859ce8498027"
+  },
+  {
+   "path": "assets/images/shapes/elip.svg",
+   "bytes": 9240,
+   "sha256": "86a4f02389223380"
+  },
+  {
+   "path": "assets/images/shapes/luc-giac.png",
+   "bytes": 27552,
+   "sha256": "003d8d880865ac94"
+  },
+  {
+   "path": "assets/images/shapes/luc-giac.svg",
+   "bytes": 9035,
+   "sha256": "25397d2acdd843c7"
+  },
+  {
+   "path": "assets/images/shapes/ngoi-sao.png",
+   "bytes": 29748,
+   "sha256": "6735212412e7781c"
+  },
+  {
+   "path": "assets/images/shapes/ngoi-sao.svg",
+   "bytes": 9194,
+   "sha256": "77586bf82d70fa1a"
+  },
+  {
+   "path": "assets/images/shapes/ngu-giac.png",
+   "bytes": 29919,
+   "sha256": "32ea803e518b86cc"
+  },
+  {
+   "path": "assets/images/shapes/ngu-giac.svg",
+   "bytes": 8999,
+   "sha256": "bdd4883f869d950e"
+  },
+  {
+   "path": "assets/images/shapes/objects/banh-chung.png",
+   "bytes": 12260,
+   "sha256": "8ee065bfabae5896"
+  },
+  {
+   "path": "assets/images/shapes/objects/banh-chung.svg",
+   "bytes": 8303,
+   "sha256": "1e9d48efde4b96fe"
+  },
+  {
+   "path": "assets/images/shapes/objects/bong-bau-duc.png",
+   "bytes": 30633,
+   "sha256": "2ecbc2e3f4b45f00"
+  },
+  {
+   "path": "assets/images/shapes/objects/bong-bau-duc.svg",
+   "bytes": 8720,
+   "sha256": "5ca39bce49b8d025"
+  },
+  {
+   "path": "assets/images/shapes/objects/cai-xo.png",
+   "bytes": 22473,
+   "sha256": "ac8c0631f52fa5b0"
+  },
+  {
+   "path": "assets/images/shapes/objects/cai-xo.svg",
+   "bytes": 8749,
+   "sha256": "625a7e9632350cda"
+  },
+  {
+   "path": "assets/images/shapes/objects/canh-cua.png",
+   "bytes": 11856,
+   "sha256": "ff48d7956258266d"
+  },
+  {
+   "path": "assets/images/shapes/objects/canh-cua.svg",
+   "bytes": 8363,
+   "sha256": "724b8bab28e25a91"
+  },
+  {
+   "path": "assets/images/shapes/objects/cau-vong.png",
+   "bytes": 28690,
+   "sha256": "3957cc9e1404e924"
+  },
+  {
+   "path": "assets/images/shapes/objects/cau-vong.svg",
+   "bytes": 8616,
+   "sha256": "8bf97242757d8f28"
+  },
+  {
+   "path": "assets/images/shapes/objects/cay-thong.png",
+   "bytes": 19296,
+   "sha256": "29a317e49b5f15f4"
+  },
+  {
+   "path": "assets/images/shapes/objects/cay-thong.svg",
+   "bytes": 8422,
+   "sha256": "311795fb87cfdbbb"
+  },
+  {
+   "path": "assets/images/shapes/objects/con-dieu.png",
+   "bytes": 15948,
+   "sha256": "741820ff28a2458b"
+  },
+  {
+   "path": "assets/images/shapes/objects/con-dieu.svg",
+   "bytes": 8432,
+   "sha256": "24fbdd561d575cd5"
+  },
+  {
+   "path": "assets/images/shapes/objects/hop-qua.png",
+   "bytes": 14917,
+   "sha256": "97bfc5394e3b4492"
+  },
+  {
+   "path": "assets/images/shapes/objects/hop-qua.svg",
+   "bytes": 8317,
+   "sha256": "866fd0c1cc99d40c"
+  },
+  {
+   "path": "assets/images/shapes/objects/ngoi-nha.png",
+   "bytes": 19448,
+   "sha256": "3712f3c2bca7780a"
+  },
+  {
+   "path": "assets/images/shapes/objects/ngoi-nha.svg",
+   "bytes": 8528,
+   "sha256": "7fb29958fd198108"
+  },
+  {
+   "path": "assets/images/shapes/objects/non-la.png",
+   "bytes": 28749,
+   "sha256": "f4b9059c602a654f"
+  },
+  {
+   "path": "assets/images/shapes/objects/non-la.svg",
+   "bytes": 8362,
+   "sha256": "511012eab52e6dac"
+  },
+  {
+   "path": "assets/images/shapes/objects/quyen-sach.png",
+   "bytes": 14281,
+   "sha256": "c0a958b8de76daf8"
+  },
+  {
+   "path": "assets/images/shapes/objects/quyen-sach.svg",
+   "bytes": 8475,
+   "sha256": "4288816bed591b05"
+  },
+  {
+   "path": "assets/images/shapes/objects/sao-bien.png",
+   "bytes": 28770,
+   "sha256": "772d1d40f3ae97c6"
+  },
+  {
+   "path": "assets/images/shapes/objects/sao-bien.svg",
+   "bytes": 8989,
+   "sha256": "ae3c58f1a24d446d"
+  },
+  {
+   "path": "assets/images/shapes/objects/to-ong.png",
+   "bytes": 22376,
+   "sha256": "ec1e7266c2116e84"
+  },
+  {
+   "path": "assets/images/shapes/objects/to-ong.svg",
+   "bytes": 9975,
+   "sha256": "85fff2dc0f3e7272"
+  },
+  {
+   "path": "assets/images/shapes/objects/trai-tim.png",
+   "bytes": 20816,
+   "sha256": "b62124661583ff4a"
+  },
+  {
+   "path": "assets/images/shapes/objects/trai-tim.svg",
+   "bytes": 8674,
+   "sha256": "0a0dbd2a09a7972d"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/cay-thong-outline.png",
+   "bytes": 34808,
+   "sha256": "2b719de36d31366b"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/cay-thong-outline.svg",
+   "bytes": 9197,
+   "sha256": "36e83f4890fd3c1b"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/cay-thong.png",
+   "bytes": 22926,
+   "sha256": "36aba030da5e7e4d"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/cay-thong.svg",
+   "bytes": 9233,
+   "sha256": "d5be8b941de9369d"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/con-ca-outline.png",
+   "bytes": 27713,
+   "sha256": "5672798d29d73b2e"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/con-ca-outline.svg",
+   "bytes": 8817,
+   "sha256": "b997a39d6189e7d6"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/con-ca.png",
+   "bytes": 21735,
+   "sha256": "075d97391e0eabce"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/con-ca.svg",
+   "bytes": 8838,
+   "sha256": "fae5546cd6b99b6c"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ngoi-nha-outline.png",
+   "bytes": 20229,
+   "sha256": "d064ab01a8f81564"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ngoi-nha-outline.svg",
+   "bytes": 8888,
+   "sha256": "54a4aaec59d41956"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ngoi-nha.png",
+   "bytes": 9413,
+   "sha256": "ecbdec0f7cb8fb5f"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ngoi-nha.svg",
+   "bytes": 8916,
+   "sha256": "4c1d8070a8cc62e7"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/o-to-outline.png",
+   "bytes": 28533,
+   "sha256": "a71ab9575be3ee85"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/o-to-outline.svg",
+   "bytes": 9081,
+   "sha256": "74a83c62328e8747"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/o-to.png",
+   "bytes": 17889,
+   "sha256": "356329f3fb668539"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/o-to.svg",
+   "bytes": 9111,
+   "sha256": "27490146b8e32967"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/que-kem-outline.png",
+   "bytes": 28616,
+   "sha256": "29c2ae8eff4d3c76"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/que-kem-outline.svg",
+   "bytes": 8815,
+   "sha256": "80eeb3269323b34f"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/que-kem.png",
+   "bytes": 23100,
+   "sha256": "4299d3753ba03ddc"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/que-kem.svg",
+   "bytes": 8836,
+   "sha256": "cbb94e34b87947f1"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ten-lua-outline.png",
+   "bytes": 29106,
+   "sha256": "e3627851cd8c975a"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ten-lua-outline.svg",
+   "bytes": 9470,
+   "sha256": "4c2985f1c9ef5244"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ten-lua.png",
+   "bytes": 17713,
+   "sha256": "5772c0ed725758d9"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/ten-lua.svg",
+   "bytes": 9511,
+   "sha256": "3e8b34e8c81c7b70"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/thuyen-outline.png",
+   "bytes": 27829,
+   "sha256": "54fac99aac23285e"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/thuyen-outline.svg",
+   "bytes": 8877,
+   "sha256": "f6b56fcfe4656768"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/thuyen.png",
+   "bytes": 18754,
+   "sha256": "66f516f646368eca"
+  },
+  {
+   "path": "assets/images/shapes/puzzles/thuyen.svg",
+   "bytes": 8909,
+   "sha256": "1885b5393b1f5cab"
+  },
+  {
+   "path": "assets/images/shapes/tam-giac.png",
+   "bytes": 27870,
+   "sha256": "5f1b1e15693f6d34"
+  },
+  {
+   "path": "assets/images/shapes/tam-giac.svg",
+   "bytes": 8921,
+   "sha256": "91fd6ee0c19a256a"
+  },
+  {
+   "path": "assets/images/shapes/thang.png",
+   "bytes": 17359,
+   "sha256": "8671d889cc3866fa"
+  },
+  {
+   "path": "assets/images/shapes/thang.svg",
+   "bytes": 8960,
+   "sha256": "8d5ed21c04970205"
+  },
+  {
+   "path": "assets/images/shapes/thoi.png",
+   "bytes": 32475,
+   "sha256": "fbacd64e4f0c4ee5"
+  },
+  {
+   "path": "assets/images/shapes/thoi.svg",
+   "bytes": 8955,
+   "sha256": "6c65da3eac5afda0"
+  },
+  {
+   "path": "assets/images/shapes/trai-tim.png",
+   "bytes": 34467,
+   "sha256": "605e5a2ab279d44c"
+  },
+  {
+   "path": "assets/images/shapes/trai-tim.svg",
+   "bytes": 9323,
+   "sha256": "cc1839b89ec41c90"
+  },
+  {
+   "path": "assets/images/shapes/tron.png",
+   "bytes": 30583,
+   "sha256": "73a67c34887a34e6"
+  },
+  {
+   "path": "assets/images/shapes/tron.svg",
+   "bytes": 9228,
+   "sha256": "5a2fc7c9d319cfeb"
+  },
+  {
+   "path": "assets/images/shapes/vuong.png",
+   "bytes": 13879,
+   "sha256": "ba997f1f059283d4"
+  },
+  {
+   "path": "assets/images/shapes/vuong.svg",
+   "bytes": 8945,
+   "sha256": "d72c56e65c09dda7"
   },
   {
    "path": "assets/images/words/ao.png",
@@ -1513,6 +2247,126 @@
    "sha256": "329ea10b2c438134"
   },
   {
+   "path": "assets/stickers/hinh-ban-nguyet-locked.png",
+   "bytes": 19068,
+   "sha256": "45d1d03d01ff960f"
+  },
+  {
+   "path": "assets/stickers/hinh-ban-nguyet.png",
+   "bytes": 27736,
+   "sha256": "6e96c3d44fedff05"
+  },
+  {
+   "path": "assets/stickers/hinh-chu-nhat-locked.png",
+   "bytes": 9886,
+   "sha256": "590c4ff93d3891fe"
+  },
+  {
+   "path": "assets/stickers/hinh-chu-nhat.png",
+   "bytes": 14515,
+   "sha256": "1b304a704678f005"
+  },
+  {
+   "path": "assets/stickers/hinh-elip-locked.png",
+   "bytes": 25591,
+   "sha256": "fd9c7832da2ef4e1"
+  },
+  {
+   "path": "assets/stickers/hinh-elip.png",
+   "bytes": 37638,
+   "sha256": "6d316c20551c98d8"
+  },
+  {
+   "path": "assets/stickers/hinh-luc-giac-locked.png",
+   "bytes": 20466,
+   "sha256": "012ac5374ca83aff"
+  },
+  {
+   "path": "assets/stickers/hinh-luc-giac.png",
+   "bytes": 33068,
+   "sha256": "a30566a0b5570a06"
+  },
+  {
+   "path": "assets/stickers/hinh-ngoi-sao-locked.png",
+   "bytes": 26892,
+   "sha256": "b87a82db33db993b"
+  },
+  {
+   "path": "assets/stickers/hinh-ngoi-sao.png",
+   "bytes": 41708,
+   "sha256": "2fe61906f157d264"
+  },
+  {
+   "path": "assets/stickers/hinh-ngu-giac-locked.png",
+   "bytes": 20366,
+   "sha256": "33fcde1b1605f2b9"
+  },
+  {
+   "path": "assets/stickers/hinh-ngu-giac.png",
+   "bytes": 34063,
+   "sha256": "a23d90b7329d8412"
+  },
+  {
+   "path": "assets/stickers/hinh-tam-giac-locked.png",
+   "bytes": 17117,
+   "sha256": "c110ea8882dcc38b"
+  },
+  {
+   "path": "assets/stickers/hinh-tam-giac.png",
+   "bytes": 29324,
+   "sha256": "6e3b2a780e36f818"
+  },
+  {
+   "path": "assets/stickers/hinh-thang-locked.png",
+   "bytes": 12715,
+   "sha256": "efeabf04e38361f0"
+  },
+  {
+   "path": "assets/stickers/hinh-thang.png",
+   "bytes": 19040,
+   "sha256": "d02b3a6d3be3bb9b"
+  },
+  {
+   "path": "assets/stickers/hinh-thoi-locked.png",
+   "bytes": 25589,
+   "sha256": "fddb58a06c306cf2"
+  },
+  {
+   "path": "assets/stickers/hinh-thoi.png",
+   "bytes": 40599,
+   "sha256": "7c8ea473a2d97421"
+  },
+  {
+   "path": "assets/stickers/hinh-trai-tim-locked.png",
+   "bytes": 29971,
+   "sha256": "7c4ec2eb74635c9d"
+  },
+  {
+   "path": "assets/stickers/hinh-trai-tim.png",
+   "bytes": 46276,
+   "sha256": "26ef287fa00e7ca0"
+  },
+  {
+   "path": "assets/stickers/hinh-tron-locked.png",
+   "bytes": 30853,
+   "sha256": "c2f0f60a9400bc38"
+  },
+  {
+   "path": "assets/stickers/hinh-tron.png",
+   "bytes": 43860,
+   "sha256": "8fbe48cfb7e84234"
+  },
+  {
+   "path": "assets/stickers/hinh-vuong-locked.png",
+   "bytes": 10282,
+   "sha256": "fab802d336a51663"
+  },
+  {
+   "path": "assets/stickers/hinh-vuong.png",
+   "bytes": 15354,
+   "sha256": "6309914208eb8c3a"
+  },
+  {
    "path": "assets/stickers/hon-bi-locked.png",
    "bytes": 31714,
    "sha256": "c75a7ef627f457d2"
@@ -1521,6 +2375,16 @@
    "path": "assets/stickers/hon-bi.png",
    "bytes": 41918,
    "sha256": "8ce785a741f59802"
+  },
+  {
+   "path": "assets/stickers/hop-hinh-locked.png",
+   "bytes": 30254,
+   "sha256": "134e6e1ebb825e50"
+  },
+  {
+   "path": "assets/stickers/hop-hinh.png",
+   "bytes": 37939,
+   "sha256": "ec25cf7fc4cb2a2f"
   },
   {
    "path": "assets/stickers/huy-chuong-locked.png",

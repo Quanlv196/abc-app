@@ -1,7 +1,9 @@
+import { getShapes, getStickers } from '@/content/content-loader';
+
 import { applyLessonResult } from './apply-lesson-result';
 import fixture from './fixtures/progress-v1.json';
 import { normalizeProfile, normalizeRoot } from './normalize-profile';
-import { createEmptyRoot } from './progress-defaults';
+import { createEmptyRoot, createProfileProgress } from './progress-defaults';
 import { getKnownContentIds, sanitizeProgress } from './sanitize-progress';
 
 describe('normalizeRoot', () => {
@@ -45,6 +47,24 @@ describe('sanitizeProgress', () => {
     const next = applyLessonResult(root, { sessionId: 'new', itemId: 'letter-b', stars: 3, mistakes: 0, now });
     expect(next.profiles[0]).toMatchObject({ streakDays: 4, totalStars: 29 });
     expect(next.profiles[0]!.pendingCelebrations).toContain('sticker-qua-bong');
+  });
+
+  it('keeps everything a child did with shapes', () => {
+    const shapeIds = getShapes().map((s) => s.id);
+    expect(shapeIds).toHaveLength(12);
+    const profile = {
+      ...createProfileProgress('a', 'Bé', '#fff', 't'),
+      totalStars: 36,
+      lessons: Object.fromEntries(shapeIds.map((id) => [id, { bestStars: 3 as const, completedAt: 't' }])),
+      items: Object.fromEntries(shapeIds.map((id) => [id, { attempts: 4, mistakes: 1 }])),
+      confusions: { 'shape-tron|shape-elip': 2 },
+      stickers: getStickers().filter((s) => s.order > 35).map(({ id }) => ({ id, unlockedAt: 't', seen: false })),
+      pendingCelebrations: ['sticker-hinh-tron', 'sticker-hop-hinh'],
+    };
+    expect(profile.stickers).toHaveLength(13);
+    // The way it comes back from storage when the app opens.
+    const stored: unknown = JSON.parse(JSON.stringify({ ...createEmptyRoot(), activeProfileId: 'a', profiles: [profile] }));
+    expect(sanitizeProgress(normalizeRoot(stored)).profiles[0]).toEqual(profile);
   });
 
   it('celebrates only owned stickers, each once', () => {

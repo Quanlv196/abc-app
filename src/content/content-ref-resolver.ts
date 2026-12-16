@@ -3,8 +3,9 @@
  * Scope grows per phase — supported so far (screens 01–09, 13):
  *   prompts.<key>        → games.json prompts (welcome, letter-is, count-together…)
  *   sfx.<key>            → feedback.json sfx (tap…)
- *   item.audio           → current item's own audio (letter sound / number word)
+ *   item.audio           → current item's own audio (letter sound / number word / shape name)
  *   item.example.audio   → current letter's example word audio
+ *   item.nameAudio, item.description.audio → current shape's name / description
  *   sticker.nameAudio    → current sticker's name
  *   lesson.* / sticker.* / milestone.* → feedback.json voice by id ("lesson.ba-sao"), as
  *                          written in `celebrateVoice` and the `stickerUnlock` sequence
@@ -41,6 +42,11 @@ function resolveFeedbackVoice(id: string): ResolvedClip | undefined {
 
 function resolveItemRef(path: string, item: LearningItem | undefined): ResolvedClip | undefined {
   if (!item) return undefined;
+  // `item.audio` works for shapes too, so shared screens need no branch.
+  if (item.type === 'shape') {
+    if (path === 'audio' || path === 'nameAudio') return item.nameAudio;
+    return path === 'description.audio' ? item.description.audio : undefined;
+  }
   if (path === 'audio') return item.audio;
   if (path === 'example.audio' && item.type === 'letter') return item.example.audio;
   return undefined;

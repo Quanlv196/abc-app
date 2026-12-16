@@ -11,12 +11,12 @@ import type { AudioClip, LetterItem, NumberItem } from './content-types';
 
 type Obj = Record<string, unknown>;
 
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
-const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const isStrArray = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
+export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+export const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+export const isStrArray = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
 
-function audioErrors(v: unknown, at: string): string[] {
+export function audioErrors(v: unknown, at: string): string[] {
   if (!isObj(v)) return [`${at} missing`];
   const clip = v as Partial<AudioClip>;
   const errors: string[] = [];
@@ -25,7 +25,7 @@ function audioErrors(v: unknown, at: string): string[] {
   return errors;
 }
 
-function imageErrors(v: unknown, at: string): string[] {
+export function imageErrors(v: unknown, at: string): string[] {
   return isObj(v) && isStr(v.png) && v.png.startsWith('assets/') ? [] : [`${at}.png`];
 }
 
@@ -67,10 +67,11 @@ export function numberErrors(v: unknown): string[] {
 }
 
 /**
- * Validate an array of items. Returns only valid items (sorted by `order`).
+ * Validate an array of items. Returns only valid items, sorted by `order` (items without one
+ * keep their place in the content).
  * @param strict throw instead of dropping (defaults to `__DEV__`).
  */
-export function validateItems<T extends { id: string; order: number }>(
+export function validateItems<T extends { id: string; order?: number }>(
   raw: unknown,
   label: string,
   errorsOf: (v: unknown) => string[],
@@ -97,7 +98,7 @@ export function validateItems<T extends { id: string; order: number }>(
     seen.add(id);
     valid.push(item as T);
   });
-  return valid.sort((a, b) => a.order - b.order);
+  return valid.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
 export const validateLetters = (raw: unknown, strict?: boolean) =>

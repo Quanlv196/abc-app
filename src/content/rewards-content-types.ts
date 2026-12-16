@@ -10,6 +10,7 @@ export type StickerUnlock = { description: string; celebrateVoice?: string } & (
   | { type: 'lessons_completed'; count: number }
   | { type: 'all_numbers_completed' }
   | { type: 'all_letters_completed' }
+  | { type: 'all_shapes_completed' }
   | { type: 'streak_days'; count: number }
   | { type: 'three_star_lessons'; count: number }
   | { type: 'total_stars'; count: number }

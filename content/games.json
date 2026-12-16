@@ -129,6 +129,136 @@
     "correct": "feedback.sets.traceDone",
     "wrong": "feedback.sets.encourage"
    }
+  },
+  {
+   "id": "game-shape-listen-choose",
+   "type": "listen_choose",
+   "title": "Nghe và chọn hình",
+   "itemType": "shape",
+   "pool": "learned",
+   "minPool": 3,
+   "choices": 3,
+   "rounds": 5,
+   "distractors": "confusableWith",
+   "starsPerRound": 1,
+   "promptSequence": [
+    "prompts.which-shape",
+    "item.nameAudio"
+   ],
+   "feedback": {
+    "correct": "feedback.sets.correct",
+    "wrong": "feedback.sets.encourage",
+    "roundDone": "feedback.sets.lessonDone"
+   }
+  },
+  {
+   "id": "game-shape-find-object",
+   "type": "find_object",
+   "title": "Tìm đồ vật cùng hình",
+   "itemType": "shape",
+   "pool": "learned",
+   "choices": 3,
+   "rounds": 5,
+   "answerFrom": "item.examples",
+   "distractorsFrom": "examples_of_other_shapes",
+   "starsPerRound": 1,
+   "promptSequence": [
+    "prompts.find-object",
+    "item.nameAudio"
+   ],
+   "onCorrectPlay": "answer.audio",
+   "feedback": {
+    "correct": "feedback.sets.correct",
+    "wrong": "feedback.sets.encourage",
+    "roundDone": "feedback.sets.lessonDone"
+   }
+  },
+  {
+   "id": "game-shape-sort",
+   "type": "sort",
+   "title": "Xếp đồ vật vào hình",
+   "itemType": "shape",
+   "pool": "learned",
+   "bins": {
+    "1": 2,
+    "2": 3,
+    "3": 3
+   },
+   "itemsPerRound": 6,
+   "rounds": 2,
+   "itemsFrom": "examples",
+   "promptSequence": [
+    "prompts.sort-shapes"
+   ],
+   "feedback": {
+    "correct": "feedback.sets.correct",
+    "wrong": "feedback.sets.encourage",
+    "roundDone": "feedback.sets.lessonDone"
+   }
+  },
+  {
+   "id": "game-shape-trace",
+   "type": "trace",
+   "title": "Tô hình",
+   "itemType": "shape",
+   "pool": "current_lesson",
+   "rounds": 1,
+   "showGuideLines": false,
+   "config": "content/tracing.json",
+   "promptSequence": [
+    "prompts.trace-shape",
+    "item.nameAudio"
+   ],
+   "feedback": {
+    "strokeDone": "sfx.star",
+    "correct": "feedback.sets.traceDone",
+    "wrong": "feedback.sets.encourage"
+   }
+  },
+  {
+   "id": "game-shape-build",
+   "type": "build_picture",
+   "title": "Ghép hình",
+   "itemType": "puzzle",
+   "source": "content/shapes.json#puzzles",
+   "pool": "by_level",
+   "rounds": 1,
+   "promptSequence": [
+    "prompts.build-picture"
+   ],
+   "onPieceSnap": [
+    "sfx.tap",
+    "piece.shape.nameAudio"
+   ],
+   "feedback": {
+    "correct": "feedback.sets.puzzleDone",
+    "wrong": "sfx.wrong-soft"
+   }
+  },
+  {
+   "id": "game-shape-count-sides",
+   "type": "count_sides",
+   "title": "Đếm cạnh",
+   "itemType": "shape",
+   "pool": "learned_countable",
+   "minLevel": 2,
+   "choices": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "rounds": 4,
+   "promptSequence": [
+    "prompts.count-sides"
+   ],
+   "highlightSideOnTap": true,
+   "answerAudio": "numbers[value].audio",
+   "feedback": {
+    "correct": "feedback.sets.correct",
+    "wrong": "feedback.sets.encourage",
+    "roundDone": "feedback.sets.lessonDone"
+   }
   }
  ],
  "rewards": {
@@ -231,6 +361,56 @@
    "file": "assets/audio/prompts/number-is.mp3",
    "text": "Đây là số",
    "duration": 1.49
+  },
+  "shapes-intro": {
+   "file": "assets/audio/prompts/shapes-intro.mp3",
+   "text": "Mình cùng học các hình nhé!",
+   "duration": 1.96
+  },
+  "which-shape": {
+   "file": "assets/audio/prompts/which-shape.mp3",
+   "text": "Hình nào là",
+   "duration": 1.28
+  },
+  "shape-is": {
+   "file": "assets/audio/prompts/shape-is.mp3",
+   "text": "Đây là",
+   "duration": 0.94
+  },
+  "find-object": {
+   "file": "assets/audio/prompts/find-object.mp3",
+   "text": "Đồ vật nào có",
+   "duration": 1.49
+  },
+  "sort-shapes": {
+   "file": "assets/audio/prompts/sort-shapes.mp3",
+   "text": "Bé kéo đồ vật vào đúng hình nhé!",
+   "duration": 2.38
+  },
+  "trace-shape": {
+   "file": "assets/audio/prompts/trace-shape.mp3",
+   "text": "Bé tô theo đường viền của hình nhé!",
+   "duration": 2.38
+  },
+  "build-picture": {
+   "file": "assets/audio/prompts/build-picture.mp3",
+   "text": "Bé ghép các hình thành bức tranh nhé!",
+   "duration": 2.32
+  },
+  "count-sides": {
+   "file": "assets/audio/prompts/count-sides.mp3",
+   "text": "Bé đếm xem hình này có mấy cạnh nhé!",
+   "duration": 2.59
+  },
+  "puzzle-done": {
+   "file": "assets/audio/prompts/puzzle-done.mp3",
+   "text": "Bé ghép xong rồi, đẹp quá!",
+   "duration": 2.3
+  },
+  "shapes-done": {
+   "file": "assets/audio/prompts/shapes-done.mp3",
+   "text": "Bé đã biết hết các hình rồi!",
+   "duration": 2.12
   }
  }
 }

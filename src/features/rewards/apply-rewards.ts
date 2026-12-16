@@ -3,7 +3,7 @@
  * also queue for the celebration screen (13). Runs INSIDE applyLessonResult/applyGameResult,
  * so it shares their once-per-session guarantee.
  */
-import { getLetters, getNumbers, getStickers } from '@/content/content-loader';
+import { getLetters, getNumbers, getShapes, getStickers } from '@/content/content-loader';
 import { localDateKey } from '@/features/progress/local-date-key';
 import type { ProfileProgress } from '@/features/progress/progress-types';
 
@@ -15,6 +15,7 @@ function bundledCatalog(): RewardsCatalog {
     stickers: getStickers(),
     letterIds: getLetters().map((l) => l.id),
     numberIds: getNumbers().map((n) => n.id),
+    shapeIds: getShapes().map((s) => s.id),
   };
 }
 

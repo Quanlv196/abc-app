@@ -1,5 +1,5 @@
 {
- "version": "1.3.0",
+ "version": "1.4.0",
  "box": {
   "width": 100,
   "height": 100,
@@ -98,6 +98,14 @@
   "lowerGlyphs": 29,
   "upperGlyphs": 29,
   "numbers": 11,
-  "strokes": 137
+  "strokes": 137,
+  "shapes": 12,
+  "shapeStrokes": 13
+ },
+ "shapes": {
+  "source": "content/shapes.json (shapes[].trace)",
+  "showGuideLines": false,
+  "points": 48,
+  "note": "Hình khép kín được tô bằng một nét liền từ chấm bắt đầu, đi theo chiều mũi tên. Trái tim tô hai nét: nửa trái rồi nửa phải."
  }
 }

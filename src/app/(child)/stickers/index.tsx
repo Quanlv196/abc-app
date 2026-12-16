@@ -1,5 +1,5 @@
 /**
- * Screen 12 — Bộ sưu tập (Figma `22:223`): all 35 stickers by category, "x/35". Figma's
+ * Screen 12 — Bộ sưu tập (Figma `22:223`): all 48 stickers by category, "x/48". Figma's
  * category tabs are section titles here: one scroll shows everything, nothing small to hit.
  * Leaving the screen clears the "new" dots.
  */

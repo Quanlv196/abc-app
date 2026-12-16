@@ -21,6 +21,7 @@ import { colors, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { playLessonDone } from '@/features/feedback/feedback-player';
+import { itemInSentence } from '@/features/learning-item/item-labels';
 import { gameHref } from '@/features/navigation/game-hrefs';
 import { GAMES_HUB_HREF, NEW_STICKER_HREF } from '@/features/navigation/index-route-hrefs';
 import { itemHref, mapHref } from '@/features/navigation/learning-item-hrefs';
@@ -37,7 +38,7 @@ function finishedLesson(item: LearningItem): Finished {
   const toMap = () => router.dismissTo(mapHref(item));
   const next = getNextItem(item);
   return {
-    text: `Bé đã tô xong ${item.type === 'letter' ? `chữ ${item.char}` : `số ${item.digit}`}`,
+    text: `Bé đã tô xong ${itemInSentence(item)}`,
     back: { label: 'Về bản đồ', go: toMap },
     // dismissTo reuses the item screen below in the stack, so lessons never pile up in it.
     next: { label: 'Tiếp tục', go: () => (next ? router.dismissTo(itemHref(next)) : toMap()) },

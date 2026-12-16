@@ -2,7 +2,7 @@
  * Rewards through the real entry points (applyLessonResult / applyGameResult) with the
  * bundled content: what a child gets after each lesson or game.
  */
-import { getLetters, getNumbers, getStickers } from '@/content/content-loader';
+import { getLetters, getNumbers, getShapes, getStickers } from '@/content/content-loader';
 import { applyGameResult } from '@/features/progress/apply-game-result';
 import { applyLessonResult } from '@/features/progress/apply-lesson-result';
 import { createFreshInstallRoot } from '@/features/progress/progress-actions';
@@ -83,9 +83,18 @@ describe('rewards after a lesson or game', () => {
     expect(ownedIds(lesson(nine, numbers[9]!))).toContain('sticker-trai-tim');
   });
 
-  it('everything learned with 3 stars over 5 days opens all 35 stickers, each once', () => {
-    const items = [...getLetters(), ...getNumbers()];
-    const root = items.reduce((r, item, i) => lesson(r, item.id, 3, 1 + Math.floor(i / 8)), fresh());
+  it('shapes: 2 stars open the sticker of that shape, all twelve open the shapes box', () => {
+    const shapes = getShapes().map((s) => s.id);
+    expect(ownedIds(lesson(fresh(), 'shape-tron', 1))).not.toContain('sticker-hinh-tron');
+    const eleven = shapes.slice(0, -1).reduce((root, id) => lesson(root, id, 2), fresh());
+    expect(ownedIds(eleven).filter((id) => id.startsWith('sticker-hinh-'))).toHaveLength(11);
+    expect(ownedIds(eleven)).not.toContain('sticker-hop-hinh');
+    expect(ownedIds(lesson(eleven, shapes.at(-1)!, 1))).toContain('sticker-hop-hinh');
+  });
+
+  it('everything learned with 3 stars over 5 days opens all 48 stickers, each once', () => {
+    const items = [...getLetters(), ...getNumbers(), ...getShapes()];
+    const root = items.reduce((r, item, i) => lesson(r, item.id, 3, 1 + Math.floor(i / 11)), fresh());
     expect([...ownedIds(root)].sort()).toEqual(getStickers().map((s) => s.id).sort());
     expect(child(root).pendingCelebrations).toEqual(ownedIds(root));
   });

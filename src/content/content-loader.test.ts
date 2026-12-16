@@ -1,4 +1,6 @@
-import { getChoiceGames, getGame, getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt } from './content-loader';
+import gamesJson from '../../content/games.json';
+
+import { getChoiceGames, getGame, getLearningItem, getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt, getShapes } from './content-loader';
 import { validateLetters, validateNumbers } from './content-validator';
 
 describe('content loader', () => {
@@ -29,6 +31,11 @@ describe('content loader', () => {
     });
   });
 
+  it('finds an item of any type by id', () => {
+    expect(['letter-a', 'number-3', 'shape-tron'].map((id) => getLearningItem(id)?.type)).toEqual(['letter', 'number', 'shape']);
+    expect(getLearningItem('shape-nope')).toBeUndefined();
+  });
+
   it('exposes prompts', () => {
     expect(getPrompt('letter-is')?.file).toBe('assets/audio/prompts/letter-is.mp3');
     expect(getPrompt('nope')).toBeUndefined();
@@ -41,6 +48,12 @@ describe('games', () => {
     expect(getGame('game-count-choose')?.type).toBe('count_choose');
     expect(getGame('game-trace-letter')).toBeUndefined();
     expect(getGame('nope')).toBeUndefined();
+  });
+
+  it('hides the shape games, whose screens do not exist yet, though the package has them', () => {
+    const shapeGames = gamesJson.games.filter((g) => g.id.startsWith('game-shape-'));
+    expect(shapeGames).toHaveLength(6);
+    shapeGames.forEach((g) => expect(getGame(g.id)).toBeUndefined());
   });
 });
 
@@ -83,6 +96,12 @@ describe('getNextItem', () => {
     const numbers = getNumbers();
     expect(getNextItem(numbers[0]!)?.id).toBe(numbers[1]!.id);
     expect(getNextItem(numbers[0]!)?.type).toBe('number');
+  });
+
+  it('goes to the next shape', () => {
+    const shapes = getShapes();
+    expect(getNextItem(shapes[0]!)).toBe(shapes[1]);
+    expect(getNextItem(shapes.at(-1)!)).toBeUndefined();
   });
 
   it('has no next item after the last letter or the last number', () => {

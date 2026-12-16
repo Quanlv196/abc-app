@@ -5,6 +5,7 @@
 import lettersJson from '../../../content/letters.json';
 import numbersJson from '../../../content/numbers.json';
 import rewardsJson from '../../../content/rewards.json';
+import shapesJson from '../../../content/shapes.json';
 
 import type { KnownContentIds, ProfileProgress, ProgressRoot } from './progress-types';
 
@@ -17,7 +18,7 @@ let known: KnownContentIds | undefined;
  */
 export function getKnownContentIds(): KnownContentIds {
   if (!known) {
-    const items = new Set([...lettersJson, ...numbersJson].map((i) => i.id));
+    const items = new Set([...lettersJson, ...numbersJson, ...shapesJson.shapes].map((i) => i.id));
     known = { lessons: items, items, stickers: new Set(rewardsJson.stickers.map((s) => s.id)) };
   }
   return known;

@@ -1,9 +1,11 @@
 /**
- * Types for the imported content package (v1.3.0, `content/*.json`).
+ * Types for the imported content package (v1.4.0, `content/*.json`).
+ * Shapes and puzzles: shape-content-types.ts.
  * Shapes mirror the real JSON; only fields the app reads are typed strictly.
  * Asset paths are repo-relative strings ("assets/audio/letters/a.mp3") resolved
  * through `asset-registry.generated.ts`.
  */
+import type { ShapeItem } from './shape-content-types';
 
 export interface AudioClip {
   file: string;
@@ -76,7 +78,7 @@ export interface NumberItem {
   trace: GlyphTrace;
 }
 
-export type LearningItem = LetterItem | NumberItem;
+export type LearningItem = LetterItem | NumberItem | ShapeItem;
 
 export interface FeedbackVoice extends AudioClip {
   id: string;
@@ -108,7 +110,7 @@ export interface FeedbackContent {
   sets: Record<string, FeedbackSet>;
 }
 
-/** The parts of tracing.json the app reads (strokes live on the letters/numbers). */
+/** The parts of tracing.json the app reads (strokes live on the letters/numbers/shapes). */
 export interface TracingContent {
   guides: { top: number; mid: number; base: number; bottom: number };
   rules: {
@@ -132,6 +134,7 @@ export interface TracingContent {
   };
   /** Content refs: "sfx.<key>" or "feedback.sets.<name>". */
   feedback: { strokeDone: string; glyphDone: string; offPath: string; idle: string };
+  /** No entry for shapes: their prompt is "prompts.trace-shape" (games.json). */
   prompts: { letter: string; number: string };
 }
 
@@ -147,7 +150,7 @@ interface ChoiceGameBase {
   feedback: { correct: string; wrong: string };
 }
 
-/** Hear a letter/number, pick its card. (`distractors` in the JSON is ignored on purpose.) */
+/** Hear a letter/number/shape, pick its card. (`distractors` in the JSON is ignored on purpose.) */
 export interface ListenChooseGame extends ChoiceGameBase {
   type: 'listen_choose';
   itemType: LearningItem['type'];
@@ -165,8 +168,13 @@ export interface CountChooseGame extends ChoiceGameBase {
 
 export type ChoiceGame = ListenChooseGame | CountChooseGame;
 
-/** games.json: the "trace" entries are not read (tracing has its own config, tracing.json). */
+/** Entries of games.json that are not a ChoiceGame ("trace" is configured by tracing.json). */
+export interface OtherGame {
+  id: string;
+  type: 'trace' | 'find_object' | 'sort' | 'build_picture' | 'count_sides';
+}
+
 export interface GamesContent {
-  games: (ChoiceGame | { id: string; type: 'trace' })[];
+  games: (ChoiceGame | OtherGame)[];
   prompts: Record<string, AudioClip>;
 }

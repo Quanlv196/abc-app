@@ -1,0 +1,4122 @@
+{
+ "version": "1.4.0",
+ "levels": [
+  {
+   "level": 1,
+   "name": "Hình cơ bản",
+   "shapes": [
+    "shape-tron",
+    "shape-vuong",
+    "shape-tam-giac",
+    "shape-chu-nhat"
+   ],
+   "unlock": null
+  },
+  {
+   "level": 2,
+   "name": "Hình vui",
+   "shapes": [
+    "shape-elip",
+    "shape-thoi",
+    "shape-ngoi-sao",
+    "shape-trai-tim"
+   ],
+   "unlock": {
+    "type": "level_completed",
+    "level": 1,
+    "minStars": 1
+   }
+  },
+  {
+   "level": 3,
+   "name": "Hình nâng cao",
+   "shapes": [
+    "shape-ngu-giac",
+    "shape-luc-giac",
+    "shape-thang",
+    "shape-ban-nguyet"
+   ],
+   "unlock": {
+    "type": "level_completed",
+    "level": 2,
+    "minStars": 1
+   }
+  }
+ ],
+ "lessonFlow": [
+  {
+   "step": "intro",
+   "show": "image",
+   "play": [
+    "prompts.shape-is",
+    "nameAudio",
+    "description.audio"
+   ],
+   "note": "Hình nhân vật nảy lên, bé chạm vào hình để nghe lại"
+  },
+  {
+   "step": "examples",
+   "show": "examples",
+   "play": [
+    "examples[].audio"
+   ],
+   "note": "Bé chạm từng đồ vật, nghe câu “… có hình …”"
+  },
+  {
+   "step": "find",
+   "game": "game-shape-find-object",
+   "rounds": 2
+  },
+  {
+   "step": "trace",
+   "game": "game-shape-trace",
+   "rounds": 1
+  },
+  {
+   "step": "reward",
+   "feedback": "feedback.sets.lessonDone"
+  }
+ ],
+ "shapes": [
+  {
+   "id": "shape-tron",
+   "key": "tron",
+   "type": "shape",
+   "order": 1,
+   "level": 1,
+   "name": "Hình tròn",
+   "sides": 0,
+   "corners": 0,
+   "points": null,
+   "countable": false,
+   "color": {
+    "fill": "#FF6B6B",
+    "stroke": "#E04E4E"
+   },
+   "image": {
+    "svg": "assets/images/shapes/tron.svg",
+    "png": "assets/images/shapes/tron.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/tron.mp3",
+    "text": "hình tròn",
+    "duration": 1.12
+   },
+   "description": {
+    "text": "Hình tròn tròn xoe, không có góc nào.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/tron.mp3",
+     "text": "Hình tròn tròn xoe, không có góc nào.",
+     "duration": 2.66
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 100,
+    "unitPath": "M50.0 0.0 C22.39 -0.0 0.0 22.39 0.0 50.0 C-0.0 77.61 22.39 100.0 50.0 100.0 C77.61 100.0 100.0 77.61 100.0 50.0 C100.0 22.39 77.61 0.0 50.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "qua-bong",
+     "word": "quả bóng",
+     "image": {
+      "svg": "assets/images/words/qua-bong.svg",
+      "png": "assets/images/words/qua-bong.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/tron--qua-bong.mp3",
+      "text": "Quả bóng có hình tròn.",
+      "duration": 1.78
+     }
+    },
+    {
+     "id": "dong-ho",
+     "word": "đồng hồ",
+     "image": {
+      "svg": "assets/images/words/dong-ho.svg",
+      "png": "assets/images/words/dong-ho.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/tron--dong-ho.mp3",
+      "text": "Đồng hồ có hình tròn.",
+      "duration": 1.8
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-elip",
+    "shape-ban-nguyet"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "curve",
+      "d": "M50.0 12.0 C29.01 12.0 12.0 29.01 12.0 50.0 C12.0 70.99 29.01 88.0 50.0 88.0 C70.99 88.0 88.0 70.99 88.0 50.0 C88.0 29.01 70.99 12.0 50.0 12.0",
+      "start": [
+       50.0,
+       12.0
+      ],
+      "end": [
+       50.0,
+       12.0
+      ],
+      "startDir": [
+       -0.999,
+       0.04
+      ],
+      "length": 238.8,
+      "points": [
+       [
+        50.0,
+        12.0
+       ],
+       [
+        44.9,
+        12.3
+       ],
+       [
+        40.0,
+        13.3
+       ],
+       [
+        35.2,
+        15.0
+       ],
+       [
+        30.6,
+        17.3
+       ],
+       [
+        26.4,
+        20.2
+       ],
+       [
+        22.7,
+        23.6
+       ],
+       [
+        19.4,
+        27.5
+       ],
+       [
+        16.7,
+        31.7
+       ],
+       [
+        14.5,
+        36.3
+       ],
+       [
+        13.0,
+        41.2
+       ],
+       [
+        12.2,
+        46.2
+       ],
+       [
+        12.0,
+        51.3
+       ],
+       [
+        12.5,
+        56.3
+       ],
+       [
+        13.7,
+        61.3
+       ],
+       [
+        15.5,
+        66.0
+       ],
+       [
+        18.0,
+        70.4
+       ],
+       [
+        21.0,
+        74.5
+       ],
+       [
+        24.5,
+        78.2
+       ],
+       [
+        28.5,
+        81.3
+       ],
+       [
+        32.9,
+        83.9
+       ],
+       [
+        37.5,
+        85.9
+       ],
+       [
+        42.4,
+        87.2
+       ],
+       [
+        47.5,
+        87.9
+       ],
+       [
+        52.5,
+        87.9
+       ],
+       [
+        57.6,
+        87.2
+       ],
+       [
+        62.5,
+        85.9
+       ],
+       [
+        67.1,
+        83.9
+       ],
+       [
+        71.5,
+        81.3
+       ],
+       [
+        75.5,
+        78.2
+       ],
+       [
+        79.0,
+        74.5
+       ],
+       [
+        82.0,
+        70.4
+       ],
+       [
+        84.5,
+        66.0
+       ],
+       [
+        86.3,
+        61.3
+       ],
+       [
+        87.5,
+        56.3
+       ],
+       [
+        88.0,
+        51.3
+       ],
+       [
+        87.8,
+        46.2
+       ],
+       [
+        87.0,
+        41.2
+       ],
+       [
+        85.5,
+        36.3
+       ],
+       [
+        83.3,
+        31.7
+       ],
+       [
+        80.6,
+        27.5
+       ],
+       [
+        77.3,
+        23.6
+       ],
+       [
+        73.6,
+        20.2
+       ],
+       [
+        69.4,
+        17.3
+       ],
+       [
+        64.8,
+        15.0
+       ],
+       [
+        60.0,
+        13.3
+       ],
+       [
+        55.1,
+        12.3
+       ],
+       [
+        50.0,
+        12.0
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-tron"
+  },
+  {
+   "id": "shape-vuong",
+   "key": "vuong",
+   "type": "shape",
+   "order": 2,
+   "level": 1,
+   "name": "Hình vuông",
+   "sides": 4,
+   "corners": 4,
+   "points": null,
+   "countable": true,
+   "color": {
+    "fill": "#4DA3FF",
+    "stroke": "#2B7FD9"
+   },
+   "image": {
+    "svg": "assets/images/shapes/vuong.svg",
+    "png": "assets/images/shapes/vuong.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/vuong.mp3",
+    "text": "hình vuông",
+    "duration": 0.99
+   },
+   "description": {
+    "text": "Hình vuông có bốn cạnh dài bằng nhau.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/vuong.mp3",
+     "text": "Hình vuông có bốn cạnh dài bằng nhau.",
+     "duration": 2.43
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 100,
+    "unitPath": "M0.0 0.0 L100.0 0.0 L100.0 100.0 L0.0 100.0 L0.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "banh-chung",
+     "word": "bánh chưng",
+     "image": {
+      "svg": "assets/images/shapes/objects/banh-chung.svg",
+      "png": "assets/images/shapes/objects/banh-chung.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/vuong--banh-chung.mp3",
+      "text": "Bánh chưng có hình vuông.",
+      "duration": 1.93
+     }
+    },
+    {
+     "id": "hop-qua",
+     "word": "hộp quà",
+     "image": {
+      "svg": "assets/images/shapes/objects/hop-qua.svg",
+      "png": "assets/images/shapes/objects/hop-qua.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/vuong--hop-qua.mp3",
+      "text": "Hộp quà có hình vuông.",
+      "duration": 1.65
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-chu-nhat",
+    "shape-thoi"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M12.0 12.0 L88.0 12.0 L88.0 88.0 L12.0 88.0 L12.0 12.0",
+      "start": [
+       12.0,
+       12.0
+      ],
+      "end": [
+       12.0,
+       12.0
+      ],
+      "startDir": [
+       1.0,
+       0.0
+      ],
+      "length": 304.0,
+      "points": [
+       [
+        12.0,
+        12.0
+       ],
+       [
+        18.5,
+        12.0
+       ],
+       [
+        24.9,
+        12.0
+       ],
+       [
+        31.4,
+        12.0
+       ],
+       [
+        37.9,
+        12.0
+       ],
+       [
+        44.3,
+        12.0
+       ],
+       [
+        50.8,
+        12.0
+       ],
+       [
+        57.3,
+        12.0
+       ],
+       [
+        63.7,
+        12.0
+       ],
+       [
+        70.2,
+        12.0
+       ],
+       [
+        76.7,
+        12.0
+       ],
+       [
+        83.1,
+        12.0
+       ],
+       [
+        88.0,
+        13.6
+       ],
+       [
+        88.0,
+        20.1
+       ],
+       [
+        88.0,
+        26.6
+       ],
+       [
+        88.0,
+        33.0
+       ],
+       [
+        88.0,
+        39.5
+       ],
+       [
+        88.0,
+        46.0
+       ],
+       [
+        88.0,
+        52.4
+       ],
+       [
+        88.0,
+        58.9
+       ],
+       [
+        88.0,
+        65.4
+       ],
+       [
+        88.0,
+        71.8
+       ],
+       [
+        88.0,
+        78.3
+       ],
+       [
+        88.0,
+        84.8
+       ],
+       [
+        84.8,
+        88.0
+       ],
+       [
+        78.3,
+        88.0
+       ],
+       [
+        71.8,
+        88.0
+       ],
+       [
+        65.4,
+        88.0
+       ],
+       [
+        58.9,
+        88.0
+       ],
+       [
+        52.4,
+        88.0
+       ],
+       [
+        46.0,
+        88.0
+       ],
+       [
+        39.5,
+        88.0
+       ],
+       [
+        33.0,
+        88.0
+       ],
+       [
+        26.6,
+        88.0
+       ],
+       [
+        20.1,
+        88.0
+       ],
+       [
+        13.6,
+        88.0
+       ],
+       [
+        12.0,
+        83.1
+       ],
+       [
+        12.0,
+        76.7
+       ],
+       [
+        12.0,
+        70.2
+       ],
+       [
+        12.0,
+        63.7
+       ],
+       [
+        12.0,
+        57.3
+       ],
+       [
+        12.0,
+        50.8
+       ],
+       [
+        12.0,
+        44.3
+       ],
+       [
+        12.0,
+        37.9
+       ],
+       [
+        12.0,
+        31.4
+       ],
+       [
+        12.0,
+        24.9
+       ],
+       [
+        12.0,
+        18.5
+       ],
+       [
+        12.0,
+        12.0
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-vuong"
+  },
+  {
+   "id": "shape-tam-giac",
+   "key": "tam-giac",
+   "type": "shape",
+   "order": 3,
+   "level": 1,
+   "name": "Hình tam giác",
+   "sides": 3,
+   "corners": 3,
+   "points": null,
+   "countable": true,
+   "color": {
+    "fill": "#5CC46E",
+    "stroke": "#3E9E50"
+   },
+   "image": {
+    "svg": "assets/images/shapes/tam-giac.svg",
+    "png": "assets/images/shapes/tam-giac.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/tam-giac.mp3",
+    "text": "hình tam giác",
+    "duration": 1.2
+   },
+   "description": {
+    "text": "Hình tam giác có ba cạnh và ba góc.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/tam-giac.mp3",
+     "text": "Hình tam giác có ba cạnh và ba góc.",
+     "duration": 2.61
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 88,
+    "unitPath": "M50.0 0.0 L100.0 100.0 L0.0 100.0 L50.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "non-la",
+     "word": "nón lá",
+     "image": {
+      "svg": "assets/images/shapes/objects/non-la.svg",
+      "png": "assets/images/shapes/objects/non-la.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/tam-giac--non-la.mp3",
+      "text": "Nón lá có hình tam giác.",
+      "duration": 1.8
+     }
+    },
+    {
+     "id": "cay-thong",
+     "word": "cây thông",
+     "image": {
+      "svg": "assets/images/shapes/objects/cay-thong.svg",
+      "png": "assets/images/shapes/objects/cay-thong.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/tam-giac--cay-thong.mp3",
+      "text": "Cây thông có hình tam giác.",
+      "duration": 1.85
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-thang",
+    "shape-ngoi-sao"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M50.0 16.56 L88.0 83.44 L12.0 83.44 L50.0 16.56",
+      "start": [
+       50.0,
+       16.6
+      ],
+      "end": [
+       50.0,
+       16.6
+      ],
+      "startDir": [
+       0.494,
+       0.869
+      ],
+      "length": 229.8,
+      "points": [
+       [
+        50.0,
+        16.6
+       ],
+       [
+        52.4,
+        20.8
+       ],
+       [
+        54.8,
+        25.1
+       ],
+       [
+        57.2,
+        29.3
+       ],
+       [
+        59.7,
+        33.6
+       ],
+       [
+        62.1,
+        37.8
+       ],
+       [
+        64.5,
+        42.1
+       ],
+       [
+        66.9,
+        46.3
+       ],
+       [
+        69.3,
+        50.6
+       ],
+       [
+        71.7,
+        54.8
+       ],
+       [
+        74.2,
+        59.1
+       ],
+       [
+        76.6,
+        63.3
+       ],
+       [
+        79.0,
+        67.6
+       ],
+       [
+        81.4,
+        71.8
+       ],
+       [
+        83.8,
+        76.1
+       ],
+       [
+        86.2,
+        80.3
+       ],
+       [
+        86.7,
+        83.4
+       ],
+       [
+        81.8,
+        83.4
+       ],
+       [
+        76.9,
+        83.4
+       ],
+       [
+        72.0,
+        83.4
+       ],
+       [
+        67.1,
+        83.4
+       ],
+       [
+        62.2,
+        83.4
+       ],
+       [
+        57.3,
+        83.4
+       ],
+       [
+        52.4,
+        83.4
+       ],
+       [
+        47.6,
+        83.4
+       ],
+       [
+        42.7,
+        83.4
+       ],
+       [
+        37.8,
+        83.4
+       ],
+       [
+        32.9,
+        83.4
+       ],
+       [
+        28.0,
+        83.4
+       ],
+       [
+        23.1,
+        83.4
+       ],
+       [
+        18.2,
+        83.4
+       ],
+       [
+        13.3,
+        83.4
+       ],
+       [
+        13.8,
+        80.3
+       ],
+       [
+        16.2,
+        76.1
+       ],
+       [
+        18.6,
+        71.8
+       ],
+       [
+        21.0,
+        67.6
+       ],
+       [
+        23.4,
+        63.3
+       ],
+       [
+        25.8,
+        59.1
+       ],
+       [
+        28.3,
+        54.8
+       ],
+       [
+        30.7,
+        50.6
+       ],
+       [
+        33.1,
+        46.3
+       ],
+       [
+        35.5,
+        42.1
+       ],
+       [
+        37.9,
+        37.8
+       ],
+       [
+        40.3,
+        33.6
+       ],
+       [
+        42.8,
+        29.3
+       ],
+       [
+        45.2,
+        25.1
+       ],
+       [
+        47.6,
+        20.8
+       ],
+       [
+        50.0,
+        16.6
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-tam-giac"
+  },
+  {
+   "id": "shape-chu-nhat",
+   "key": "chu-nhat",
+   "type": "shape",
+   "order": 4,
+   "level": 1,
+   "name": "Hình chữ nhật",
+   "sides": 4,
+   "corners": 4,
+   "points": null,
+   "countable": true,
+   "color": {
+    "fill": "#FF8A3D",
+    "stroke": "#E0691B"
+   },
+   "image": {
+    "svg": "assets/images/shapes/chu-nhat.svg",
+    "png": "assets/images/shapes/chu-nhat.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/chu-nhat.mp3",
+    "text": "hình chữ nhật",
+    "duration": 1.12
+   },
+   "description": {
+    "text": "Hình chữ nhật có hai cạnh dài và hai cạnh ngắn.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/chu-nhat.mp3",
+     "text": "Hình chữ nhật có hai cạnh dài và hai cạnh ngắn.",
+     "duration": 3.21
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 62,
+    "unitPath": "M0.0 0.0 L100.0 0.0 L100.0 100.0 L0.0 100.0 L0.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "canh-cua",
+     "word": "cánh cửa",
+     "image": {
+      "svg": "assets/images/shapes/objects/canh-cua.svg",
+      "png": "assets/images/shapes/objects/canh-cua.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/chu-nhat--canh-cua.mp3",
+      "text": "Cánh cửa có hình chữ nhật.",
+      "duration": 1.8
+     }
+    },
+    {
+     "id": "quyen-sach",
+     "word": "quyển sách",
+     "image": {
+      "svg": "assets/images/shapes/objects/quyen-sach.svg",
+      "png": "assets/images/shapes/objects/quyen-sach.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/chu-nhat--quyen-sach.mp3",
+      "text": "Quyển sách có hình chữ nhật.",
+      "duration": 1.8
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-vuong",
+    "shape-thang"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M12.0 26.44 L88.0 26.44 L88.0 73.56 L12.0 73.56 L12.0 26.44",
+      "start": [
+       12.0,
+       26.4
+      ],
+      "end": [
+       12.0,
+       26.4
+      ],
+      "startDir": [
+       1.0,
+       0.0
+      ],
+      "length": 246.2,
+      "points": [
+       [
+        12.0,
+        26.4
+       ],
+       [
+        17.2,
+        26.4
+       ],
+       [
+        22.5,
+        26.4
+       ],
+       [
+        27.7,
+        26.4
+       ],
+       [
+        33.0,
+        26.4
+       ],
+       [
+        38.2,
+        26.4
+       ],
+       [
+        43.4,
+        26.4
+       ],
+       [
+        48.7,
+        26.4
+       ],
+       [
+        53.9,
+        26.4
+       ],
+       [
+        59.2,
+        26.4
+       ],
+       [
+        64.4,
+        26.4
+       ],
+       [
+        69.6,
+        26.4
+       ],
+       [
+        74.9,
+        26.4
+       ],
+       [
+        80.1,
+        26.4
+       ],
+       [
+        85.3,
+        26.4
+       ],
+       [
+        88.0,
+        29.0
+       ],
+       [
+        88.0,
+        34.3
+       ],
+       [
+        88.0,
+        39.5
+       ],
+       [
+        88.0,
+        44.7
+       ],
+       [
+        88.0,
+        50.0
+       ],
+       [
+        88.0,
+        55.2
+       ],
+       [
+        88.0,
+        60.5
+       ],
+       [
+        88.0,
+        65.7
+       ],
+       [
+        88.0,
+        70.9
+       ],
+       [
+        85.4,
+        73.6
+       ],
+       [
+        80.1,
+        73.6
+       ],
+       [
+        74.9,
+        73.6
+       ],
+       [
+        69.7,
+        73.6
+       ],
+       [
+        64.4,
+        73.6
+       ],
+       [
+        59.2,
+        73.6
+       ],
+       [
+        53.9,
+        73.6
+       ],
+       [
+        48.7,
+        73.6
+       ],
+       [
+        43.5,
+        73.6
+       ],
+       [
+        38.2,
+        73.6
+       ],
+       [
+        33.0,
+        73.6
+       ],
+       [
+        27.7,
+        73.6
+       ],
+       [
+        22.5,
+        73.6
+       ],
+       [
+        17.3,
+        73.6
+       ],
+       [
+        12.0,
+        73.6
+       ],
+       [
+        12.0,
+        68.4
+       ],
+       [
+        12.0,
+        63.1
+       ],
+       [
+        12.0,
+        57.9
+       ],
+       [
+        12.0,
+        52.6
+       ],
+       [
+        12.0,
+        47.4
+       ],
+       [
+        12.0,
+        42.2
+       ],
+       [
+        12.0,
+        36.9
+       ],
+       [
+        12.0,
+        31.7
+       ],
+       [
+        12.0,
+        26.4
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-chu-nhat"
+  },
+  {
+   "id": "shape-elip",
+   "key": "elip",
+   "type": "shape",
+   "order": 5,
+   "level": 2,
+   "name": "Hình elip",
+   "sides": 0,
+   "corners": 0,
+   "points": null,
+   "countable": false,
+   "color": {
+    "fill": "#FF7AA8",
+    "stroke": "#E0517F"
+   },
+   "image": {
+    "svg": "assets/images/shapes/elip.svg",
+    "png": "assets/images/shapes/elip.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/elip.mp3",
+    "text": "hình elip",
+    "duration": 1.02
+   },
+   "description": {
+    "text": "Hình elip giống hình tròn bị kéo dài ra.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/elip.mp3",
+     "text": "Hình elip giống hình tròn bị kéo dài ra.",
+     "duration": 2.72
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 64,
+    "unitPath": "M50.0 0.0 C22.39 -0.0 0.0 22.39 0.0 50.0 C-0.0 77.61 22.39 100.0 50.0 100.0 C77.61 100.0 100.0 77.61 100.0 50.0 C100.0 22.39 77.61 0.0 50.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "qua-trung",
+     "word": "quả trứng",
+     "image": {
+      "svg": "assets/images/words/qua-trung.svg",
+      "png": "assets/images/words/qua-trung.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/elip--qua-trung.mp3",
+      "text": "Quả trứng có hình elip.",
+      "duration": 1.67
+     }
+    },
+    {
+     "id": "bong-bau-duc",
+     "word": "quả bóng bầu dục",
+     "image": {
+      "svg": "assets/images/shapes/objects/bong-bau-duc.svg",
+      "png": "assets/images/shapes/objects/bong-bau-duc.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/elip--bong-bau-duc.mp3",
+      "text": "Quả bóng bầu dục có hình elip.",
+      "duration": 2.04
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-tron",
+    "shape-trai-tim"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "curve",
+      "d": "M50.0 25.68 C29.01 25.68 12.0 36.57 12.0 50.0 C12.0 63.43 29.01 74.32 50.0 74.32 C70.99 74.32 88.0 63.43 88.0 50.0 C88.0 36.57 70.99 25.68 50.0 25.68",
+      "start": [
+       50.0,
+       25.7
+      ],
+      "end": [
+       50.0,
+       25.7
+      ],
+      "startDir": [
+       -1.0,
+       0.026
+      ],
+      "length": 198.2,
+      "points": [
+       [
+        50.0,
+        25.7
+       ],
+       [
+        45.8,
+        25.8
+       ],
+       [
+        41.6,
+        26.3
+       ],
+       [
+        37.5,
+        27.0
+       ],
+       [
+        33.4,
+        28.1
+       ],
+       [
+        29.4,
+        29.6
+       ],
+       [
+        25.6,
+        31.4
+       ],
+       [
+        22.0,
+        33.6
+       ],
+       [
+        18.7,
+        36.2
+       ],
+       [
+        15.9,
+        39.3
+       ],
+       [
+        13.7,
+        42.9
+       ],
+       [
+        12.3,
+        46.9
+       ],
+       [
+        12.0,
+        51.1
+       ],
+       [
+        12.9,
+        55.2
+       ],
+       [
+        14.7,
+        59.0
+       ],
+       [
+        17.2,
+        62.3
+       ],
+       [
+        20.3,
+        65.2
+       ],
+       [
+        23.8,
+        67.6
+       ],
+       [
+        27.5,
+        69.6
+       ],
+       [
+        31.4,
+        71.2
+       ],
+       [
+        35.4,
+        72.5
+       ],
+       [
+        39.5,
+        73.4
+       ],
+       [
+        43.7,
+        74.0
+       ],
+       [
+        47.9,
+        74.3
+       ],
+       [
+        52.1,
+        74.3
+       ],
+       [
+        56.3,
+        74.0
+       ],
+       [
+        60.5,
+        73.4
+       ],
+       [
+        64.6,
+        72.5
+       ],
+       [
+        68.6,
+        71.2
+       ],
+       [
+        72.5,
+        69.6
+       ],
+       [
+        76.2,
+        67.6
+       ],
+       [
+        79.7,
+        65.2
+       ],
+       [
+        82.8,
+        62.3
+       ],
+       [
+        85.3,
+        59.0
+       ],
+       [
+        87.1,
+        55.2
+       ],
+       [
+        88.0,
+        51.1
+       ],
+       [
+        87.7,
+        46.9
+       ],
+       [
+        86.3,
+        42.9
+       ],
+       [
+        84.1,
+        39.3
+       ],
+       [
+        81.3,
+        36.2
+       ],
+       [
+        78.0,
+        33.6
+       ],
+       [
+        74.4,
+        31.4
+       ],
+       [
+        70.6,
+        29.6
+       ],
+       [
+        66.6,
+        28.1
+       ],
+       [
+        62.5,
+        27.0
+       ],
+       [
+        58.4,
+        26.3
+       ],
+       [
+        54.2,
+        25.8
+       ],
+       [
+        50.0,
+        25.7
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-elip"
+  },
+  {
+   "id": "shape-thoi",
+   "key": "thoi",
+   "type": "shape",
+   "order": 6,
+   "level": 2,
+   "name": "Hình thoi",
+   "sides": 4,
+   "corners": 4,
+   "points": null,
+   "countable": true,
+   "color": {
+    "fill": "#9B6BFF",
+    "stroke": "#7A4FE0"
+   },
+   "image": {
+    "svg": "assets/images/shapes/thoi.svg",
+    "png": "assets/images/shapes/thoi.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/thoi.mp3",
+    "text": "hình thoi",
+    "duration": 1.1
+   },
+   "description": {
+    "text": "Hình thoi giống con diều, có bốn cạnh bằng nhau.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/thoi.mp3",
+     "text": "Hình thoi giống con diều, có bốn cạnh bằng nhau.",
+     "duration": 3.53
+    }
+   },
+   "geometry": {
+    "width": 76,
+    "height": 100,
+    "unitPath": "M50.0 0.0 L100.0 50.0 L50.0 100.0 L0.0 50.0 L50.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "con-dieu",
+     "word": "con diều",
+     "image": {
+      "svg": "assets/images/shapes/objects/con-dieu.svg",
+      "png": "assets/images/shapes/objects/con-dieu.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/thoi--con-dieu.mp3",
+      "text": "Con diều có hình thoi.",
+      "duration": 1.62
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-vuong",
+    "shape-tam-giac"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M50.0 12.0 L78.88 50.0 L50.0 88.0 L21.12 50.0 L50.0 12.0",
+      "start": [
+       50.0,
+       12.0
+      ],
+      "end": [
+       50.0,
+       12.0
+      ],
+      "startDir": [
+       0.605,
+       0.796
+      ],
+      "length": 190.9,
+      "points": [
+       [
+        50.0,
+        12.0
+       ],
+       [
+        52.5,
+        15.2
+       ],
+       [
+        54.9,
+        18.5
+       ],
+       [
+        57.4,
+        21.7
+       ],
+       [
+        59.8,
+        24.9
+       ],
+       [
+        62.3,
+        28.2
+       ],
+       [
+        64.7,
+        31.4
+       ],
+       [
+        67.2,
+        34.6
+       ],
+       [
+        69.7,
+        37.9
+       ],
+       [
+        72.1,
+        41.1
+       ],
+       [
+        74.6,
+        44.3
+       ],
+       [
+        77.0,
+        47.6
+       ],
+       [
+        78.3,
+        50.8
+       ],
+       [
+        75.8,
+        54.0
+       ],
+       [
+        73.3,
+        57.3
+       ],
+       [
+        70.9,
+        60.5
+       ],
+       [
+        68.4,
+        63.7
+       ],
+       [
+        66.0,
+        67.0
+       ],
+       [
+        63.5,
+        70.2
+       ],
+       [
+        61.1,
+        73.4
+       ],
+       [
+        58.6,
+        76.7
+       ],
+       [
+        56.1,
+        79.9
+       ],
+       [
+        53.7,
+        83.1
+       ],
+       [
+        51.2,
+        86.4
+       ],
+       [
+        48.8,
+        86.4
+       ],
+       [
+        46.3,
+        83.1
+       ],
+       [
+        43.9,
+        79.9
+       ],
+       [
+        41.4,
+        76.7
+       ],
+       [
+        38.9,
+        73.4
+       ],
+       [
+        36.5,
+        70.2
+       ],
+       [
+        34.0,
+        67.0
+       ],
+       [
+        31.6,
+        63.7
+       ],
+       [
+        29.1,
+        60.5
+       ],
+       [
+        26.7,
+        57.3
+       ],
+       [
+        24.2,
+        54.0
+       ],
+       [
+        21.7,
+        50.8
+       ],
+       [
+        23.0,
+        47.6
+       ],
+       [
+        25.4,
+        44.3
+       ],
+       [
+        27.9,
+        41.1
+       ],
+       [
+        30.3,
+        37.9
+       ],
+       [
+        32.8,
+        34.6
+       ],
+       [
+        35.3,
+        31.4
+       ],
+       [
+        37.7,
+        28.2
+       ],
+       [
+        40.2,
+        24.9
+       ],
+       [
+        42.6,
+        21.7
+       ],
+       [
+        45.1,
+        18.5
+       ],
+       [
+        47.5,
+        15.2
+       ],
+       [
+        50.0,
+        12.0
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-thoi"
+  },
+  {
+   "id": "shape-ngoi-sao",
+   "key": "ngoi-sao",
+   "type": "shape",
+   "order": 7,
+   "level": 2,
+   "name": "Hình ngôi sao",
+   "sides": 10,
+   "corners": 10,
+   "points": 5,
+   "countable": false,
+   "color": {
+    "fill": "#FFD447",
+    "stroke": "#E5B520"
+   },
+   "image": {
+    "svg": "assets/images/shapes/ngoi-sao.svg",
+    "png": "assets/images/shapes/ngoi-sao.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/ngoi-sao.mp3",
+    "text": "hình ngôi sao",
+    "duration": 1.28
+   },
+   "description": {
+    "text": "Hình ngôi sao có năm cánh nhọn.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/ngoi-sao.mp3",
+     "text": "Hình ngôi sao có năm cánh nhọn.",
+     "duration": 2.22
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 95,
+    "unitPath": "M50.0 0.0 L63.91 35.16 L100.0 38.2 L72.5 62.97 L80.9 100.0 L50.0 80.16 L19.1 100.0 L27.5 62.97 L0.0 38.2 L36.09 35.16 L50.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "ngoi-sao",
+     "word": "ngôi sao",
+     "image": {
+      "svg": "assets/images/words/ngoi-sao.svg",
+      "png": "assets/images/words/ngoi-sao.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/ngoi-sao--ngoi-sao.mp3",
+      "text": "Ngôi sao có hình ngôi sao.",
+      "duration": 1.96
+     }
+    },
+    {
+     "id": "sao-bien",
+     "word": "con sao biển",
+     "image": {
+      "svg": "assets/images/shapes/objects/sao-bien.svg",
+      "png": "assets/images/shapes/objects/sao-bien.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/ngoi-sao--sao-bien.mp3",
+      "text": "Con sao biển có hình ngôi sao.",
+      "duration": 2.22
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-ngu-giac",
+    "shape-tam-giac"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M50.0 13.9 L60.57 39.28 L88.0 41.48 L67.1 59.36 L73.48 86.1 L50.0 71.77 L26.52 86.1 L32.9 59.36 L12.0 41.48 L39.43 39.28 L50.0 13.9",
+      "start": [
+       50.0,
+       13.9
+      ],
+      "end": [
+       50.0,
+       13.9
+      ],
+      "startDir": [
+       0.384,
+       0.923
+      ],
+      "length": 275.0,
+      "points": [
+       [
+        50.0,
+        13.9
+       ],
+       [
+        52.2,
+        19.3
+       ],
+       [
+        54.5,
+        24.7
+       ],
+       [
+        56.7,
+        30.1
+       ],
+       [
+        59.0,
+        35.5
+       ],
+       [
+        62.3,
+        39.4
+       ],
+       [
+        68.2,
+        39.9
+       ],
+       [
+        74.0,
+        40.4
+       ],
+       [
+        79.8,
+        40.8
+       ],
+       [
+        85.7,
+        41.3
+       ],
+       [
+        85.3,
+        43.8
+       ],
+       [
+        80.9,
+        47.6
+       ],
+       [
+        76.4,
+        51.4
+       ],
+       [
+        72.0,
+        55.2
+       ],
+       [
+        67.6,
+        59.0
+       ],
+       [
+        68.3,
+        64.5
+       ],
+       [
+        69.7,
+        70.2
+       ],
+       [
+        71.0,
+        75.9
+       ],
+       [
+        72.4,
+        81.6
+       ],
+       [
+        72.5,
+        85.5
+       ],
+       [
+        67.5,
+        82.4
+       ],
+       [
+        62.5,
+        79.4
+       ],
+       [
+        57.5,
+        76.3
+       ],
+       [
+        52.5,
+        73.3
+       ],
+       [
+        47.5,
+        73.3
+       ],
+       [
+        42.5,
+        76.3
+       ],
+       [
+        37.5,
+        79.4
+       ],
+       [
+        32.5,
+        82.4
+       ],
+       [
+        27.5,
+        85.5
+       ],
+       [
+        27.6,
+        81.6
+       ],
+       [
+        29.0,
+        75.9
+       ],
+       [
+        30.3,
+        70.2
+       ],
+       [
+        31.7,
+        64.5
+       ],
+       [
+        32.4,
+        59.0
+       ],
+       [
+        28.0,
+        55.2
+       ],
+       [
+        23.6,
+        51.4
+       ],
+       [
+        19.1,
+        47.6
+       ],
+       [
+        14.7,
+        43.8
+       ],
+       [
+        14.3,
+        41.3
+       ],
+       [
+        20.2,
+        40.8
+       ],
+       [
+        26.0,
+        40.4
+       ],
+       [
+        31.8,
+        39.9
+       ],
+       [
+        37.7,
+        39.4
+       ],
+       [
+        41.0,
+        35.5
+       ],
+       [
+        43.3,
+        30.1
+       ],
+       [
+        45.5,
+        24.7
+       ],
+       [
+        47.8,
+        19.3
+       ],
+       [
+        50.0,
+        13.9
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-ngoi-sao"
+  },
+  {
+   "id": "shape-trai-tim",
+   "key": "trai-tim",
+   "type": "shape",
+   "order": 8,
+   "level": 2,
+   "name": "Hình trái tim",
+   "sides": 0,
+   "corners": 0,
+   "points": null,
+   "countable": false,
+   "color": {
+    "fill": "#FF5C8A",
+    "stroke": "#E03D6C"
+   },
+   "image": {
+    "svg": "assets/images/shapes/trai-tim.svg",
+    "png": "assets/images/shapes/trai-tim.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/trai-tim.mp3",
+    "text": "hình trái tim",
+    "duration": 1.25
+   },
+   "description": {
+    "text": "Hình trái tim là hình của yêu thương.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/trai-tim.mp3",
+     "text": "Hình trái tim là hình của yêu thương.",
+     "duration": 2.51
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 90,
+    "unitPath": "M50.0 24.44 C50.0 4.44 30.0 -4.44 14.0 4.44 C-4.0 15.56 -2.0 44.44 12.0 60.0 L50.0 100.0 L88.0 60.0 C102.0 44.44 104.0 15.56 86.0 4.44 C70.0 -4.44 50.0 4.44 50.0 24.44 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "trai-tim",
+     "word": "trái tim",
+     "image": {
+      "svg": "assets/images/shapes/objects/trai-tim.svg",
+      "png": "assets/images/shapes/objects/trai-tim.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/trai-tim--trai-tim.mp3",
+      "text": "Trái tim có hình trái tim.",
+      "duration": 1.93
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-tron",
+    "shape-elip"
+   ],
+   "trace": {
+    "strokeCount": 2,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "mixed",
+      "d": "M50.0 32.52 C50.0 18.84 34.8 12.76 22.64 18.84 C8.96 26.44 10.48 46.2 21.12 56.84 L50.0 84.2",
+      "start": [
+       50.0,
+       32.5
+      ],
+      "end": [
+       50.0,
+       84.2
+      ],
+      "startDir": [
+       -0.112,
+       -0.994
+      ],
+      "length": 120.4,
+      "points": [
+       [
+        50.0,
+        32.5
+       ],
+       [
+        49.8,
+        30.0
+       ],
+       [
+        49.2,
+        27.5
+       ],
+       [
+        48.2,
+        25.1
+       ],
+       [
+        46.9,
+        23.0
+       ],
+       [
+        45.1,
+        21.1
+       ],
+       [
+        43.1,
+        19.5
+       ],
+       [
+        40.9,
+        18.3
+       ],
+       [
+        38.5,
+        17.4
+       ],
+       [
+        36.0,
+        16.8
+       ],
+       [
+        33.4,
+        16.5
+       ],
+       [
+        30.9,
+        16.6
+       ],
+       [
+        28.3,
+        16.9
+       ],
+       [
+        25.9,
+        17.5
+       ],
+       [
+        23.5,
+        18.4
+       ],
+       [
+        21.3,
+        19.7
+       ],
+       [
+        19.2,
+        21.3
+       ],
+       [
+        17.4,
+        23.1
+       ],
+       [
+        15.9,
+        25.1
+       ],
+       [
+        14.7,
+        27.4
+       ],
+       [
+        13.8,
+        29.8
+       ],
+       [
+        13.2,
+        32.3
+       ],
+       [
+        12.8,
+        34.8
+       ],
+       [
+        12.8,
+        37.4
+       ],
+       [
+        13.0,
+        39.9
+       ],
+       [
+        13.4,
+        42.4
+       ],
+       [
+        14.0,
+        44.9
+       ],
+       [
+        14.9,
+        47.3
+       ],
+       [
+        15.9,
+        49.7
+       ],
+       [
+        17.2,
+        51.9
+       ],
+       [
+        18.7,
+        54.0
+       ],
+       [
+        20.3,
+        56.0
+       ],
+       [
+        22.1,
+        57.8
+       ],
+       [
+        24.0,
+        59.5
+       ],
+       [
+        25.8,
+        61.3
+       ],
+       [
+        27.7,
+        63.1
+       ],
+       [
+        29.5,
+        64.8
+       ],
+       [
+        31.4,
+        66.6
+       ],
+       [
+        33.3,
+        68.3
+       ],
+       [
+        35.1,
+        70.1
+       ],
+       [
+        37.0,
+        71.9
+       ],
+       [
+        38.8,
+        73.6
+       ],
+       [
+        40.7,
+        75.4
+       ],
+       [
+        42.6,
+        77.2
+       ],
+       [
+        44.4,
+        78.9
+       ],
+       [
+        46.3,
+        80.7
+       ],
+       [
+        48.1,
+        82.4
+       ],
+       [
+        50.0,
+        84.2
+       ]
+      ]
+     },
+     {
+      "order": 2,
+      "kind": "mixed",
+      "d": "M50.0 32.52 C50.0 18.84 65.2 12.76 77.36 18.84 C91.04 26.44 89.52 46.2 78.88 56.84 L50.0 84.2",
+      "start": [
+       50.0,
+       32.5
+      ],
+      "end": [
+       50.0,
+       84.2
+      ],
+      "startDir": [
+       0.112,
+       -0.994
+      ],
+      "length": 120.4,
+      "points": [
+       [
+        50.0,
+        32.5
+       ],
+       [
+        50.2,
+        30.0
+       ],
+       [
+        50.8,
+        27.5
+       ],
+       [
+        51.8,
+        25.1
+       ],
+       [
+        53.1,
+        23.0
+       ],
+       [
+        54.9,
+        21.1
+       ],
+       [
+        56.9,
+        19.5
+       ],
+       [
+        59.1,
+        18.3
+       ],
+       [
+        61.5,
+        17.4
+       ],
+       [
+        64.0,
+        16.8
+       ],
+       [
+        66.6,
+        16.5
+       ],
+       [
+        69.1,
+        16.6
+       ],
+       [
+        71.7,
+        16.9
+       ],
+       [
+        74.1,
+        17.5
+       ],
+       [
+        76.5,
+        18.4
+       ],
+       [
+        78.7,
+        19.7
+       ],
+       [
+        80.8,
+        21.3
+       ],
+       [
+        82.6,
+        23.1
+       ],
+       [
+        84.1,
+        25.1
+       ],
+       [
+        85.3,
+        27.4
+       ],
+       [
+        86.2,
+        29.8
+       ],
+       [
+        86.8,
+        32.3
+       ],
+       [
+        87.2,
+        34.8
+       ],
+       [
+        87.2,
+        37.4
+       ],
+       [
+        87.0,
+        39.9
+       ],
+       [
+        86.6,
+        42.4
+       ],
+       [
+        86.0,
+        44.9
+       ],
+       [
+        85.1,
+        47.3
+       ],
+       [
+        84.1,
+        49.7
+       ],
+       [
+        82.8,
+        51.9
+       ],
+       [
+        81.3,
+        54.0
+       ],
+       [
+        79.7,
+        56.0
+       ],
+       [
+        77.9,
+        57.8
+       ],
+       [
+        76.0,
+        59.5
+       ],
+       [
+        74.2,
+        61.3
+       ],
+       [
+        72.3,
+        63.1
+       ],
+       [
+        70.5,
+        64.8
+       ],
+       [
+        68.6,
+        66.6
+       ],
+       [
+        66.7,
+        68.3
+       ],
+       [
+        64.9,
+        70.1
+       ],
+       [
+        63.0,
+        71.9
+       ],
+       [
+        61.2,
+        73.6
+       ],
+       [
+        59.3,
+        75.4
+       ],
+       [
+        57.4,
+        77.2
+       ],
+       [
+        55.6,
+        78.9
+       ],
+       [
+        53.7,
+        80.7
+       ],
+       [
+        51.9,
+        82.4
+       ],
+       [
+        50.0,
+        84.2
+       ]
+      ]
+     }
+    ],
+    "closed": false
+   },
+   "sticker": "sticker-hinh-trai-tim"
+  },
+  {
+   "id": "shape-ngu-giac",
+   "key": "ngu-giac",
+   "type": "shape",
+   "order": 9,
+   "level": 3,
+   "name": "Hình ngũ giác",
+   "sides": 5,
+   "corners": 5,
+   "points": null,
+   "countable": true,
+   "color": {
+    "fill": "#2EC4B6",
+    "stroke": "#1FA396"
+   },
+   "image": {
+    "svg": "assets/images/shapes/ngu-giac.svg",
+    "png": "assets/images/shapes/ngu-giac.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/ngu-giac.mp3",
+    "text": "hình ngũ giác",
+    "duration": 1.15
+   },
+   "description": {
+    "text": "Hình ngũ giác có năm cạnh và năm góc.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/ngu-giac.mp3",
+     "text": "Hình ngũ giác có năm cạnh và năm góc.",
+     "duration": 2.61
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 95,
+    "unitPath": "M50.0 0.0 L100.0 38.2 L80.9 100.0 L19.1 100.0 L0.0 38.2 L50.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "ngoi-nha",
+     "word": "ngôi nhà",
+     "image": {
+      "svg": "assets/images/shapes/objects/ngoi-nha.svg",
+      "png": "assets/images/shapes/objects/ngoi-nha.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/ngu-giac--ngoi-nha.mp3",
+      "text": "Ngôi nhà có hình ngũ giác.",
+      "duration": 1.88
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-luc-giac",
+    "shape-ngoi-sao"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M50.0 13.9 L88.0 41.48 L73.48 86.1 L26.52 86.1 L12.0 41.48 L50.0 13.9",
+      "start": [
+       50.0,
+       13.9
+      ],
+      "end": [
+       50.0,
+       13.9
+      ],
+      "startDir": [
+       0.809,
+       0.587
+      ],
+      "length": 234.7,
+      "points": [
+       [
+        50.0,
+        13.9
+       ],
+       [
+        54.0,
+        16.8
+       ],
+       [
+        58.1,
+        19.8
+       ],
+       [
+        62.1,
+        22.7
+       ],
+       [
+        66.2,
+        25.6
+       ],
+       [
+        70.2,
+        28.6
+       ],
+       [
+        74.2,
+        31.5
+       ],
+       [
+        78.3,
+        34.4
+       ],
+       [
+        82.3,
+        37.4
+       ],
+       [
+        86.4,
+        40.3
+       ],
+       [
+        87.1,
+        44.3
+       ],
+       [
+        85.5,
+        49.1
+       ],
+       [
+        84.0,
+        53.8
+       ],
+       [
+        82.4,
+        58.6
+       ],
+       [
+        80.9,
+        63.3
+       ],
+       [
+        79.3,
+        68.1
+       ],
+       [
+        77.8,
+        72.8
+       ],
+       [
+        76.3,
+        77.6
+       ],
+       [
+        74.7,
+        82.3
+       ],
+       [
+        72.5,
+        86.1
+       ],
+       [
+        67.5,
+        86.1
+       ],
+       [
+        62.5,
+        86.1
+       ],
+       [
+        57.5,
+        86.1
+       ],
+       [
+        52.5,
+        86.1
+       ],
+       [
+        47.5,
+        86.1
+       ],
+       [
+        42.5,
+        86.1
+       ],
+       [
+        37.5,
+        86.1
+       ],
+       [
+        32.5,
+        86.1
+       ],
+       [
+        27.5,
+        86.1
+       ],
+       [
+        25.3,
+        82.3
+       ],
+       [
+        23.7,
+        77.6
+       ],
+       [
+        22.2,
+        72.8
+       ],
+       [
+        20.7,
+        68.1
+       ],
+       [
+        19.1,
+        63.3
+       ],
+       [
+        17.6,
+        58.6
+       ],
+       [
+        16.0,
+        53.8
+       ],
+       [
+        14.5,
+        49.1
+       ],
+       [
+        12.9,
+        44.3
+       ],
+       [
+        13.6,
+        40.3
+       ],
+       [
+        17.7,
+        37.4
+       ],
+       [
+        21.7,
+        34.4
+       ],
+       [
+        25.8,
+        31.5
+       ],
+       [
+        29.8,
+        28.6
+       ],
+       [
+        33.8,
+        25.6
+       ],
+       [
+        37.9,
+        22.7
+       ],
+       [
+        41.9,
+        19.8
+       ],
+       [
+        46.0,
+        16.8
+       ],
+       [
+        50.0,
+        13.9
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-ngu-giac"
+  },
+  {
+   "id": "shape-luc-giac",
+   "key": "luc-giac",
+   "type": "shape",
+   "order": 10,
+   "level": 3,
+   "name": "Hình lục giác",
+   "sides": 6,
+   "corners": 6,
+   "points": null,
+   "countable": true,
+   "color": {
+    "fill": "#FFB020",
+    "stroke": "#E09400"
+   },
+   "image": {
+    "svg": "assets/images/shapes/luc-giac.svg",
+    "png": "assets/images/shapes/luc-giac.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/luc-giac.mp3",
+    "text": "hình lục giác",
+    "duration": 1.12
+   },
+   "description": {
+    "text": "Hình lục giác có sáu cạnh và sáu góc.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/luc-giac.mp3",
+     "text": "Hình lục giác có sáu cạnh và sáu góc.",
+     "duration": 2.48
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 87,
+    "unitPath": "M0.0 50.0 L25.0 0.0 L75.0 0.0 L100.0 50.0 L75.0 100.0 L25.0 100.0 L0.0 50.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "to-ong",
+     "word": "tổ ong",
+     "image": {
+      "svg": "assets/images/shapes/objects/to-ong.svg",
+      "png": "assets/images/shapes/objects/to-ong.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/luc-giac--to-ong.mp3",
+      "text": "Tổ ong có hình lục giác.",
+      "duration": 1.88
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-ngu-giac",
+    "shape-tron"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M12.0 50.0 L31.0 16.94 L69.0 16.94 L88.0 50.0 L69.0 83.06 L31.0 83.06 L12.0 50.0",
+      "start": [
+       12.0,
+       50.0
+      ],
+      "end": [
+       12.0,
+       50.0
+      ],
+      "startDir": [
+       0.498,
+       -0.867
+      ],
+      "length": 228.5,
+      "points": [
+       [
+        12.0,
+        50.0
+       ],
+       [
+        14.4,
+        45.8
+       ],
+       [
+        16.8,
+        41.6
+       ],
+       [
+        19.3,
+        37.4
+       ],
+       [
+        21.7,
+        33.1
+       ],
+       [
+        24.1,
+        28.9
+       ],
+       [
+        26.5,
+        24.7
+       ],
+       [
+        29.0,
+        20.5
+       ],
+       [
+        31.8,
+        16.9
+       ],
+       [
+        36.6,
+        16.9
+       ],
+       [
+        41.5,
+        16.9
+       ],
+       [
+        46.4,
+        16.9
+       ],
+       [
+        51.2,
+        16.9
+       ],
+       [
+        56.1,
+        16.9
+       ],
+       [
+        60.9,
+        16.9
+       ],
+       [
+        65.8,
+        16.9
+       ],
+       [
+        69.8,
+        18.4
+       ],
+       [
+        72.3,
+        22.6
+       ],
+       [
+        74.7,
+        26.8
+       ],
+       [
+        77.1,
+        31.0
+       ],
+       [
+        79.5,
+        35.2
+       ],
+       [
+        81.9,
+        39.5
+       ],
+       [
+        84.4,
+        43.7
+       ],
+       [
+        86.8,
+        47.9
+       ],
+       [
+        86.8,
+        52.1
+       ],
+       [
+        84.4,
+        56.3
+       ],
+       [
+        81.9,
+        60.5
+       ],
+       [
+        79.5,
+        64.8
+       ],
+       [
+        77.1,
+        69.0
+       ],
+       [
+        74.7,
+        73.2
+       ],
+       [
+        72.3,
+        77.4
+       ],
+       [
+        69.8,
+        81.6
+       ],
+       [
+        65.8,
+        83.1
+       ],
+       [
+        60.9,
+        83.1
+       ],
+       [
+        56.1,
+        83.1
+       ],
+       [
+        51.2,
+        83.1
+       ],
+       [
+        46.4,
+        83.1
+       ],
+       [
+        41.5,
+        83.1
+       ],
+       [
+        36.6,
+        83.1
+       ],
+       [
+        31.8,
+        83.1
+       ],
+       [
+        29.0,
+        79.5
+       ],
+       [
+        26.5,
+        75.3
+       ],
+       [
+        24.1,
+        71.1
+       ],
+       [
+        21.7,
+        66.9
+       ],
+       [
+        19.3,
+        62.6
+       ],
+       [
+        16.8,
+        58.4
+       ],
+       [
+        14.4,
+        54.2
+       ],
+       [
+        12.0,
+        50.0
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-luc-giac"
+  },
+  {
+   "id": "shape-thang",
+   "key": "thang",
+   "type": "shape",
+   "order": 11,
+   "level": 3,
+   "name": "Hình thang",
+   "sides": 4,
+   "corners": 4,
+   "points": null,
+   "countable": true,
+   "color": {
+    "fill": "#6EC6FF",
+    "stroke": "#3FA4E6"
+   },
+   "image": {
+    "svg": "assets/images/shapes/thang.svg",
+    "png": "assets/images/shapes/thang.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/thang.mp3",
+    "text": "hình thang",
+    "duration": 0.94
+   },
+   "description": {
+    "text": "Hình thang có cạnh trên ngắn, cạnh dưới dài.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/thang.mp3",
+     "text": "Hình thang có cạnh trên ngắn, cạnh dưới dài.",
+     "duration": 2.74
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 60,
+    "unitPath": "M25.0 0.0 L75.0 0.0 L100.0 100.0 L0.0 100.0 L25.0 0.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "cai-xo",
+     "word": "cái xô",
+     "image": {
+      "svg": "assets/images/shapes/objects/cai-xo.svg",
+      "png": "assets/images/shapes/objects/cai-xo.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/thang--cai-xo.mp3",
+      "text": "Cái xô có hình thang.",
+      "duration": 1.75
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-chu-nhat",
+    "shape-tam-giac"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "line",
+      "d": "M31.0 27.2 L69.0 27.2 L88.0 72.8 L12.0 72.8 L31.0 27.2",
+      "start": [
+       31.0,
+       27.2
+      ],
+      "end": [
+       31.0,
+       27.2
+      ],
+      "startDir": [
+       1.0,
+       0.0
+      ],
+      "length": 212.8,
+      "points": [
+       [
+        31.0,
+        27.2
+       ],
+       [
+        35.5,
+        27.2
+       ],
+       [
+        40.1,
+        27.2
+       ],
+       [
+        44.6,
+        27.2
+       ],
+       [
+        49.1,
+        27.2
+       ],
+       [
+        53.6,
+        27.2
+       ],
+       [
+        58.2,
+        27.2
+       ],
+       [
+        62.7,
+        27.2
+       ],
+       [
+        67.2,
+        27.2
+       ],
+       [
+        70.1,
+        29.7
+       ],
+       [
+        71.8,
+        33.9
+       ],
+       [
+        73.5,
+        38.1
+       ],
+       [
+        75.3,
+        42.3
+       ],
+       [
+        77.0,
+        46.5
+       ],
+       [
+        78.8,
+        50.6
+       ],
+       [
+        80.5,
+        54.8
+       ],
+       [
+        82.2,
+        59.0
+       ],
+       [
+        84.0,
+        63.2
+       ],
+       [
+        85.7,
+        67.4
+       ],
+       [
+        87.5,
+        71.5
+       ],
+       [
+        84.8,
+        72.8
+       ],
+       [
+        80.3,
+        72.8
+       ],
+       [
+        75.8,
+        72.8
+       ],
+       [
+        71.3,
+        72.8
+       ],
+       [
+        66.7,
+        72.8
+       ],
+       [
+        62.2,
+        72.8
+       ],
+       [
+        57.7,
+        72.8
+       ],
+       [
+        53.2,
+        72.8
+       ],
+       [
+        48.6,
+        72.8
+       ],
+       [
+        44.1,
+        72.8
+       ],
+       [
+        39.6,
+        72.8
+       ],
+       [
+        35.0,
+        72.8
+       ],
+       [
+        30.5,
+        72.8
+       ],
+       [
+        26.0,
+        72.8
+       ],
+       [
+        21.5,
+        72.8
+       ],
+       [
+        16.9,
+        72.8
+       ],
+       [
+        12.4,
+        72.8
+       ],
+       [
+        13.6,
+        69.0
+       ],
+       [
+        15.3,
+        64.8
+       ],
+       [
+        17.1,
+        60.6
+       ],
+       [
+        18.8,
+        56.5
+       ],
+       [
+        20.6,
+        52.3
+       ],
+       [
+        22.3,
+        48.1
+       ],
+       [
+        24.0,
+        43.9
+       ],
+       [
+        25.8,
+        39.7
+       ],
+       [
+        27.5,
+        35.6
+       ],
+       [
+        29.3,
+        31.4
+       ],
+       [
+        31.0,
+        27.2
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-thang"
+  },
+  {
+   "id": "shape-ban-nguyet",
+   "key": "ban-nguyet",
+   "type": "shape",
+   "order": 12,
+   "level": 3,
+   "name": "Hình bán nguyệt",
+   "sides": 1,
+   "corners": 2,
+   "points": null,
+   "countable": false,
+   "color": {
+    "fill": "#A6D94A",
+    "stroke": "#86B82E"
+   },
+   "image": {
+    "svg": "assets/images/shapes/ban-nguyet.svg",
+    "png": "assets/images/shapes/ban-nguyet.png"
+   },
+   "nameAudio": {
+    "file": "assets/audio/shapes/names/ban-nguyet.mp3",
+    "text": "hình bán nguyệt",
+    "duration": 1.2
+   },
+   "description": {
+    "text": "Hình bán nguyệt là một nửa hình tròn.",
+    "audio": {
+     "file": "assets/audio/shapes/descriptions/ban-nguyet.mp3",
+     "text": "Hình bán nguyệt là một nửa hình tròn.",
+     "duration": 2.56
+    }
+   },
+   "geometry": {
+    "width": 100,
+    "height": 50,
+    "unitPath": "M0.0 100.0 C-0.0 44.77 22.39 0.0 50.0 0.0 C77.61 -0.0 100.0 44.77 100.0 100.0 L0.0 100.0 Z",
+    "note": "đường viền vừa khít khung 100x100; kéo giãn theo kích thước mảnh ghép"
+   },
+   "examples": [
+    {
+     "id": "dua-hau",
+     "word": "miếng dưa hấu",
+     "image": {
+      "svg": "assets/images/words/dua-hau.svg",
+      "png": "assets/images/words/dua-hau.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/ban-nguyet--dua-hau.mp3",
+      "text": "Miếng dưa hấu có hình bán nguyệt.",
+      "duration": 2.14
+     }
+    },
+    {
+     "id": "cau-vong",
+     "word": "cầu vồng",
+     "image": {
+      "svg": "assets/images/shapes/objects/cau-vong.svg",
+      "png": "assets/images/shapes/objects/cau-vong.png"
+     },
+     "audio": {
+      "file": "assets/audio/shapes/examples/ban-nguyet--cau-vong.mp3",
+      "text": "Cầu vồng có hình bán nguyệt.",
+      "duration": 2.27
+     }
+    }
+   ],
+   "confusableWith": [
+    "shape-tron",
+    "shape-elip"
+   ],
+   "trace": {
+    "strokeCount": 1,
+    "strokes": [
+     {
+      "order": 1,
+      "kind": "mixed",
+      "d": "M12.0 69.0 C12.0 48.01 29.01 31.0 50.0 31.0 C70.99 31.0 88.0 48.01 88.0 69.0 L12.0 69.0",
+      "start": [
+       12.0,
+       69.0
+      ],
+      "end": [
+       12.0,
+       69.0
+      ],
+      "startDir": [
+       0.04,
+       -0.999
+      ],
+      "length": 195.4,
+      "points": [
+       [
+        12.0,
+        69.0
+       ],
+       [
+        12.2,
+        64.9
+       ],
+       [
+        12.9,
+        60.8
+       ],
+       [
+        14.0,
+        56.7
+       ],
+       [
+        15.6,
+        52.9
+       ],
+       [
+        17.5,
+        49.2
+       ],
+       [
+        19.9,
+        45.8
+       ],
+       [
+        22.6,
+        42.7
+       ],
+       [
+        25.6,
+        39.8
+       ],
+       [
+        29.0,
+        37.3
+       ],
+       [
+        32.6,
+        35.2
+       ],
+       [
+        36.3,
+        33.5
+       ],
+       [
+        40.3,
+        32.3
+       ],
+       [
+        44.4,
+        31.4
+       ],
+       [
+        48.5,
+        31.0
+       ],
+       [
+        52.7,
+        31.1
+       ],
+       [
+        56.8,
+        31.6
+       ],
+       [
+        60.8,
+        32.6
+       ],
+       [
+        64.7,
+        34.0
+       ],
+       [
+        68.5,
+        35.8
+       ],
+       [
+        72.0,
+        38.0
+       ],
+       [
+        75.2,
+        40.6
+       ],
+       [
+        78.2,
+        43.5
+       ],
+       [
+        80.8,
+        46.7
+       ],
+       [
+        83.1,
+        50.2
+       ],
+       [
+        84.9,
+        54.0
+       ],
+       [
+        86.3,
+        57.9
+       ],
+       [
+        87.3,
+        61.9
+       ],
+       [
+        87.9,
+        66.0
+       ],
+       [
+        86.8,
+        69.0
+       ],
+       [
+        82.7,
+        69.0
+       ],
+       [
+        78.5,
+        69.0
+       ],
+       [
+        74.4,
+        69.0
+       ],
+       [
+        70.2,
+        69.0
+       ],
+       [
+        66.0,
+        69.0
+       ],
+       [
+        61.9,
+        69.0
+       ],
+       [
+        57.7,
+        69.0
+       ],
+       [
+        53.6,
+        69.0
+       ],
+       [
+        49.4,
+        69.0
+       ],
+       [
+        45.3,
+        69.0
+       ],
+       [
+        41.1,
+        69.0
+       ],
+       [
+        36.9,
+        69.0
+       ],
+       [
+        32.8,
+        69.0
+       ],
+       [
+        28.6,
+        69.0
+       ],
+       [
+        24.5,
+        69.0
+       ],
+       [
+        20.3,
+        69.0
+       ],
+       [
+        16.2,
+        69.0
+       ],
+       [
+        12.0,
+        69.0
+       ]
+      ]
+     }
+    ],
+    "closed": true
+   },
+   "sticker": "sticker-hinh-ban-nguyet"
+  }
+ ],
+ "puzzles": [
+  {
+   "id": "puzzle-ngoi-nha",
+   "name": "Ngôi nhà",
+   "level": 1,
+   "image": {
+    "svg": "assets/images/shapes/puzzles/ngoi-nha.svg",
+    "png": "assets/images/shapes/puzzles/ngoi-nha.png"
+   },
+   "outline": {
+    "svg": "assets/images/shapes/puzzles/ngoi-nha-outline.svg",
+    "png": "assets/images/shapes/puzzles/ngoi-nha-outline.png"
+   },
+   "pieces": [
+    {
+     "order": 1,
+     "shape": "shape-tam-giac",
+     "x": 14,
+     "y": 10,
+     "width": 72,
+     "height": 36,
+     "rotation": 0,
+     "color": "#FF6B6B"
+    },
+    {
+     "order": 2,
+     "shape": "shape-vuong",
+     "x": 22,
+     "y": 46,
+     "width": 56,
+     "height": 44,
+     "rotation": 0,
+     "color": "#FFD447"
+    },
+    {
+     "order": 3,
+     "shape": "shape-chu-nhat",
+     "x": 44,
+     "y": 64,
+     "width": 14,
+     "height": 26,
+     "rotation": 0,
+     "color": "#A9714B"
+    },
+    {
+     "order": 4,
+     "shape": "shape-vuong",
+     "x": 28,
+     "y": 54,
+     "width": 12,
+     "height": 12,
+     "rotation": 0,
+     "color": "#4DA3FF"
+    }
+   ]
+  },
+  {
+   "id": "puzzle-que-kem",
+   "name": "Que kem",
+   "level": 1,
+   "image": {
+    "svg": "assets/images/shapes/puzzles/que-kem.svg",
+    "png": "assets/images/shapes/puzzles/que-kem.png"
+   },
+   "outline": {
+    "svg": "assets/images/shapes/puzzles/que-kem-outline.svg",
+    "png": "assets/images/shapes/puzzles/que-kem-outline.png"
+   },
+   "pieces": [
+    {
+     "order": 1,
+     "shape": "shape-tam-giac",
+     "x": 32,
+     "y": 46,
+     "width": 36,
+     "height": 46,
+     "rotation": 180,
+     "color": "#E5A15C"
+    },
+    {
+     "order": 2,
+     "shape": "shape-tron",
+     "x": 28,
+     "y": 14,
+     "width": 44,
+     "height": 40,
+     "rotation": 0,
+     "color": "#FF7AA8"
+    },
+    {
+     "order": 3,
+     "shape": "shape-tron",
+     "x": 45,
+     "y": 6,
+     "width": 10,
+     "height": 10,
+     "rotation": 0,
+     "color": "#FF6B6B"
+    }
+   ]
+  },
+  {
+   "id": "puzzle-o-to",
+   "name": "Ô tô",
+   "level": 2,
+   "image": {
+    "svg": "assets/images/shapes/puzzles/o-to.svg",
+    "png": "assets/images/shapes/puzzles/o-to.png"
+   },
+   "outline": {
+    "svg": "assets/images/shapes/puzzles/o-to-outline.svg",
+    "png": "assets/images/shapes/puzzles/o-to-outline.png"
+   },
+   "pieces": [
+    {
+     "order": 1,
+     "shape": "shape-chu-nhat",
+     "x": 8,
+     "y": 44,
+     "width": 84,
+     "height": 26,
+     "rotation": 0,
+     "color": "#FF6B6B"
+    },
+    {
+     "order": 2,
+     "shape": "shape-thang",
+     "x": 24,
+     "y": 24,
+     "width": 52,
+     "height": 21,
+     "rotation": 0,
+     "color": "#4DA3FF"
+    },
+    {
+     "order": 3,
+     "shape": "shape-tron",
+     "x": 16,
+     "y": 60,
+     "width": 22,
+     "height": 22,
+     "rotation": 0,
+     "color": "#3B2F4A"
+    },
+    {
+     "order": 4,
+     "shape": "shape-tron",
+     "x": 62,
+     "y": 60,
+     "width": 22,
+     "height": 22,
+     "rotation": 0,
+     "color": "#3B2F4A"
+    }
+   ]
+  },
+  {
+   "id": "puzzle-thuyen",
+   "name": "Thuyền buồm",
+   "level": 2,
+   "image": {
+    "svg": "assets/images/shapes/puzzles/thuyen.svg",
+    "png": "assets/images/shapes/puzzles/thuyen.png"
+   },
+   "outline": {
+    "svg": "assets/images/shapes/puzzles/thuyen-outline.svg",
+    "png": "assets/images/shapes/puzzles/thuyen-outline.png"
+   },
+   "pieces": [
+    {
+     "order": 1,
+     "shape": "shape-thang",
+     "x": 10,
+     "y": 64,
+     "width": 80,
+     "height": 20,
+     "rotation": 180,
+     "color": "#FF8A3D"
+    },
+    {
+     "order": 2,
+     "shape": "shape-chu-nhat",
+     "x": 48,
+     "y": 12,
+     "width": 4,
+     "height": 52,
+     "rotation": 0,
+     "color": "#A9714B"
+    },
+    {
+     "order": 3,
+     "shape": "shape-tam-giac",
+     "x": 53,
+     "y": 16,
+     "width": 30,
+     "height": 44,
+     "rotation": 0,
+     "color": "#FFFFFF"
+    },
+    {
+     "order": 4,
+     "shape": "shape-tam-giac",
+     "x": 18,
+     "y": 26,
+     "width": 28,
+     "height": 34,
+     "rotation": 0,
+     "color": "#FFD447"
+    }
+   ]
+  },
+  {
+   "id": "puzzle-con-ca",
+   "name": "Con cá",
+   "level": 2,
+   "image": {
+    "svg": "assets/images/shapes/puzzles/con-ca.svg",
+    "png": "assets/images/shapes/puzzles/con-ca.png"
+   },
+   "outline": {
+    "svg": "assets/images/shapes/puzzles/con-ca-outline.svg",
+    "png": "assets/images/shapes/puzzles/con-ca-outline.png"
+   },
+   "pieces": [
+    {
+     "order": 1,
+     "shape": "shape-elip",
+     "x": 12,
+     "y": 30,
+     "width": 58,
+     "height": 40,
+     "rotation": 0,
+     "color": "#4DA3FF"
+    },
+    {
+     "order": 2,
+     "shape": "shape-tam-giac",
+     "x": 62,
+     "y": 32,
+     "width": 34,
+     "height": 36,
+     "rotation": -90,
+     "color": "#2B7FD9"
+    },
+    {
+     "order": 3,
+     "shape": "shape-tron",
+     "x": 22,
+     "y": 42,
+     "width": 9,
+     "height": 9,
+     "rotation": 0,
+     "color": "#3B2F4A"
+    }
+   ]
+  },
+  {
+   "id": "puzzle-ten-lua",
+   "name": "Tên lửa",
+   "level": 3,
+   "image": {
+    "svg": "assets/images/shapes/puzzles/ten-lua.svg",
+    "png": "assets/images/shapes/puzzles/ten-lua.png"
+   },
+   "outline": {
+    "svg": "assets/images/shapes/puzzles/ten-lua-outline.svg",
+    "png": "assets/images/shapes/puzzles/ten-lua-outline.png"
+   },
+   "pieces": [
+    {
+     "order": 1,
+     "shape": "shape-chu-nhat",
+     "x": 37,
+     "y": 30,
+     "width": 26,
+     "height": 50,
+     "rotation": 0,
+     "color": "#FFFFFF"
+    },
+    {
+     "order": 2,
+     "shape": "shape-tam-giac",
+     "x": 37,
+     "y": 8,
+     "width": 26,
+     "height": 23,
+     "rotation": 0,
+     "color": "#FF6B6B"
+    },
+    {
+     "order": 3,
+     "shape": "shape-tam-giac",
+     "x": 22,
+     "y": 60,
+     "width": 16,
+     "height": 22,
+     "rotation": 0,
+     "color": "#4DA3FF"
+    },
+    {
+     "order": 4,
+     "shape": "shape-tam-giac",
+     "x": 62,
+     "y": 60,
+     "width": 16,
+     "height": 22,
+     "rotation": 0,
+     "color": "#4DA3FF"
+    },
+    {
+     "order": 5,
+     "shape": "shape-tron",
+     "x": 43,
+     "y": 40,
+     "width": 14,
+     "height": 14,
+     "rotation": 0,
+     "color": "#6EC6FF"
+    },
+    {
+     "order": 6,
+     "shape": "shape-thang",
+     "x": 40,
+     "y": 80,
+     "width": 20,
+     "height": 10,
+     "rotation": 180,
+     "color": "#FFB020"
+    }
+   ]
+  },
+  {
+   "id": "puzzle-cay-thong",
+   "name": "Cây thông",
+   "level": 3,
+   "image": {
+    "svg": "assets/images/shapes/puzzles/cay-thong.svg",
+    "png": "assets/images/shapes/puzzles/cay-thong.png"
+   },
+   "outline": {
+    "svg": "assets/images/shapes/puzzles/cay-thong-outline.svg",
+    "png": "assets/images/shapes/puzzles/cay-thong-outline.png"
+   },
+   "pieces": [
+    {
+     "order": 1,
+     "shape": "shape-tam-giac",
+     "x": 22,
+     "y": 46,
+     "width": 56,
+     "height": 34,
+     "rotation": 0,
+     "color": "#3E9E50"
+    },
+    {
+     "order": 2,
+     "shape": "shape-tam-giac",
+     "x": 27,
+     "y": 30,
+     "width": 46,
+     "height": 30,
+     "rotation": 0,
+     "color": "#5CC46E"
+    },
+    {
+     "order": 3,
+     "shape": "shape-tam-giac",
+     "x": 33,
+     "y": 15,
+     "width": 34,
+     "height": 26,
+     "rotation": 0,
+     "color": "#8FD49B"
+    },
+    {
+     "order": 4,
+     "shape": "shape-chu-nhat",
+     "x": 44,
+     "y": 80,
+     "width": 12,
+     "height": 14,
+     "rotation": 0,
+     "color": "#A9714B"
+    },
+    {
+     "order": 5,
+     "shape": "shape-ngoi-sao",
+     "x": 42,
+     "y": 4,
+     "width": 16,
+     "height": 15,
+     "rotation": 0,
+     "color": "#FFD447"
+    }
+   ]
+  }
+ ],
+ "puzzleRules": {
+  "box": [
+   100,
+   100
+  ],
+  "snapTolerance": 8,
+  "rotationTolerance": 20,
+  "acceptSameShapeAnySlot": true,
+  "note": "Mỗi mảnh: hình (shape) kéo giãn vào khung width x height đặt ở (x, y), xoay rotation độ quanh tâm khung. App vẽ outline mờ trước, đặt các mảnh lộn xộn ở khay dưới. Thả mảnh gần đúng tâm (<= snapTolerance) và đúng loại hình thì hút vào chỗ. Hai ô cùng loại hình và cùng kích thước thì mảnh nào vào ô nào cũng được."
+ },
+ "counts": {
+  "shapes": 12,
+  "examples": 19,
+  "puzzles": 7,
+  "traceStrokes": 13
+ }
+}

@@ -6,6 +6,7 @@ import { evaluateNewStickers, type RewardsCatalog } from './sticker-unlock-rules
 
 const letterIds = ['letter-a', 'letter-b'];
 const numberIds = ['number-0', 'number-1'];
+const shapeIds = ['shape-tron', 'shape-vuong'];
 
 function sticker(id: string, order: number, unlock: StickerUnlock): StickerDef {
   return {
@@ -19,6 +20,7 @@ const catalogOf = (unlock: object): RewardsCatalog => ({
   stickers: [sticker('s', 1, { description: '', ...unlock } as StickerUnlock)],
   letterIds,
   numberIds,
+  shapeIds,
 });
 
 function profile(stars: Record<string, LessonStars> = {}, over: Partial<ProfileProgress> = {}): ProfileProgress {
@@ -42,18 +44,23 @@ describe('evaluateNewStickers', () => {
     const rule = { type: 'lessons_completed', count: 2 };
     expect(opens(rule, profile({ 'letter-a': 1, 'letter-gone': 3 }))).toBe(false);
     expect(opens(rule, profile({ 'letter-a': 1, 'number-1': 1 }))).toBe(true);
+    expect(opens(rule, profile({ 'letter-a': 1, 'shape-tron': 1 }))).toBe(true);
   });
 
-  it('all_numbers_completed / all_letters_completed need every one of them', () => {
+  it('all_numbers_completed / all_letters_completed / all_shapes_completed need every one of them', () => {
     expect(opens({ type: 'all_numbers_completed' }, profile({ 'number-0': 1, 'letter-a': 1 }))).toBe(false);
     expect(opens({ type: 'all_numbers_completed' }, profile({ 'number-0': 1, 'number-1': 1 }))).toBe(true);
     expect(opens({ type: 'all_letters_completed' }, profile({ 'letter-a': 3 }))).toBe(false);
     expect(opens({ type: 'all_letters_completed' }, profile({ 'letter-a': 3, 'letter-b': 1 }))).toBe(true);
+    expect(opens({ type: 'all_shapes_completed' }, profile({ 'shape-tron': 3 }))).toBe(false);
+    expect(opens({ type: 'all_shapes_completed' }, profile({ 'shape-tron': 3, 'shape-vuong': 1 }))).toBe(true);
   });
 
-  it('an empty list of letters or numbers is not "all learned"', () => {
-    const empty = { ...catalogOf({ type: 'all_letters_completed' }), letterIds: [] };
-    expect(evaluateNewStickers(profile(), empty)).toEqual([]);
+  it('an empty list of letters or shapes is not "all learned"', () => {
+    const noLetters = { ...catalogOf({ type: 'all_letters_completed' }), letterIds: [] };
+    const noShapes = { ...catalogOf({ type: 'all_shapes_completed' }), shapeIds: [] };
+    expect(evaluateNewStickers(profile(), noLetters)).toEqual([]);
+    expect(evaluateNewStickers(profile(), noShapes)).toEqual([]);
   });
 
   it('streak_days and total_stars open exactly at the count', () => {
@@ -67,12 +74,14 @@ describe('evaluateNewStickers', () => {
     const rule = { type: 'three_star_lessons', count: 2 };
     expect(opens(rule, profile({ 'letter-a': 3, 'letter-b': 2, 'letter-gone': 3 }))).toBe(false);
     expect(opens(rule, profile({ 'letter-a': 3, 'number-0': 3 }))).toBe(true);
+    expect(opens(rule, profile({ 'letter-a': 3, 'shape-tron': 3 }))).toBe(true);
   });
 
   it('an unknown rule type never opens and does not block the other stickers', () => {
     const catalog: RewardsCatalog = {
       letterIds,
       numberIds,
+      shapeIds,
       stickers: [
         sticker('future', 1, { type: 'moon_phase', description: '' } as unknown as StickerUnlock),
         sticker('first', 2, { type: 'lessons_completed', count: 1, description: '' }),

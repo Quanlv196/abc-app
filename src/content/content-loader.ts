@@ -7,6 +7,7 @@ import gamesJson from '../../content/games.json';
 import lettersJson from '../../content/letters.json';
 import numbersJson from '../../content/numbers.json';
 import rewardsJson from '../../content/rewards.json';
+import shapesJson from '../../content/shapes.json';
 import tracingJson from '../../content/tracing.json';
 
 import type {
@@ -21,9 +22,13 @@ import type {
 } from './content-types';
 import { validateLetters, validateNumbers } from './content-validator';
 import type { RewardsContent, StickerDef } from './rewards-content-types';
+import type { Puzzle, ShapeItem } from './shape-content-types';
+import { validatePuzzles, validateShapes } from './shape-content-validator';
 
 let letters: LetterItem[] | undefined;
 let numbers: NumberItem[] | undefined;
+let shapes: ShapeItem[] | undefined;
+let puzzles: Puzzle[] | undefined;
 let stickers: StickerDef[] | undefined;
 
 /** All 29 letters, sorted by `order`. */
@@ -38,6 +43,18 @@ export function getNumbers(): readonly NumberItem[] {
   return numbers;
 }
 
+/** All 12 shapes, sorted by `order`. */
+export function getShapes(): readonly ShapeItem[] {
+  shapes ??= validateShapes(shapesJson.shapes as unknown);
+  return shapes;
+}
+
+/** The 7 pictures to build from shapes, in content order. */
+export function getPuzzles(): readonly Puzzle[] {
+  puzzles ??= validatePuzzles(shapesJson.puzzles as unknown, new Set(getShapes().map((s) => s.id)));
+  return puzzles;
+}
+
 export function getLetter(id: string): LetterItem | undefined {
   return getLetters().find((l) => l.id === id);
 }
@@ -46,13 +63,28 @@ export function getNumber(id: string): NumberItem | undefined {
   return getNumbers().find((n) => n.id === id);
 }
 
-export function getLearningItem(id: string): LearningItem | undefined {
-  return getLetter(id) ?? getNumber(id);
+export function getShape(id: string): ShapeItem | undefined {
+  return getShapes().find((s) => s.id === id);
 }
 
-/** The item after this one in its own list (letters or numbers); undefined after the last. */
+export function getLearningItem(id: string): LearningItem | undefined {
+  return getLetter(id) ?? getNumber(id) ?? getShape(id);
+}
+
+const ITEMS_OF_TYPE: Record<LearningItem['type'], () => readonly LearningItem[]> = {
+  letter: getLetters,
+  number: getNumbers,
+  shape: getShapes,
+};
+
+/** Every item of one type, sorted by `order`. */
+export function getItemsOfType(type: LearningItem['type']): readonly LearningItem[] {
+  return ITEMS_OF_TYPE[type]();
+}
+
+/** The item after this one in its own list (letters, numbers or shapes); undefined after the last. */
 export function getNextItem(item: LearningItem): LearningItem | undefined {
-  const list: readonly LearningItem[] = item.type === 'letter' ? getLetters() : getNumbers();
+  const list = getItemsOfType(item.type);
   const index = list.findIndex((i) => i.id === item.id);
   return index < 0 ? undefined : list[index + 1];
 }
@@ -62,9 +94,16 @@ export function getPrompt(key: string): AudioClip | undefined {
   return (gamesJson as unknown as GamesContent).prompts[key];
 }
 
-/** The "choose an answer" games, in content order. */
+/**
+ * Games with a screen. An allow-list: a newer content package may bring types the app cannot
+ * play yet, and each would be a broken card in the games hub.
+ */
+const CHOICE_GAME_TYPES: readonly string[] = ['listen_choose', 'count_choose'] satisfies ChoiceGame['type'][];
+
+/** The "choose an answer" games, in content order. Shapes wait for their own cards and screens. */
 export function getChoiceGames(): ChoiceGame[] {
-  return (gamesJson as unknown as GamesContent).games.filter((g): g is ChoiceGame => g.type !== 'trace');
+  return (gamesJson as unknown as GamesContent).games.filter((g): g is ChoiceGame =>
+    CHOICE_GAME_TYPES.includes(g.type) && (g as ChoiceGame).itemType !== 'shape');
 }
 
 export function getGame(id: string): ChoiceGame | undefined {
@@ -75,7 +114,7 @@ export function getRewards(): RewardsContent {
   return rewardsJson as unknown as RewardsContent;
 }
 
-/** All 35 stickers, sorted by `order`. */
+/** All 48 stickers, sorted by `order`. */
 export function getStickers(): readonly StickerDef[] {
   stickers ??= [...getRewards().stickers].sort((a, b) => a.order - b.order);
   return stickers;

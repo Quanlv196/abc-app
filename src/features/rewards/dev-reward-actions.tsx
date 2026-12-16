@@ -4,7 +4,7 @@
  */
 import { StyleSheet, View } from 'react-native';
 
-import { getLetters, getNumbers } from '@/content/content-loader';
+import { getLetters, getNumbers, getShapes } from '@/content/content-loader';
 import { AppButton } from '@/design-system/components/app-button';
 import { spacing } from '@/design-system/tokens';
 import { newSessionId } from '@/features/progress/apply-session-once';
@@ -25,6 +25,7 @@ const ACTIONS: Record<string, () => void> = {
   '+10 sao': () => ([3, 3, 3, 1] as const).forEach((stars) => game(stars)),
   'Xong tất cả số': () => learnAll(getNumbers()),
   'Xong tất cả chữ': () => learnAll(getLetters()),
+  'Xong tất cả hình': () => learnAll(getShapes()),
   '5 ngày liền': () => [4, 3, 2, 1, 0].forEach((daysAgo) => game(1, daysAgo)),
 };
 

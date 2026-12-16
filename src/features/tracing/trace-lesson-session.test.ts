@@ -1,4 +1,4 @@
-import { getLetter, getNumber } from '@/content/content-loader';
+import { getLetter, getNumber, getShape } from '@/content/content-loader';
 import type { TraceStroke } from '@/content/content-types';
 
 import { createTraceLessonSession, traceRoundsFor, type TraceLessonSession } from './trace-lesson-session';
@@ -18,10 +18,11 @@ const traceGlyph = (s: TraceLessonSession) => s.view().strokes.forEach((st) => t
 const failOnce = (s: TraceLessonSession) => traceStroke(s, s.view().strokes[s.view().strokeIndex]!, 0.5);
 
 describe('trace lesson session', () => {
-  it('letters go lower → upper, numbers repeat the same glyph', () => {
+  it('letters go lower → upper, numbers repeat the same glyph, shapes are traced once', () => {
     expect(traceRoundsFor(getLetter('letter-aw')!).map((r) => r.label)).toEqual(['ă', 'Ă']);
     const rounds = traceRoundsFor(getNumber('number-10')!);
     expect(rounds.map((r) => r.label)).toEqual(['10', '10']);
+    expect(traceRoundsFor(getShape('shape-trai-tim')!)).toEqual([{ label: 'trái tim', strokes: getShape('shape-trai-tim')!.trace.strokes }]);
   });
 
   it('runs both rounds and adds up fails', () => {

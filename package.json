@@ -72,7 +72,7 @@
     "deploy:preview": "npm run build:web && wrangler pages deploy dist --project-name be-vui-hoc-ajbu5m --branch preview",
     "deploy:prod": "npm audit --omit=dev && npm run build:web:prod && wrangler pages deploy dist --project-name be-vui-hoc-ajbu5m --branch main",
     "test": "jest",
-    "content:import": "node scripts/import-content-package.mjs data-source/abc-app-data-v1.3.0.zip",
+    "content:import": "node scripts/import-content-package.mjs data-source/abc-app-data-1612.zip",
     "content:registry": "node scripts/generate-asset-registry.mjs"
   },
   "private": true,

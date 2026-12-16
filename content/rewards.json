@@ -1,5 +1,5 @@
 {
- "version": "1.2.0",
+ "version": "1.4.0",
  "stars": {
   "perLesson": 3,
   "rule": [
@@ -46,6 +46,11 @@
    "id": "do-an",
    "name": "Đồ ăn",
    "color": "orange"
+  },
+  {
+   "id": "hinh-khoi",
+   "name": "Bạn hình khối",
+   "color": "green"
   },
   {
    "id": "cot-moc",
@@ -715,6 +720,253 @@
     "count": 100,
     "description": "Có 100 ngôi sao",
     "celebrateVoice": "milestone.tram-sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-tron",
+   "order": 36,
+   "name": "Bạn hình tròn",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-tron.png",
+   "lockedImage": "assets/stickers/hinh-tron-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-tron.mp3",
+    "text": "Bạn hình tròn",
+    "duration": 1.36
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-tron",
+    "minStars": 2,
+    "description": "Học xong bài hình tròn với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-vuong",
+   "order": 37,
+   "name": "Bạn hình vuông",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-vuong.png",
+   "lockedImage": "assets/stickers/hinh-vuong-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-vuong.mp3",
+    "text": "Bạn hình vuông",
+    "duration": 1.33
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-vuong",
+    "minStars": 2,
+    "description": "Học xong bài hình vuông với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-tam-giac",
+   "order": 38,
+   "name": "Bạn hình tam giác",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-tam-giac.png",
+   "lockedImage": "assets/stickers/hinh-tam-giac-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-tam-giac.mp3",
+    "text": "Bạn hình tam giác",
+    "duration": 1.44
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-tam-giac",
+    "minStars": 2,
+    "description": "Học xong bài hình tam giác với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-chu-nhat",
+   "order": 39,
+   "name": "Bạn hình chữ nhật",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-chu-nhat.png",
+   "lockedImage": "assets/stickers/hinh-chu-nhat-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-chu-nhat.mp3",
+    "text": "Bạn hình chữ nhật",
+    "duration": 1.41
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-chu-nhat",
+    "minStars": 2,
+    "description": "Học xong bài hình chữ nhật với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-elip",
+   "order": 40,
+   "name": "Bạn hình elip",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-elip.png",
+   "lockedImage": "assets/stickers/hinh-elip-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-elip.mp3",
+    "text": "Bạn hình elip",
+    "duration": 1.25
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-elip",
+    "minStars": 2,
+    "description": "Học xong bài hình elip với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-thoi",
+   "order": 41,
+   "name": "Bạn hình thoi",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-thoi.png",
+   "lockedImage": "assets/stickers/hinh-thoi-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-thoi.mp3",
+    "text": "Bạn hình thoi",
+    "duration": 1.23
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-thoi",
+    "minStars": 2,
+    "description": "Học xong bài hình thoi với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-ngoi-sao",
+   "order": 42,
+   "name": "Bạn hình ngôi sao",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-ngoi-sao.png",
+   "lockedImage": "assets/stickers/hinh-ngoi-sao-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-ngoi-sao.mp3",
+    "text": "Bạn hình ngôi sao",
+    "duration": 1.52
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-ngoi-sao",
+    "minStars": 2,
+    "description": "Học xong bài hình ngôi sao với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-trai-tim",
+   "order": 43,
+   "name": "Bạn hình trái tim",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-trai-tim.png",
+   "lockedImage": "assets/stickers/hinh-trai-tim-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-trai-tim.mp3",
+    "text": "Bạn hình trái tim",
+    "duration": 1.49
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-trai-tim",
+    "minStars": 2,
+    "description": "Học xong bài hình trái tim với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-ngu-giac",
+   "order": 44,
+   "name": "Bạn hình ngũ giác",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-ngu-giac.png",
+   "lockedImage": "assets/stickers/hinh-ngu-giac-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-ngu-giac.mp3",
+    "text": "Bạn hình ngũ giác",
+    "duration": 1.38
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-ngu-giac",
+    "minStars": 2,
+    "description": "Học xong bài hình ngũ giác với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-luc-giac",
+   "order": 45,
+   "name": "Bạn hình lục giác",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-luc-giac.png",
+   "lockedImage": "assets/stickers/hinh-luc-giac-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-luc-giac.mp3",
+    "text": "Bạn hình lục giác",
+    "duration": 1.41
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-luc-giac",
+    "minStars": 2,
+    "description": "Học xong bài hình lục giác với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-thang",
+   "order": 46,
+   "name": "Bạn hình thang",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-thang.png",
+   "lockedImage": "assets/stickers/hinh-thang-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-thang.mp3",
+    "text": "Bạn hình thang",
+    "duration": 1.28
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-thang",
+    "minStars": 2,
+    "description": "Học xong bài hình thang với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hinh-ban-nguyet",
+   "order": 47,
+   "name": "Bạn hình bán nguyệt",
+   "category": "hinh-khoi",
+   "image": "assets/stickers/hinh-ban-nguyet.png",
+   "lockedImage": "assets/stickers/hinh-ban-nguyet-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hinh-ban-nguyet.mp3",
+    "text": "Bạn hình bán nguyệt",
+    "duration": 1.44
+   },
+   "unlock": {
+    "type": "lesson_completed",
+    "lessonId": "shape-ban-nguyet",
+    "minStars": 2,
+    "description": "Học xong bài hình bán nguyệt với ít nhất 2 sao"
+   }
+  },
+  {
+   "id": "sticker-hop-hinh",
+   "order": 48,
+   "name": "Hộp hình khối",
+   "category": "cot-moc",
+   "image": "assets/stickers/hop-hinh.png",
+   "lockedImage": "assets/stickers/hop-hinh-locked.png",
+   "nameAudio": {
+    "file": "assets/audio/stickers/hop-hinh.mp3",
+    "text": "Hộp hình khối",
+    "duration": 1.28
+   },
+   "unlock": {
+    "type": "all_shapes_completed",
+    "minStars": 1,
+    "description": "Học xong cả 12 hình",
+    "celebrateVoice": "prompts.shapes-done"
    }
   }
  ],

@@ -3,7 +3,7 @@
  */
 import { router } from 'expo-router';
 
-import { getChoiceGames, getNumber } from '@/content/content-loader';
+import { getChoiceGames, getNumber, getShape } from '@/content/content-loader';
 import type { ChoiceGame } from '@/content/content-types';
 import { ContentImage } from '@/design-system/components/content-image';
 import { ScreenContainer } from '@/design-system/components/screen-container';
@@ -18,6 +18,10 @@ function lookOf(game: ChoiceGame) {
   if (game.type === 'count_choose') {
     const apple = getNumber('number-3')?.countObject?.image.png;
     return { subtitle: 'Đếm xem có bao nhiêu', accent: colors.green, art: apple ? <ContentImage path={apple} size={88} /> : null };
+  }
+  if (game.itemType === 'shape') {
+    const circle = getShape('shape-tron')?.image.png;
+    return { subtitle: 'Nghe rồi tìm hình đúng', accent: colors.pink, art: circle ? <ContentImage path={circle} size={88} /> : null };
   }
   const isLetter = game.itemType === 'letter';
   const accent = isLetter ? colors.orange : colors.blue;

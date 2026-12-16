@@ -10,6 +10,7 @@ import gamesJson from '../../content/games.json';
 import lettersJson from '../../content/letters.json';
 import numbersJson from '../../content/numbers.json';
 import rewardsJson from '../../content/rewards.json';
+import shapesJson from '../../content/shapes.json';
 
 import { assetRegistry } from './asset-registry.generated';
 
@@ -28,27 +29,38 @@ function collectAssetPaths(value: unknown, out: Set<string>): Set<string> {
 
 const letterIds = new Set(lettersJson.map((l) => l.id));
 const numberIds = new Set(numbersJson.map((n) => n.id));
+const shapeIds = new Set(shapesJson.shapes.map((s) => s.id));
 
 describe('content integrity', () => {
-  it('has the expected counts (29 letters, 11 numbers, 35 stickers, 137 strokes)', () => {
+  it('has the expected counts (29 letters, 11 numbers, 48 stickers, 137 strokes)', () => {
     expect(lettersJson).toHaveLength(29);
     expect(numbersJson).toHaveLength(11);
-    expect(rewardsJson.stickers).toHaveLength(35);
+    expect(rewardsJson.stickers).toHaveLength(48);
     const strokes =
       lettersJson.reduce((sum, l) => sum + l.trace.lower.strokes.length + l.trace.upper.strokes.length, 0) +
       numbersJson.reduce((sum, n) => sum + n.trace.strokes.length, 0);
     expect(strokes).toBe(137);
   });
 
+  it('has the expected shapes (12 shapes, 13 strokes, 19 examples, 7 puzzles)', () => {
+    const { shapes, puzzles } = shapesJson;
+    expect(shapes).toHaveLength(12);
+    expect(shapes.reduce((sum, s) => sum + s.trace.strokes.length, 0)).toBe(13);
+    expect(shapes.reduce((sum, s) => sum + s.examples.length, 0)).toBe(19);
+    expect(puzzles).toHaveLength(7);
+    puzzles.forEach((p) => p.pieces.forEach((piece) => expect(shapeIds).toContain(piece.shape)));
+  });
+
   it('confusableWith points at existing items', () => {
     lettersJson.forEach((l) => l.confusableWith.forEach((id) => expect(letterIds).toContain(id)));
     numbersJson.forEach((n) => n.confusableWith.forEach((id) => expect(numberIds).toContain(id)));
+    shapesJson.shapes.forEach((s) => s.confusableWith.forEach((id) => expect(shapeIds).toContain(id)));
   });
 
   it('sticker unlock.lessonId points at an existing lesson', () => {
     rewardsJson.stickers.forEach((s) => {
       const lessonId = (s.unlock as { lessonId?: string }).lessonId;
-      if (lessonId) expect(letterIds.has(lessonId) || numberIds.has(lessonId)).toBe(true);
+      if (lessonId) expect([letterIds, numberIds, shapeIds].some((ids) => ids.has(lessonId))).toBe(true);
     });
   });
 
@@ -59,7 +71,7 @@ describe('content integrity', () => {
 
   it('every referenced PNG/MP3 is in the registry and exists on disk', () => {
     const referenced = new Set<string>();
-    [lettersJson, numbersJson, gamesJson, feedbackJson, rewardsJson].forEach((j) => collectAssetPaths(j, referenced));
+    [lettersJson, numbersJson, gamesJson, feedbackJson, rewardsJson, shapesJson].forEach((j) => collectAssetPaths(j, referenced));
     expect(referenced.size).toBeGreaterThan(0);
     referenced.forEach((p) => {
       expect(assetRegistry[p]).toBeDefined();

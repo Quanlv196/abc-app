@@ -1,6 +1,6 @@
 /**
- * Screen 06 — Tô chữ / Tô số (Figma `7:155`): trace the glyph twice (letter: lower →
- * upper, number: ×2), then the lesson-complete screen (09).
+ * Screen 06 — Tô chữ / Tô số / Tô hình (Figma `7:155`): trace the glyph twice (letter: lower
+ * → upper, number: ×2, shape: once), then the lesson-complete screen (09).
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -54,8 +54,15 @@ export default function TraceScreen() {
   return <TraceLesson key={item.id} item={item} difficulty={profile.traceDifficulty} />;
 }
 
+const KIND: Record<LearningItem['type'], string> = { letter: 'chữ', number: 'số', shape: 'hình' };
+
+/** tracing.json has no shape prompt: theirs is a whole sentence of its own. */
+function promptFor(item: LearningItem): string[] {
+  return [item.type === 'shape' ? 'prompts.trace-shape' : getTracing().prompts[item.type], 'item.audio'];
+}
+
 function TraceLesson({ item, difficulty }: { item: LearningItem; difficulty: ProfileProgress['traceDifficulty'] }) {
-  const prompt = [getTracing().prompts[item.type], 'item.audio'];
+  const prompt = promptFor(item);
   const speakPrompt = () => void speakRefs(prompt, { item });
   useScreenAudio(() => {
     preloadRefs([...prompt, 'sfx.star', 'sfx.trace-done', 'sfx.wrong-soft'], { item });
@@ -67,7 +74,7 @@ function TraceLesson({ item, difficulty }: { item: LearningItem; difficulty: Pro
     difficulty,
     onComplete: (stars) => router.replace({ pathname: '/lesson-complete', params: { id: item.id, stars } }),
   });
-  const kind = item.type === 'letter' ? 'chữ' : 'số';
+  const kind = KIND[item.type];
 
   return (
     <ScreenContainer

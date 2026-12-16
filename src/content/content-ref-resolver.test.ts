@@ -1,5 +1,5 @@
 import { assetRegistry } from './asset-registry.generated';
-import { getChoiceGames, getFeedback, getLetter, getNumber, getStickers, getTracing } from './content-loader';
+import { getChoiceGames, getFeedback, getLetter, getNumber, getShapes, getStickers, getTracing } from './content-loader';
 import { resolveAudioRef, resolveAudioRefs } from './content-ref-resolver';
 
 const P1_PROMPTS = ['welcome', 'who-is-learning', 'home-question', 'letter-is', 'number-is', 'tap-speaker', 'count-together'];
@@ -24,6 +24,16 @@ describe('content ref resolver (screens 01–09)', () => {
     expect(resolveAudioRef('item.example.audio', { item: three })).toBeUndefined();
   });
 
+  it('resolves every voice of every shape, also as item.audio', () => {
+    for (const item of getShapes()) {
+      const clips = resolveAudioRefs(['item.audio', 'item.nameAudio', 'item.description.audio'], { item });
+      expect(clips).toEqual([item.nameAudio, item.nameAudio, item.description.audio]);
+      clips.forEach((clip) => expect(assetRegistry[clip.file]).toBeDefined());
+    }
+    expect(resolveAudioRef('item.nameAudio', { item: getLetter('letter-a')! })).toBeUndefined();
+    expect(resolveAudioRef('item.example.audio', { item: getShapes()[0]! })).toBeUndefined();
+  });
+
   it('every game prompt, feedback set and feedback sound exists (screen 08)', () => {
     const { sets, sfx } = getFeedback();
     for (const game of getChoiceGames()) {
@@ -41,7 +51,7 @@ describe('content ref resolver (screens 01–09)', () => {
 
   it('resolves the tracing prompts and sfx (screen 06)', () => {
     const { prompts, feedback } = getTracing();
-    [prompts.letter, prompts.number, feedback.strokeDone, feedback.offPath].forEach((ref) => {
+    [prompts.letter, prompts.number, 'prompts.trace-shape', feedback.strokeDone, feedback.offPath].forEach((ref) => {
       expect(assetRegistry[resolveAudioRef(ref)!.file]).toBeDefined();
     });
   });
@@ -68,6 +78,9 @@ describe('content ref resolver (screens 01–09)', () => {
       clips.forEach((clip) => expect(assetRegistry[clip.file]).toBeDefined());
     }
     expect(resolveAudioRef('sticker.nameAudio')).toBeUndefined(); // no current sticker
+    // The only milestone voice that is a prompt, not a feedback voice.
+    const shapesBox = getStickers().find((s) => s.id === 'sticker-hop-hinh')!;
+    expect(resolveAudioRef(shapesBox.unlock.celebrateVoice!)?.file).toBe('assets/audio/prompts/shapes-done.mp3');
   });
 
   it('returns undefined for unknown refs and drops them from sequences', () => {
