@@ -1,10 +1,10 @@
 /**
- * Top half of screen 11 for one child: letters and numbers learned, minutes per day of this
+ * Top half of screen 11 for one child: letters, numbers and shapes learned, minutes per day of this
  * week, pairs mixed up most. Only what the Figma shows.
  */
 import { StyleSheet, View } from 'react-native';
 
-import { getLearningItem, getLetters, getNumbers } from '@/content/content-loader';
+import { getLearningItem, getLetters, getNumbers, getShapes } from '@/content/content-loader';
 import { colors, radius, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
 import { itemLabel } from '@/features/learning-item/item-labels';
@@ -41,9 +41,10 @@ export function ProgressOverview({ profile }: { profile: ProfileProgress }) {
       <View style={styles.stats}>
         <StatCard label="Chữ cái" done={learned(getLetters())} total={getLetters().length} color={colors.orange} />
         <StatCard label="Số" done={learned(getNumbers())} total={getNumbers().length} color={colors.blue} />
+        <StatCard label="Hình dạng" done={learned(getShapes())} total={getShapes().length} color={colors.yellow} />
       </View>
       <WeekUsageCard />
-      <ReportCard title="Chữ và số bé hay nhầm">
+      <ReportCard title="Bé hay nhầm">
         {pairs.length === 0 ? (
           <AppText variant="parentBody" color={colors.textMuted}>
             Chưa có cặp nào bé nhầm nhiều lần.

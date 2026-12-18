@@ -8,9 +8,12 @@
  *    and its end may lead away ("R") or rest right beside a short hook ("ơ", "Ư").
  *  - Moves are walked in small steps from the previous finger position. `maxSkip` is a
  *    limit per step, so without this a quick stroke (few touch events) was rejected.
+ *  - `resumeOnLift` (shapes, whose outline is one long stroke): lifting, failing or an
+ *    interruption pause the stroke instead of wiping it; it goes on from `resumePoint()`.
  */
 import type { Point, TraceStroke } from '@/content/content-types';
 
+import { distance, nearestPointAhead } from './trace-stroke-geometry';
 import type { TraceEvent, TraceInput, TraceRules } from './trace-types';
 
 /** Progress below this is "barely started": lifting the finger there is not a fail. */
@@ -34,9 +37,9 @@ export interface TraceEvaluatorState {
 
 export interface TraceEvaluator extends TraceInput {
   readonly state: TraceEvaluatorState;
+  /** Where the current stroke (re)starts: its start, or where a paused one stopped. */
+  resumePoint(): Point | undefined;
 }
-
-const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 export function createTraceEvaluator(strokes: readonly TraceStroke[], rules: TraceRules): TraceEvaluator {
   let index = 0;
@@ -47,25 +50,48 @@ export function createTraceEvaluator(strokes: readonly TraceStroke[], rules: Tra
   let offSince: number | null = null;
   let finger: Point = [0, 0]; // last known position, valid while a stroke is active
   let landedAt: Point = [0, 0];
+  let anchor: Point = [0, 0]; // resume point when the stroke was picked up
+  let pickedUpAt = 0; // progress when the stroke was picked up
   let travelled = false; // moved away from `landedAt` since touching down
 
-  function resetStroke(): void {
-    progress = 0;
+  /** Not tracing any more, progress kept. */
+  function pause(): void {
     active = false;
     autoStarted = false;
     travelled = false;
     offSince = null;
   }
 
+  function resetStroke(): void {
+    progress = 0;
+    pause();
+  }
+
+  /** End the current attempt: wipe it, or keep it to go on later (`resumeOnLift`). */
+  function stop(): void {
+    if (rules.resumeOnLift) pause();
+    else resetStroke();
+  }
+
+  function resumePoint(): Point | undefined {
+    const stroke = strokes[index];
+    const points = stroke?.points;
+    if (!stroke || !points || progress === 0) return stroke?.start;
+    // progress is always index/last: round only absorbs the float error.
+    return points[Math.round(progress * (points.length - 1))] ?? stroke.start;
+  }
+
   function begin(stroke: TraceStroke, auto: boolean): TraceEvent {
-    resetStroke();
+    if (rules.resumeOnLift && !auto) pause();
+    else resetStroke();
     active = true;
     autoStarted = auto;
+    pickedUpAt = progress;
     return { type: 'strokeStart', order: stroke.order };
   }
 
   function fail(stroke: TraceStroke): TraceEvent[] {
-    resetStroke();
+    stop();
     fails++;
     return [{ type: 'strokeFailed', order: stroke.order, fails }];
   }
@@ -85,7 +111,7 @@ export function createTraceEvaluator(strokes: readonly TraceStroke[], rules: Tra
     const tooLong = t - offSince >= rules.failAfterOffPathMs;
     if (autoStarted) {
       if (!tooLong) return [];
-      resetStroke();
+      stop();
       return [{ type: 'strokeReset', order: stroke.order }];
     }
     return tooLong ? fail(stroke) : [{ type: 'offPath', order: stroke.order }];
@@ -100,22 +126,10 @@ export function createTraceEvaluator(strokes: readonly TraceStroke[], rules: Tra
     const stroke = strokes[index];
     const points = stroke?.points;
     if (!active || !stroke || !points) return [];
-    // Nearest point ahead of the current progress, at most `maxSkip` further.
-    const last = points.length - 1;
-    const from = Math.floor(progress * last);
-    const to = Math.min(last, Math.ceil((progress + rules.maxSkip) * last));
-    let best = from;
-    let bestDistance = Infinity;
-    for (let k = from; k <= to; k++) {
-      const d = distance(p, points[k]!);
-      if (d < bestDistance) {
-        bestDistance = d;
-        best = k;
-      }
-    }
-    if (bestDistance > rules.tolerance) return t === null ? [] : offPath(stroke, t);
+    const nearest = nearestPointAhead(points, progress, rules.maxSkip, p);
+    if (nearest.distance > rules.tolerance) return t === null ? [] : offPath(stroke, t);
     offSince = null;
-    progress = Math.max(progress, best / last);
+    progress = Math.max(progress, nearest.progress);
     if (progress >= rules.completeAt) return finishStroke(stroke, p);
     return [{ type: 'progress', order: stroke.order, progress }];
   }
@@ -126,12 +140,13 @@ export function createTraceEvaluator(strokes: readonly TraceStroke[], rules: Tra
     },
 
     isTracing: () => active,
+    resumePoint,
 
     canTakeOver(p) {
       const stroke = strokes[index];
       if (!active || !stroke) return true;
       // An auto-started stroke belongs to a finger that just traced: never a palm.
-      return !autoStarted && !travelled && distance(p, stroke.start) <= rules.startRadius;
+      return !autoStarted && !travelled && distance(p, anchor) <= rules.startRadius;
     },
 
     down(p) {
@@ -141,9 +156,12 @@ export function createTraceEvaluator(strokes: readonly TraceStroke[], rules: Tra
         const hit = distance(p, stroke.center ?? stroke.start) <= rules.dotRadius;
         return hit ? finishStroke(stroke, p) : [{ type: 'hintStart', order: stroke.order }];
       }
-      if (distance(p, stroke.start) > rules.startRadius) return [{ type: 'hintStart', order: stroke.order }];
+      // A takeover (palm → finger) is checked against where the stroke was picked up.
+      const from = active ? anchor : (resumePoint() ?? stroke.start);
+      if (distance(p, from) > rules.startRadius) return [{ type: 'hintStart', order: stroke.order }];
       finger = p;
       landedAt = p;
+      anchor = from;
       return [begin(stroke, false)];
     },
 
@@ -169,11 +187,13 @@ export function createTraceEvaluator(strokes: readonly TraceStroke[], rules: Tra
 
     up() {
       const stroke = strokes[index];
-      if (active && stroke && !autoStarted && travelled && progress > STARTED_PROGRESS) return fail(stroke);
-      resetStroke();
+      const midway = active && !autoStarted && travelled && progress > STARTED_PROGRESS;
+      if (stroke && midway && !rules.resumeOnLift) return fail(stroke);
+      if (active && !travelled) progress = pickedUpAt; // a touch that never drew leaves nothing
+      stop();
       return [];
     },
 
-    cancel: resetStroke,
+    cancel: stop,
   };
 }

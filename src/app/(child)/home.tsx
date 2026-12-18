@@ -1,6 +1,6 @@
 /**
  * Screen 03 — Trang chủ (Figma `6:83`): greeting header, mascot question bubble and the
- * 4 entries: Chữ cái (04), Số (numbers map), Trò chơi (hub), Sticker (12, or 13 while a new
+ * 5 entries: Chữ cái (04), Số (numbers map), Hình dạng (14), Trò chơi (hub), Sticker (12, or 13 while a new
  * sticker waits; home opens 13 by itself once per child and app session). Parent button → gate (10).
  */
 import { router } from 'expo-router';
@@ -14,7 +14,7 @@ import { ScreenContainer } from '@/design-system/components/screen-container';
 import { StarCounter } from '@/design-system/components/star-counter';
 import { colors, radius, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
-import { getLetters, getNumbers, getStickers } from '@/content/content-loader';
+import { getLetters, getNumbers, getShapeLevels, getShapes, getStickers } from '@/content/content-loader';
 import { speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { HomeEntryCard } from '@/features/home/home-entry-card';
@@ -23,6 +23,7 @@ import {
   LETTERS_MAP_HREF,
   NEW_STICKER_HREF,
   NUMBERS_MAP_HREF,
+  SHAPES_MAP_HREF,
   STICKER_ALBUM_HREF,
 } from '@/features/navigation/index-route-hrefs';
 import { parentGateHref } from '@/features/parent-gate/parent-gate-next';
@@ -45,6 +46,8 @@ export default function HomeScreen() {
   const numbers = getNumbers();
   const learnedLetters = letters.filter((l) => profile.lessons[l.id]).length;
   const learnedNumbers = numbers.filter((n) => profile.lessons[n.id]).length;
+  const shapes = getShapes();
+  const learnedShapes = shapes.filter((s) => profile.lessons[s.id]).length;
   const stickerCount = getStickers().length;
 
   return (
@@ -82,6 +85,14 @@ export default function HomeScreen() {
         onPress={() => router.push(NUMBERS_MAP_HREF)}
       />
       <HomeEntryCard
+        title="Hình dạng"
+        subtitle={`${learnedShapes} / ${shapes.length} hình`}
+        progress={learnedShapes / Math.max(1, shapes.length)}
+        accent={colors.yellow}
+        art={<ShapesArt />}
+        onPress={() => router.push(SHAPES_MAP_HREF)}
+      />
+      <HomeEntryCard
         title="Trò chơi"
         subtitle="Nghe và chọn, đếm số"
         accent={colors.green}
@@ -98,6 +109,18 @@ export default function HomeScreen() {
         onPress={() => router.push(giftWaiting ? NEW_STICKER_HREF : STICKER_ALBUM_HREF)}
       />
     </ScreenContainer>
+  );
+}
+
+/** The first group of shapes, 2×2. */
+function ShapesArt() {
+  const firstShapes = getShapeLevels()[0]?.shapes.slice(0, 4) ?? [];
+  return (
+    <View style={styles.shapesArt}>
+      {firstShapes.map((s) => (
+        <ContentImage key={s.id} path={s.image.png} size={44} />
+      ))}
+    </View>
   );
 }
 
@@ -121,5 +144,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     boxShadow: solidShadow(4, colors.lineSoft),
   },
+  shapesArt: { width: 96, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   artBlock: { width: 96, height: 96, borderRadius: radius.decoTile, alignItems: 'center', justifyContent: 'center' },
 });

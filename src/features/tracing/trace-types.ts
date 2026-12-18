@@ -22,6 +22,11 @@ export interface TraceRules {
   completeAt: number; // 0–1 of the stroke
   maxSkip: number; // 0–1 of the stroke, per move
   failAfterOffPathMs: number;
+  /**
+   * Shapes: lifting the finger, a fail or an interruption keep what was traced, and the
+   * stroke goes on from where it stopped. Off (letters, numbers) when missing.
+   */
+  resumeOnLift?: boolean;
 }
 
 export type TraceEvent =

@@ -2,7 +2,7 @@
  * Speak a sequence of content refs on the voice channel (latest-wins), e.g.
  * `speakRefs(['prompts.letter-is', 'item.audio'], { item })`.
  */
-import { resolveAudioRefs, type RefContext } from '@/content/content-ref-resolver';
+import { resolveAudioRefs, type RefContext, type ResolvedClip } from '@/content/content-ref-resolver';
 import { diag } from '@/features/diagnostics/diag-log';
 
 import { audioPlayer, type VoiceResult } from './audio-player-service';
@@ -11,7 +11,11 @@ import { audioPlayer, type VoiceResult } from './audio-player-service';
 export const SEQUENCE_GAP_MS = 200;
 
 export function speakRefs(refs: readonly string[], context: RefContext = {}): Promise<VoiceResult> {
-  const clips = resolveAudioRefs(refs, context);
+  return speakClips(resolveAudioRefs(refs, context));
+}
+
+/** Speak clips already at hand, e.g. a shape example's sentence (no ref points at it). */
+export function speakClips(clips: readonly ResolvedClip[]): Promise<VoiceResult> {
   return audioPlayer.playVoice(clips, SEQUENCE_GAP_MS).catch((e: unknown) => {
     diag('speakRefs failed', e);
     return 'failed' as const;

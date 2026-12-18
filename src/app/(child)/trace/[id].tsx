@@ -5,7 +5,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { getLearningItem, getLetters, getNumbers, getTracing } from '@/content/content-loader';
+import { getLearningItem, getLetters, getNumbers, getShapes, getTracing } from '@/content/content-loader';
 import type { LearningItem } from '@/content/content-types';
 import { AppButton } from '@/design-system/components/app-button';
 import { ContentImage, MASCOT } from '@/design-system/components/content-image';
@@ -23,7 +23,7 @@ import { TraceBoard } from '@/features/tracing/trace-board';
 import { useTraceLesson } from '@/features/tracing/use-trace-lesson';
 
 export function generateStaticParams(): { id: string }[] {
-  return [...getLetters(), ...getNumbers()].map((i) => ({ id: i.id }));
+  return [...getLetters(), ...getNumbers(), ...getShapes()].map((i) => ({ id: i.id }));
 }
 
 /** CanvasKit failed to load (e.g. never cached, offline): a way out instead of a blank app. */
@@ -75,6 +75,7 @@ function TraceLesson({ item, difficulty }: { item: LearningItem; difficulty: Pro
     onComplete: (stars) => router.replace({ pathname: '/lesson-complete', params: { id: item.id, stars } }),
   });
   const kind = KIND[item.type];
+  const isShape = item.type === 'shape';
 
   return (
     <ScreenContainer
@@ -86,9 +87,9 @@ function TraceLesson({ item, difficulty }: { item: LearningItem; difficulty: Pro
       }
     >
       <ScreenHeader title={`Tô ${kind} ${view.label}`} />
-      <TraceBoard view={view} input={input} />
+      <TraceBoard view={view} input={input} showGuides={!isShape} />
       <AppText variant="parentBody" color={colors.textMuted} align="center">
-        Kéo ngón tay từ chấm xanh theo nét {kind}
+        {isShape ? 'Kéo ngón tay từ chấm xanh theo viền hình' : `Kéo ngón tay từ chấm xanh theo nét ${kind}`}
       </AppText>
     </ScreenContainer>
   );

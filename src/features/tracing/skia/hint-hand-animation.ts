@@ -1,5 +1,6 @@
 /**
- * Demo hand: loops along the current stroke (or taps in place on a dot) while visible.
+ * Demo hand: loops along the current stroke from `from` (0–1, the part already traced) to its
+ * end, or taps in place on a dot, while visible.
  * Returns the transform of a hand drawn on a 24×24 grid whose fingertip is at HAND_TIP.
  */
 import { useEffect } from 'react';
@@ -17,9 +18,9 @@ const MIN_TRAVEL_MS = 900;
 const MS_PER_UNIT = 22; // calm pace: a 100-unit stroke takes ~2.2s
 const PAUSE_MS = 500;
 
-export function useHintHand(stroke: TraceStroke | undefined, visible: boolean) {
+export function useHintHand(stroke: TraceStroke | undefined, visible: boolean, from = 0) {
   const travel = useSharedValue(0);
-  const length = stroke?.length ?? 0;
+  const length = (stroke?.length ?? 0) * (1 - from);
 
   useEffect(() => {
     travel.set(0);
@@ -35,12 +36,12 @@ export function useHintHand(stroke: TraceStroke | undefined, visible: boolean) {
       ),
     );
     return () => travel.set(0); // replaces the running loop
-  }, [travel, visible, length, stroke]);
+  }, [travel, visible, length, stroke, from]);
 
   const points = stroke?.points ?? (stroke ? [stroke.center ?? stroke.start] : [[0, 0] as [number, number]]);
 
   return useDerivedValue(() => {
-    const at = travel.get() * (points.length - 1);
+    const at = (from + travel.get() * (1 - from)) * (points.length - 1);
     const i = Math.min(Math.floor(at), points.length - 1);
     const a = points[i]!;
     const b = points[Math.min(i + 1, points.length - 1)]!;

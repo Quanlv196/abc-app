@@ -3,7 +3,7 @@
  * number is the same glyph twice, a shape is traced once. Wraps one evaluator per round,
  * adds up fails over the whole lesson and decides when the hand hint shows.
  */
-import type { LearningItem, TraceStroke } from '@/content/content-types';
+import type { LearningItem, Point, TraceStroke } from '@/content/content-types';
 
 import { createTraceEvaluator, type TraceEvaluator } from './trace-evaluator';
 import type { TraceEvent, TraceInput, TraceRules } from './trace-types';
@@ -20,6 +20,10 @@ export interface TraceLessonView {
   strokes: readonly TraceStroke[];
   /** Completed strokes = index of the current stroke. */
   strokeIndex: number;
+  /** 0–1 of the current stroke already traced (> 0 only when a paused stroke resumes). */
+  progress: number;
+  /** Where the finger must go on the current stroke; undefined once the glyph is done. */
+  resumePoint: Point | undefined;
   showHint: boolean;
   roundDone: boolean;
 }
@@ -81,12 +85,14 @@ export function createTraceLessonSession(
     canTakeOver: (p) => evaluator.canTakeOver(p),
 
     view() {
-      const { stroke, active, finished } = evaluator.state;
+      const { stroke, active, finished, progress } = evaluator.state;
       return {
         round,
         label: rounds[round]!.label,
         strokes: rounds[round]!.strokes,
         strokeIndex: stroke,
+        progress,
+        resumePoint: evaluator.resumePoint(),
         showHint: !finished && !active && strokeFails >= hintAfterFails,
         roundDone: finished,
       };

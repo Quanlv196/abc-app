@@ -21,8 +21,7 @@ export function itemHref(item: LearningItem): Href {
     case 'number':
       return { pathname: '/numbers/[id]', params };
     case 'shape':
-      // Cast: not in the typed routes until its screen exists.
-      return { pathname: '/shapes/[id]', params } as unknown as Href;
+      return { pathname: '/shapes/[id]', params };
   }
 }
 

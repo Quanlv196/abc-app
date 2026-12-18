@@ -1,5 +1,6 @@
 /**
- * Green numbered start dot of the current stroke, gently pulsing ("put your finger here").
+ * Green numbered start dot of the current stroke, gently pulsing ("put your finger here"), at
+ * `at`: the stroke's start, or where a paused shape outline goes on.
  * A plain RN view over the canvas (text needs no Skia font); never catches touches.
  */
 import { useEffect } from 'react';
@@ -7,7 +8,7 @@ import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { getTracing } from '@/content/content-loader';
-import type { TraceStroke } from '@/content/content-types';
+import type { Point, TraceStroke } from '@/content/content-types';
 import { colors } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
 
@@ -15,7 +16,7 @@ import { boardGeometry } from './trace-types';
 
 const PULSE = { scale: 1.18, durationMs: 650 };
 
-export function StartDotOverlay({ stroke, size }: { stroke: TraceStroke; size: number }) {
+export function StartDotOverlay({ stroke, at, size }: { stroke: TraceStroke; at: Point; size: number }) {
   const pulse = useSharedValue(1);
   useEffect(() => {
     pulse.set(withRepeat(withTiming(PULSE.scale, { duration: PULSE.durationMs }), -1, true));
@@ -25,7 +26,7 @@ export function StartDotOverlay({ stroke, size }: { stroke: TraceStroke; size: n
   const { scale, offset } = boardGeometry(size);
   const { color, radius } = getTracing().style.startDot;
   const r = radius * scale;
-  const [x, y] = stroke.center ?? stroke.start;
+  const [x, y] = at;
   const position = { left: offset + x * scale - r, top: offset + y * scale - r, width: r * 2, height: r * 2, borderRadius: r };
 
   return (

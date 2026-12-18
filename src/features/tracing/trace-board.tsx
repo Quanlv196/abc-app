@@ -20,18 +20,35 @@ function boardSize(windowWidth: number, windowHeight: number): number {
   return Math.floor(Math.min(column - CARD_PADDING * 2, windowHeight * MAX_HEIGHT_RATIO));
 }
 
-export function TraceBoard({ view, input }: { view: TraceLessonView; input: TraceInput }) {
+export interface TraceBoardProps {
+  view: TraceLessonView;
+  input: TraceInput;
+  /** Writing lines behind letters and numbers; none behind a shape. */
+  showGuides: boolean;
+}
+
+export function TraceBoard({ view, input, showGuides }: TraceBoardProps) {
   const { width, height } = useWindowDimensions();
   const [locked, setLocked] = useState(() => ({ round: view.round, size: boardSize(width, height) }));
   if (locked.round !== view.round) setLocked({ round: view.round, size: boardSize(width, height) });
 
-  const { strokes, strokeIndex, showHint } = view;
+  const { strokes, strokeIndex, progress, resumePoint, showHint } = view;
   const current = strokes[strokeIndex];
+  // A dot is tapped on its centre; a stroke starts (or goes on) at the evaluator's point.
+  const dotAt = current?.kind === 'dot' ? (current.center ?? current.start) : resumePoint;
   return (
     <View style={styles.card}>
       <View style={{ width: locked.size, height: locked.size }}>
-        <TracingCanvasHost size={locked.size} strokes={strokes} strokeIndex={strokeIndex} showHint={showHint} input={input} />
-        {current ? <StartDotOverlay stroke={current} size={locked.size} /> : null}
+        <TracingCanvasHost
+          size={locked.size}
+          strokes={strokes}
+          strokeIndex={strokeIndex}
+          progress={progress}
+          showGuides={showGuides}
+          showHint={showHint}
+          input={input}
+        />
+        {current && dotAt ? <StartDotOverlay stroke={current} at={dotAt} size={locked.size} /> : null}
       </View>
     </View>
   );

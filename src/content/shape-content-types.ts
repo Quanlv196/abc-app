@@ -37,6 +37,13 @@ export interface ShapeItem {
   trace: GlyphTrace;
 }
 
+/** A group of the shapes map (`shapes.json` levels): name and its shapes in order. */
+export interface ShapeLevelGroup {
+  level: ShapeLevel;
+  name: string; // "Hình cơ bản"
+  shapes: readonly ShapeItem[];
+}
+
 /** One shape stretched to `width`×`height` at (`x`, `y`) in the 100×100 picture. */
 export interface PuzzlePiece {
   order: number;

@@ -1,6 +1,6 @@
 import gamesJson from '../../content/games.json';
 
-import { getChoiceGames, getGame, getLearningItem, getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt, getShapes } from './content-loader';
+import { getChoiceGames, getGame, getLearningItem, getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt, getShapeLevels, getShapes } from './content-loader';
 import { validateLetters, validateNumbers } from './content-validator';
 
 describe('content loader', () => {
@@ -107,5 +107,17 @@ describe('getNextItem', () => {
   it('has no next item after the last letter or the last number', () => {
     expect(getNextItem(getLetters().at(-1)!)).toBeUndefined();
     expect(getNextItem(getNumbers().at(-1)!)).toBeUndefined();
+  });
+});
+
+describe('getShapeLevels', () => {
+  it('groups the 12 shapes into the 3 named levels of shapes.json, in order', () => {
+    const levels = getShapeLevels();
+    expect(levels.map((l) => [l.level, l.name, l.shapes.length])).toEqual([
+      [1, 'Hình cơ bản', 4],
+      [2, 'Hình vui', 4],
+      [3, 'Hình nâng cao', 4],
+    ]);
+    expect(levels.flatMap((l) => l.shapes)).toEqual(getShapes());
   });
 });

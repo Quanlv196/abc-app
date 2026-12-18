@@ -22,13 +22,14 @@ import type {
 } from './content-types';
 import { validateLetters, validateNumbers } from './content-validator';
 import type { RewardsContent, StickerDef } from './rewards-content-types';
-import type { Puzzle, ShapeItem } from './shape-content-types';
+import type { Puzzle, ShapeItem, ShapeLevel, ShapeLevelGroup } from './shape-content-types';
 import { validatePuzzles, validateShapes } from './shape-content-validator';
 
 let letters: LetterItem[] | undefined;
 let numbers: NumberItem[] | undefined;
 let shapes: ShapeItem[] | undefined;
 let puzzles: Puzzle[] | undefined;
+let shapeLevels: ShapeLevelGroup[] | undefined;
 let stickers: StickerDef[] | undefined;
 
 /** All 29 letters, sorted by `order`. */
@@ -47,6 +48,21 @@ export function getNumbers(): readonly NumberItem[] {
 export function getShapes(): readonly ShapeItem[] {
   shapes ??= validateShapes(shapesJson.shapes as unknown);
   return shapes;
+}
+
+const SHAPE_LEVELS: readonly ShapeLevel[] = [1, 2, 3];
+
+/**
+ * The shapes grouped by `level` for the shapes map, levels in order, empty ones left out.
+ * Only `levels[].name` is read from the JSON (nothing is locked).
+ */
+export function getShapeLevels(): readonly ShapeLevelGroup[] {
+  shapeLevels ??= SHAPE_LEVELS.map((level) => ({
+    level,
+    name: shapesJson.levels.find((l) => l.level === level)?.name ?? `Nhóm ${level}`,
+    shapes: getShapes().filter((s) => s.level === level),
+  })).filter((group) => group.shapes.length > 0);
+  return shapeLevels;
 }
 
 /** The 7 pictures to build from shapes, in content order. */
