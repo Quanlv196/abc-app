@@ -2,10 +2,11 @@
 
 ## Context Links
 - [plan.md](./plan.md) · [brainstorm mục 3.5](../reports/brainstorm-261216-1119-shapes-learning-feature.md) · Mockup trong zip: `figma/mockups/16-tim-do-vat.png`
+- Reports: [code-reviewer](../../plans/reports/code-reviewer-261218-shapes-phase-03.md) · [tester](../../plans/reports/tester-261218-shapes-phase-03.md)
 - Code: `src/features/games/`, `src/app/(child)/games/`
 
 ## Overview
-- Priority: P2 · Status: **Pending** · Blocked by: P2
+- Priority: P2 · Status: **Code xong trên máy (2026-12-18), chờ QA iPad** (chưa commit, chưa deploy) · Blocked by: P2 (chờ QA iPad)
 - Hai trò dùng lại reducer, hook phiên và khung màn 08.
 
 ## Key Insights
@@ -38,7 +39,7 @@ const ALSO_LOOKS_LIKE = { 'ngoi-nha': ['shape-tam-giac', 'shape-vuong', 'shape-c
 
 ## Related Code Files
 Create
-- `src/features/games/find-object-rounds.ts` (+ test), `src/app/(child)/games/find-object.tsx`
+- `src/features/games/find-object-rounds.ts` (+ test), `src/features/games/pick-round-targets.ts`, `src/app/(child)/games/find-object.tsx`
 
 Modify
 - `src/content/content-types.ts` (`FindObjectGame`), `content-loader.ts` (gỡ điều kiện loại `shape`, nhận `find_object`)
@@ -58,18 +59,31 @@ Modify
 7. Smoke: chơi hết 2 trò, tap dồn, xuống nền rồi quay lại, offline.
 
 ## Todo List
-- [ ] Generator + test công bằng
-- [ ] Thẻ đáp án dạng ảnh
-- [ ] Đọc câu đồ vật khi đúng
-- [ ] Màn + hub + lối tắt
-- [ ] Smoke
+- [x] Generator + test công bằng (`ALSO_LOOKS_LIKE` thêm `cai-xo` → elip sau review; `pickTargets` tách `pick-round-targets.ts`)
+- [x] Thẻ đáp án dạng ảnh (caption ≤4 dòng; chữ/số giữ cao 124)
+- [x] Đọc câu đồ vật khi đúng (`playFeedbackWithVoice`, preload câu)
+- [x] Màn + hub + lối tắt (`/games/find-object`, hub 5 thẻ, `/shapes` khối + nút "Chơi nào")
+- [x] Smoke (Chrome headless qua CDP, chưa iPad)
 
 ## Success Criteria
-- Test 500 seed pass. Chọn sai ghi `confusions` dạng `shape-x|shape-y` và còn sau reload.
-- 3 trò cũ không đổi hành vi.
+- [x] Test 500 seed × 4 tập đã học pass; cùng seed cùng kết quả.
+- [x] Chọn sai ghi `confusions` `shape-x|shape-y`, còn sau reload (smoke).
+- [x] 3 trò cũ không đổi hành vi (test + smoke).
+- [ ] QA iPad: thẻ ảnh, caption, 2 nút "Chơi nào" trên thiết bị thật.
+
+## Kết quả kiểm (2026-12-18)
+- Jest 47 suite / 766 test pass; `tsc` 0 lỗi; lint 0 error / 14 warning; `build:web` pass.
+- Precache 573 URL / 22,1 MB (≤ 23 MB).
+- Review 8,5/10, Sonar PASS, 0 Critical/High.
+- Smoke: chơi hết 2 trò → màn 09; tap dồn không nhảy câu; nền → quay lại OK; offline sau SW cài OK; `gameId` sai loại → hub; 0 lỗi console; 360×740 PASS; 320×640 caption 3 dòng bị cắt → đổi 4 dòng, chưa đo lại ở 320.
 
 ## Risk Assessment
-- Tên dài ("quả bóng bầu dục") tràn thẻ rộng 140: cho 2 dòng, kiểm trên iPad.
+- Tên dài ("quả bóng bầu dục") tràn thẻ: caption 4 dòng, đo 360×740 PASS; 320×640 chưa đo lại. Kiểm trên iPad.
+
+## Unresolved Questions
+- Chi tiết tròn nhỏ trong ảnh (núm cửa, quả châu, cửa sổ mái) khi hỏi "hình tròn": có cần loại khỏi đáp án?
+- Nghe chọn hình và Tìm đồ vật ghi chung khóa `confusions`: báo cáo gộp 2 kỹ năng, có tách?
+- Kiểm PWA cài thật (standalone) offline: chưa làm, smoke chỉ Chrome headless.
 
 ## Security Considerations
 - `gameId` từ URL qua `getGame()`; sai loại → Redirect hub.

@@ -23,7 +23,7 @@
 |---|---|---|
 | 1 | Data v1.4.0, nén PNG, content layer, tiến độ, rule sticker | **Xong trên máy** |
 | 2 | Bản đồ hình (màn 14), học hình (màn 15), tô hình có nhấc tay | **Code xong trên máy — chưa QA iPad** |
-| 3 | Nghe chọn hình, Tìm đồ vật | Chưa làm |
+| 3 | Nghe chọn hình, Tìm đồ vật (màn 16, hub 5 thẻ) | **Code xong trên máy — chưa QA iPad** |
 | 4 | Ghép hình | Chưa làm |
 | 5 | Hardening, QA iPad, phát hành | Chưa làm |
 
@@ -214,6 +214,7 @@
 | Expo Go chưa ghi version | Chỉ ảnh hưởng dev | Ghi README sau khi cài |
 | 15 file audio chưa nghe soát (user chọn bỏ qua) | Rủi ro nhẹ: phát hiện sai khi dùng | User gửi file thay; copy đè, `npm run content:registry`, `npm test` (xem [deployment-guide mục 13](./deployment-guide.md#13-audio-cần-lưu-ý)) |
 | Hình: tô và nhấc tay chưa test trên iPad; `SHAPE_COMPLETE_AT` 0,95 là giá trị tạm | Chặn chốt hình phase 2; nhấc tay có thể lệch trên cảm ứng thật | QA iPad theo plan hình phase 2; chỉnh hằng số trong `trace-rules-for-profile.ts` nếu cần |
+| Hình phase 3: thẻ nhiễu và câu đồ vật chọn tay (`ALSO_LOOKS_LIKE`); ảnh đồ vật và câu mô tả chưa nghe thật | Có thể còn đồ vật gây nhầm; âm chưa kiểm trên iPad | QA iPad và nghe thử; sửa bảng trong `find-object-rounds.ts` |
 | Giọng đọc edge-tts không chính thức | Rủi ro pháp lý/ổn định nguồn | Chỉ dùng trong gia đình (xem [system-architecture.md](./system-architecture.md#12-quyết-định-kiến-trúc-và-giới-hạn)) |
 
 ## Lịch sử thay đổi
@@ -229,3 +230,4 @@
 | 2026-12-16 | P6 làm trên máy xong (precache 21,9 MB, SW cold start, audit 0 lỗ hổng, docs); chờ deploy, QA iPad, Expo Go |
 | 2026-12-16 | Hình dạng phase 1 xong trên máy (data v1.4.0, precache 21,3 MB); chưa có màn học hình |
 | 2026-12-18 | Hình dạng phase 2 code xong trên máy (màn 14, 15, tô hình có nhấc tay; jest 46 suite / 752 test); chưa QA iPad, chưa deploy |
+| 2026-12-18 | Hình dạng phase 3 code xong trên máy (Nghe chọn hình, Tìm đồ vật ở màn 16, hub 5 thẻ; jest 47 suite / 766 test); chưa QA iPad, chưa deploy, chưa commit |

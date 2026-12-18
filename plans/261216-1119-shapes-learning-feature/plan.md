@@ -20,7 +20,7 @@ Hình = **learning item thứ ba** (`ShapeItem`, id `shape-*`) bên cạnh chữ
 | 0 | Gate: QA MVP trước khi code | **Skipped** (user đã self-test, 2026-12-16) | — | [phase-00](./phase-00-mvp-ipad-qa-gate.md) |
 | 1 | Import v1.4.0, nén PNG, content layer, sanitize, rule sticker | **Done** trên máy (2026-12-16) | 20m | [phase-01](./phase-01-content-import-and-progress-foundation.md) |
 | 2 | Bản đồ hình, học hình, tô hình (nhấc tay tô tiếp), 03/09/11 | **Code xong trên máy (2026-12-18), chờ QA iPad** (chưa commit, chưa deploy) | 25m | [phase-02](./phase-02-shape-lessons-and-resumable-tracing.md) |
-| 3 | Nghe chọn hình, Tìm đồ vật | Pending | 15m | [phase-03](./phase-03-listen-choose-and-find-object-games.md) |
+| 3 | Nghe chọn hình, Tìm đồ vật | **Code xong trên máy (2026-12-18), chờ QA iPad** (chưa commit, chưa deploy) | 15m | [phase-03](./phase-03-listen-choose-and-find-object-games.md) |
 | 4 | Ghép hình (spike kéo thả trên iPad trước) | Pending | 35m | [phase-04](./phase-04-build-picture-puzzle-game.md) |
 | 5 | Hardening, QA iPad, phát hành, docs | Pending | 25m | [phase-05](./phase-05-hardening-ipad-qa-and-docs.md) |
 
@@ -57,6 +57,9 @@ Effort = ước tính thời gian agent code + chạy test/build. **Không** g�
 ## Unresolved Questions
 - Project claude.ai (`chan_018S4jAJVQNupZghd3c28nRd`) chưa đọc được. Có yêu cầu nào ngoài gói 1612 không?
 - `completeAt` cho hình (đề xuất 0,95): chốt sau QA iPad P2.
+- P3: chi tiết tròn nhỏ trong ảnh (núm cửa, quả châu, cửa sổ mái) khi hỏi hình tròn có cần loại?
+- P3: Nghe chọn hình và Tìm đồ vật ghi chung khóa `confusions` (báo cáo gộp 2 kỹ năng) — tách không?
+- P3: kiểm PWA cài thật (standalone) offline chưa làm.
 - P2: thứ tự audio màn tô hình (câu hướng dẫn trước hay tên hình trước?).
 - P2: chấp nhận nhấc tay → dễ đạt 3 sao; giữ hay siết lại sau QA?
 

@@ -1,6 +1,6 @@
 # Tóm tắt codebase
 
-> Cập nhật: 2026-12-18 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2–6 code xong (tô chữ, trò chơi, sticker, khu phụ huynh, PWA hardening; chưa deploy, chưa QA iPad). Hình dạng phase 1–2 code xong trên máy (chưa QA iPad, chưa commit). `src/` có 210 file (`find src -type f`, gồm test và 1 fixture JSON).
+> Cập nhật: 2026-12-18 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2–6 code xong (tô chữ, trò chơi, sticker, khu phụ huynh, PWA hardening; chưa deploy, chưa QA iPad). Hình dạng phase 1–3 code xong trên máy (chưa QA iPad, chưa commit). `src/` có 215 file (`find src -type f`, gồm test và 1 fixture JSON).
 
 Tài liệu tổng hợp từ việc đọc source trực tiếp. Chưa sinh `repomix-output.xml` (xem mục 6).
 
@@ -25,12 +25,13 @@ abc-app/
 │   │       ├── letters/[id].tsx    # 05 Học một chữ
 │   │       ├── numbers/index.tsx   # Bản đồ số (`/numbers`)
 │   │       ├── numbers/[id].tsx    # 07 Học một số
-│   │       ├── shapes/index.tsx    # 14 Hình dạng (`/shapes`, 3 cấp)
+│   │       ├── shapes/index.tsx    # 14 Hình dạng (`/shapes`, 3 cấp, khối trò chơi hình)
 │   │       ├── shapes/[id].tsx     # 15 Học một hình (`/shapes/[id]`)
 │   │       ├── trace/[id].tsx      # 06 Tô chữ/số (chữ: thường → hoa; số: ×2)
-│   │       ├── games/index.tsx     # Hub trò chơi (`/games`, 3 thẻ từ content)
+│   │       ├── games/index.tsx     # Hub trò chơi (`/games`, 5 thẻ từ content)
 │   │       ├── games/listen-choose.tsx # 08 Nghe và chọn (`?gameId=`)
 │   │       ├── games/count-choose.tsx  # 08 Đếm và chọn (`?gameId=`)
+│   │       ├── games/find-object.tsx   # 16 Tìm đồ vật (`?gameId=`)
 │   │       ├── lesson-complete.tsx # 09 Hoàn thành bài (`?id=` hoặc `?gameId=`; sao, "Mở quà" khi có sticker)
 │   │       └── stickers/
 │   │           ├── index.tsx       # 12 Bộ sưu tập (`/stickers`, x/48)
@@ -53,7 +54,7 @@ abc-app/
 │   ├── features/                   # Logic theo tính năng (không import route)
 │   │   ├── audio/                  # Audio 2 kênh, unlock, backend native/web
 │   │   ├── feedback/               # playFeedback, chọn voice không lặp; playSfx (mọi sfx đi qua đây)
-│   │   ├── games/                  # Trò chơi 08: sinh câu hỏi, reducer, hook phiên; components/
+│   │   ├── games/                  # Trò chơi 08 và 16: sinh câu hỏi, reducer, hook phiên, thẻ hub (`game-card-look`); components/
 │   │   ├── home/                   # HomeEntryCard (5 mục trang chủ)
 │   │   ├── learning-map/           # Lưới bản đồ chữ/số, layout ô
 │   │   ├── learning-item/          # Glyph card, từ tô sáng, lưới đếm vật
@@ -109,7 +110,7 @@ abc-app/
 | `src/features/audio/create-audio-player-service.ts` | Logic 2 kênh, generation/voice/owner token | Không import React; nhận `AudioBackend` |
 | `src/features/audio/use-screen-audio.ts` | Hook claim/release audio theo focus màn | Dùng `useIsFocused` của expo-router |
 | `src/features/audio/web-audio-backend.ts` | Web Audio: 1 AudioContext, buffer cache, resume ≤ 300 ms | Chỉ `audio-player-service.web.ts` import |
-| `src/features/feedback/feedback-player.ts` | Mọi sfx (kể cả tap) qua `playSfx`, kiểm `settings.sfxEnabled`; voice `random_no_repeat` sau 250 ms | `runLater` nên rời màn là hủy |
+| `src/features/feedback/feedback-player.ts` | Mọi sfx (kể cả tap) qua `playSfx`, kiểm `settings.sfxEnabled`; voice `random_no_repeat` sau 250 ms; `playFeedbackWithVoice` đọc câu đồ vật (Tìm đồ vật) | `runLater` nên rời màn là hủy |
 | `src/features/progress/progress-store.ts` | Store zustand persist `abc-progress` v1; `update(reducer)` | `merge` và `onRehydrateStorage` quyết định recovery |
 | `src/features/progress/guarded-progress-storage.ts` | Ghi bị chặn khi read-only; `writeFailed`; backup raw | `MAX_RAW_BACKUPS = 5` |
 | `src/features/progress/progress-recovery-actions.ts` | `replaceAllSaved` (giữ màn khi ghi lỗi), `savePendingProgress`, `restoreFromJson`, `startOver` | Dùng cho màn recovery và khu phụ huynh |
@@ -139,10 +140,13 @@ abc-app/
 | `src/features/progress/apply-session-once.ts` | Ghi idempotent theo `sessionId` dùng chung cho bài và game | Ring 20 |
 | `src/features/progress/apply-game-result.ts` | Cộng sao của một game vào profile active | Không ghi `lessons`; lỗi sai đã ghi từng lần (`recordConfusion`) |
 | `src/features/games/question-generator.ts` | Sinh toàn bộ câu hỏi của một game (thuần, nhận `Rng`) | Cặp âm dễ nhầm `SAME_SOUND` (s/x, d/r) |
+| `src/features/games/find-object-rounds.ts` | Câu hỏi "Tìm đồ vật" (thuần): mỗi thẻ là đồ vật của một hình khác; id thẻ = id hình | `ALSO_LOOKS_LIKE` viết tay; nhiễu theo `confusableWith` hai chiều |
+| `src/features/games/pick-round-targets.ts` | Chọn đích của mọi câu (dùng chung cho chữ, số, hình, đồ vật) | Không lặp đích liền nhau |
+| `src/features/games/game-card-look.tsx` | Phụ đề, màu, ảnh của thẻ trò chơi (hub, `/shapes`) | `switch` theo type |
 | `src/features/games/distractor-picker.ts` | Chọn đáp án nhiễu | `DISTRACTOR_STRATEGY = 'random'` (hằng) |
 | `src/features/games/game-session-reducer.ts` | Trạng thái một game (thuần): khóa khi chọn, đếm sai | Lần chọn đầu khóa đồng bộ |
 | `src/features/games/use-game-session.ts` | Hook phiên game: tiếng, lưu sai ngay, lưu sao khi xong | Gọi `onComplete` một lần |
-| `src/features/navigation/game-hrefs.ts` | Href `/games/*` (kèm `gameId`) và `/lesson-complete` cho game | Hub: `GAMES_HUB_HREF` trong `index-route-hrefs.ts` |
+| `src/features/navigation/game-hrefs.ts` | Href `/games/*` (listen-choose, count-choose, find-object; kèm `gameId`) và `/lesson-complete` cho game | Hub: `GAMES_HUB_HREF` trong `index-route-hrefs.ts` |
 | `src/features/progress/progress-backup.ts` | `exportProgressJson` (có `lastBackupAt`); `importProgressJson` = thay toàn bộ, có raw backup và rollback | Dùng bởi `parent-report/backup-panel.tsx` |
 | `src/features/rewards/apply-rewards.ts` | Bước thưởng sau mỗi bài/game: streak → sticker mới → hàng đợi | Gọi trong `applySessionOnce`; nạp catalog từ content |
 | `src/features/rewards/streak-rules.ts` | `nextStreak(streakDays, lastActiveDate, today)` | Ngày local (`local-date-key.ts`) |
@@ -199,10 +203,10 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/learning-map/map-node-layout.test.ts`, `learning-item/highlighted-word.test.ts` | Layout ô, tô sáng từ |
 | `src/features/tracing/*.test.ts`, `rewards/star-rules.test.ts` | Evaluator (1 bài, mọi glyph, mọi hình, auto-continue, resume khi nhấc tay), session, pointer, idle, rules theo độ khó và loại item, sao |
 | `src/features/progress/apply-lesson-result.test.ts`, `apply-game-result.test.ts` | Ghi kết quả bài và game (idempotent) |
-| `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game |
+| `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game, câu Tìm đồ vật (`find-object-rounds.test.ts`) |
 | `src/features/rewards/*.test.ts` | Streak, luật sticker (7 loại), apply-rewards, hàng đợi màn 13 |
 
-Số liệu đo ngày 2026-12-18 (Hình phase 2, trên máy): `npm test` 46 suite, 752 test pass; lint 0 error, 14 warning.
+Số liệu đo ngày 2026-12-18 (Hình phase 3, trên máy): `npm test` 47 suite, 766 test pass; lint 0 error, 14 warning.
 
 ## 5. Phụ thuộc chính
 

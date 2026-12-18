@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-16 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu. Phase 3 code xong: trò chơi 08 và hub `/games`. Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09. Phase 5 code xong: khu phụ huynh (cổng, báo cáo, sao lưu, giới hạn thời gian, "Nghỉ thôi"; mục 16). Phase 6 làm trên máy xong: precache 21,9 MB, cập nhật SW ở cold start (mục 3.2), audit 0 lỗ hổng. Tất cả chưa deploy, chưa QA iPad, chưa nghe âm thật (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-18 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu. Phase 3 code xong: trò chơi 08 và hub `/games`. Hình dạng phase 3 code xong trên máy: trò chơi hình, màn 16 (mục 14). Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09. Phase 5 code xong: khu phụ huynh (cổng, báo cáo, sao lưu, giới hạn thời gian, "Nghỉ thôi"; mục 16). Phase 6 làm trên máy xong: precache 21,9 MB, cập nhật SW ở cold start (mục 3.2), audit 0 lỗ hổng. Tất cả chưa deploy, chưa QA iPad, chưa nghe âm thật (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
@@ -75,7 +75,7 @@ Quy tắc phụ thuộc: route gọi feature; feature không import route. Logic
 - Lỗi đã sửa (2026-12-15): regex cũ đổi `letters/index.html` thành `letters` (thiếu `/`). Một URL không phải 200 làm cả SW install thất bại, nên offline không chạy từ P1. Nay precache là `letters/` và `numbers/`. Kiểm trên *.pages.dev: xem [deployment-guide.md](./deployment-guide.md#12-release-1-phase-2-quy-trình).
 - `navigateFallback: '/'`: URL này phải đã có trong precache.
 - Giới hạn một file 15 MB (`maximumFileSizeToCacheInBytes`, `canvaskit.wasm` ~8 MB). Tổng precache giới hạn `MAX_PRECACHE_BYTES` = 23 MB: vượt thì build fail (hàm cuối trong `workbox-config.cjs`).
-- Đo 2026-12-16, sau khi thêm data hình và nén PNG: 543 URL / 21,3 MB (`canvaskit.wasm` 8,1 MB, audio 5,7 MB, JS 3,4 MB, HTML 2,6 MB, PNG 0,9 MB).
+- Đo 2026-12-16, sau khi thêm data hình và nén PNG: 543 URL / 21,3 MB (`canvaskit.wasm` 8,1 MB, audio 5,7 MB, JS 3,4 MB, HTML 2,6 MB, PNG 0,9 MB). Đo 2026-12-18 (Hình phase 3): 573 URL / 22,1 MB.
 - Trước đó: 411 URL / 21,9 MB (trước khi thêm `(child)/**`: 503 URL / 24,3 MB). Thành phần lớn: `canvaskit.wasm` 8,1 MB, audio 3,8 MB, JS 3,3 MB, sticker 2,3 MB.
 - NFR-03 đổi mục tiêu từ < 20 MB sang ≤ 23 MB: quyết định của phiên 2026-12-16, chờ user xác nhận.
 
@@ -157,7 +157,7 @@ content-loader / validator / ref-resolver → màn học, feedback, trò chơi
 
 PNG trong repo đã nén nên **không khớp** sha256 trong `content/manifest.json`: sha chỉ kiểm trên file gốc lúc import. v1.4.0: 180 PNG, 4,99 → 0,86 MB.
 
-Trò chơi: `getChoiceGames()` là allow-list (`listen_choose`, `count_choose`, chưa nhận `itemType: shape`). Data có thể mang loại trò app chưa chơi được.
+Trò chơi: `getChoiceGames()` là allow-list (`listen_choose`, `count_choose`, `find_object`; game hình là `listen_choose` với `itemType: shape`). Data có thể mang loại trò app chưa chơi được.
 
 Allow-list duy nhất: `scripts/content-asset-allow-list.mjs` (dùng cho importer và registry):
 
@@ -325,12 +325,13 @@ Sau khi thêm hoặc đổi file trong `src/app/`: chạy `npx expo customize ts
 | `/letters/[id]` | `src/app/(child)/letters/[id].tsx` | 05 Học một chữ (`7:127`) | Phase 1 |
 | `/numbers` | `src/app/(child)/numbers/index.tsx` | Bản đồ số (không có màn Figma riêng) | Phase 1 |
 | `/numbers/[id]` | `src/app/(child)/numbers/[id].tsx` | 07 Học một số (`7:179`) | Phase 1 |
-| `/shapes` | `src/app/(child)/shapes/index.tsx` | 14 Hình dạng (`14-be-hoc-hinh`) | Hình phase 2 (code xong, chưa QA iPad) |
-| `/shapes/[id]` | `src/app/(child)/shapes/[id].tsx` | 15 Học một hình | Hình phase 2 (code xong, chưa QA iPad) |
+| `/shapes` | `src/app/(child)/shapes/index.tsx` | 14 Hình dạng (`14-be-hoc-hinh`) | Hình phase 2–3 (code xong, chưa QA iPad) |
+| `/shapes/[id]` | `src/app/(child)/shapes/[id].tsx` | 15 Học một hình | Hình phase 2–3 (code xong, chưa QA iPad) |
 | `/trace/[id]` | `src/app/(child)/trace/[id].tsx` | 06 Tô chữ/số | Phase 2 (code xong) |
 | `/games` | `src/app/(child)/games/index.tsx` | Hub trò chơi (dùng thẻ trang chủ, không có màn Figma riêng) | Phase 3 (code xong) |
 | `/games/listen-choose` | `src/app/(child)/games/listen-choose.tsx` | 08 Nghe và chọn (`?gameId=`) | Phase 3 (code xong) |
 | `/games/count-choose` | `src/app/(child)/games/count-choose.tsx` | 08 Đếm và chọn (`?gameId=`) | Phase 3 (code xong) |
+| `/games/find-object` | `src/app/(child)/games/find-object.tsx` | 16 Tìm đồ vật (`16-tim-do-vat`, `?gameId=`) | Hình phase 3 (code xong, chưa QA iPad) |
 | `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài (`?id=` sau bài tô, `?gameId=` sau game) | Phase 2–4 (code xong; P4: confetti, huy hiệu, nút "Mở quà") |
 | `/stickers` | `src/app/(child)/stickers/index.tsx` | 12 Bộ sưu tập (`22:223`) | Phase 4 (code xong) |
 | `/stickers/new` | `src/app/(child)/stickers/new.tsx` | 13 Nhận sticker mới (`22:345`) | Phase 4 (code xong) |
@@ -338,7 +339,7 @@ Sau khi thêm hoặc đổi file trong `src/app/`: chạy `npx expo customize ts
 | `/parent/gate` | `src/app/parent/gate.tsx` | 10 Cổng phụ huynh (`8:243`) | Phase 5 |
 | `/parent/report` | `src/app/parent/report.tsx` | 11 Báo cáo phụ huynh (`8:277`) | Phase 5 |
 
-Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. Layout này cũng đếm giờ và chuyển sang `/rest` khi hết giờ (mục 16.4). `/rest` và `/parent/*` nằm ngoài `(child)`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. `/games/*` với `gameId` không phải game nghe/đếm thì `Redirect` về `/games`. `/stickers/new` không còn sticker chờ thì `Redirect` về `/stickers`.
+Khu `(child)` cần active profile; không có thì `Redirect` về `/profiles`. Layout này cũng đếm giờ và chuyển sang `/rest` khi hết giờ (mục 16.4). `/rest` và `/parent/*` nằm ngoài `(child)`. `/trace/[id]` cũng `Redirect` về `/home` nếu không có item hoặc profile. `/games/*` với `gameId` không đúng loại game của màn (`listen_choose`, `count_choose`, `find_object`) thì `Redirect` về `/games`. `/stickers/new` không còn sticker chờ thì `Redirect` về `/stickers`.
 
 Nút "Khu phụ huynh": ở 02 → `/parent/gate?next=manage`; ở 03 → `?next=report`; ở "Nghỉ thôi" → `?next=extend`. Mục `next` khác ba giá trị trên bị bỏ (`parent-gate-next.ts`).
 
@@ -437,7 +438,7 @@ Sao lưu: không còn màn ẩn `/backup` (đã gỡ ở P5). Module `progress-b
 
 ## 14. Trò chơi (Phase 3)
 
-Hub `/games` có hai game chọn đáp án (màn 08): **Nghe và chọn** (chữ hoặc số, `/games/listen-choose`) và **Đếm và chọn** (số 1–10, `/games/count-choose`). Hai route nhận `?gameId=`. Mục `type: "trace"` trong `games.json` không được đọc: tô chữ/số dùng `tracing.json` (mục 13).
+Hub `/games` có năm thẻ (từ `content/games.json` qua `getChoiceGames()`): **Nghe và chọn** (chữ, số hoặc hình; `/games/listen-choose`), **Đếm và chọn** (số 1–10; `/games/count-choose`), **Tìm đồ vật cùng hình** (`type: find_object`; `/games/find-object`). Ba route nhận `?gameId=`. Hai trò hình cũng hiện trong khối "Trò chơi hình" của `/shapes`. Mục `type: "trace"` trong `games.json` không được đọc: tô chữ/số dùng `tracing.json` (mục 13).
 
 Luồng một lượt chơi:
 
@@ -464,9 +465,12 @@ Quy tắc:
 | Đáp án nhiễu | `DISTRACTOR_STRATEGY = 'random'` (hằng trong `distractor-picker.ts`). Trường `distractors` của `games.json` **không đọc**: quyết định của user (2026-12-14), chọn random. Lấy từ ít nhất 8 mục (`MIN_CANDIDATES`): mục đã học, thiếu thì bù mục chưa học kế tiếp (user chốt 2026-12-15). Đáp án đúng vẫn chỉ lấy từ pool |
 | Cặp dễ nhầm | `SAME_SOUND` trong `question-generator.ts`: **s/x**, **d/r** (giọng Bắc đọc gần giống). Hai cặp này không đứng chung một câu nghe |
 | Câu hỏi | Nghe và chọn **không hiện** chữ/số cần tìm trong bong bóng (lệch Figma `7:214`, user chốt 2026-12-15): bé phải nghe, không so hình |
+| Thẻ hình | Nghe và chọn hình: thẻ là ảnh hình, không có tên (bé phải nghe). Tìm đồ vật: thẻ là ảnh đồ vật kèm tên (`AnswerCard` với `art` và `caption`) |
+| Tìm đồ vật | Mỗi thẻ là đồ vật của một hình khác (`find-object-rounds.ts`); id thẻ = id hình, nên `confusions` là `shape-x\|shape-y`. Nhiễu: hình không nằm trong `confusableWith` của đích (xét hai chiều), và đồ vật không nằm trong `ALSO_LOOKS_LIKE` (ngôi nhà không làm tam giác/vuông/chữ nhật; cái xô không làm elip). Đích lấy từ hình đã học, `minPool` mặc định 3 |
 | Câu kế | Không lặp đích liền nhau (trừ khi chỉ còn một mục) |
 | Sao | `rewards.json` `stars.rule` (`mistakesMax`) dùng chung với tô: 0 sai → 3, ≤ 2 sai → 2, còn lại → 1. Không có 0 sao. `starsPerRound` trong `games.json` **không đọc** |
 | Thẻ sai | Mờ và lắc nhẹ, viền vàng, không đỏ |
+| Âm khi đúng (Tìm đồ vật) | Sfx đúng, rồi đọc câu của đồ vật (`playFeedbackWithVoice`) thay cho lời khen. Chờ `max(1400 ms, độ dài câu + 300 ms)` rồi sang vòng kế |
 | Nhắc | Im `feedback.sets.thinking.idleSeconds` (mặc định 8 s), tối đa 3 lần, không khi đang có voice |
 
 Ghi tiến độ (cùng `sessionId` mở một lần khi vào màn):
@@ -487,7 +491,7 @@ Timer và vòng đời:
 
 Quyết định và giới hạn:
 
-- Các trường `games.json` và `rewards.json` không được code đọc: `distractors`, `starsPerRound`, `rewards.gameRoundStars`, `feedback.roundDone`, `feedback.legacyPrompts`, `objectSource`. `pool` cố định là `learned`. Giữ hay xóa các trường này là việc riêng, không ảnh hưởng hành vi.
+- Các trường `games.json` và `rewards.json` không được code đọc: `distractors`, `starsPerRound`, `rewards.gameRoundStars`, `feedback.roundDone`, `feedback.legacyPrompts`, `objectSource`, và của Tìm đồ vật: `answerFrom`, `distractorsFrom`, `onCorrectPlay`. `pool` cố định là `learned`. Giữ hay xóa các trường này là việc riêng, không ảnh hưởng hành vi.
 - Hai lưới đếm: `CountingObjectsGrid` (`features/learning-item/`, bấm để đếm, màn 07) và `CountObjectsGrid` (`features/games/components/`, chỉ hiển thị). Trùng ý, có thể gộp sau.
 - Chưa QA iPad, chưa có âm thật trên Safari. Chỉ smoke headless Chrome.
 

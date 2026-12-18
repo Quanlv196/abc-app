@@ -5,6 +5,39 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-18
 
+### Hình dạng, phase 3 — nghe chọn hình và tìm đồ vật (branch `feat/shapes`, chưa commit, chưa phát hành)
+
+Bé chơi hai trò hình: nghe rồi chọn hình, và xem hình rồi chạm đồ vật có hình đó. Hub trò chơi có 5 thẻ; `/shapes` có khối "Trò chơi hình".
+
+#### Added
+- Trò chơi `game-shape-listen-choose` (Nghe và chọn hình, `listen_choose` với `itemType: shape`): thẻ là ảnh hình không chữ, câu hỏi đọc tên hình.
+- Trò chơi `game-shape-find-object` (Tìm đồ vật cùng hình): type mới `find_object` (`FindObjectGame` trong `content-types.ts`); màn 16 `/games/find-object` (`src/app/(child)/games/find-object.tsx`, `?gameId=`).
+- `find-object-rounds.ts`: mỗi thẻ là đồ vật của một hình khác nhau; id thẻ = id hình, nên không cần id đồ vật. Nhiễu loại look-alike hai chiều (`confusableWith`) và `ALSO_LOOKS_LIKE` (ngôi nhà không làm tam giác/vuông/chữ nhật; cái xô không làm elip).
+- `pick-round-targets.ts`: chọn đích từng câu, dùng chung cho mọi game (tách khỏi `question-generator.ts`).
+- `game-card-look.tsx`: phụ đề, màu và ảnh của thẻ trò chơi; hub và `/shapes` dùng chung.
+- `playFeedbackWithVoice()` (`feedback-player.ts`): sfx đúng, rồi đọc câu đồ vật thay cho lời khen.
+- `AnswerCard` nhận `art` và `caption`; `sentenceCase()` (`item-labels.ts`); `GameRound.objects` (`game-types.ts`).
+
+#### Changed
+- `getChoiceGames()` nhận thêm `find_object` và game hình (bỏ lọc `itemType !== shape`).
+- Hub `/games`: 5 thẻ; logic thẻ chuyển sang `game-card-look.tsx`.
+- `gameHref()` và `generateRounds()` dùng `switch` theo type: thiếu nhánh thì `tsc` báo.
+- Thẻ đáp án: chữ và số giữ nguyên; hình hiện ảnh co theo bề ngang màn, không chữ; "Tìm đồ vật" hiện ảnh đồ vật kèm tên.
+- Màn 15 `/shapes/[id]`: nút "Chơi nào" mở "Tìm đồ vật" (hai nút xuống dòng khi màn hẹp).
+- `/shapes`: khối "Trò chơi hình" ở cuối màn.
+
+#### Lưu ý
+- Thẻ sai phải sai rõ. Trường `examples_of_other_shapes` của gói data chưa đủ, nên app loại thêm look-alike và đồ vật nhiều hình; bảng `ALSO_LOOKS_LIKE` viết tay trong code, chưa có trong data.
+- `games.json` của game Tìm đồ vật không có `minPool`; app dùng 3 (`DEFAULT_MIN_POOL`). `answerFrom`, `distractorsFrom`, `onCorrectPlay` không được code đọc.
+
+#### Verified (trên máy)
+- jest 47 suite / 766 test pass; `tsc` 0 lỗi; lint 0 error / 14 warning; `build:web` pass; precache 22,1 MB (573 URL).
+- Smoke Chrome headless 2 trò hình: offline, tap dồn, ghi confusions (pass).
+
+#### Chưa kiểm
+- QA iPad (âm thật, ảnh đồ vật trên màn nhỏ). Chưa deploy. Chưa commit.
+- Phase 4 (ghép hình) và 5 (hardening, QA, phát hành) chưa làm.
+
 ### Hình dạng, phase 2 — học hình và tô hình (branch `feat/shapes`, chưa commit, chưa phát hành)
 
 Bé có bản đồ hình, màn học từng hình và tô hình. Tô hình không còn mất hết nét khi nhấc tay: nét giữ tiến độ và đi tiếp từ chỗ dừng. Chữ và số không đổi.
