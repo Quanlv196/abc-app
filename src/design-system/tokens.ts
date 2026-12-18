@@ -20,6 +20,7 @@ export const colors = {
   lineSoft: '#F1E4CF', // also the shadow of white surfaces
   gray300: '#E6E1EA',
   dashedOutline: '#B8AEC6', // empty place of a puzzle piece (mockup 17)
+  puzzleLightPiece: '#C3B1E1', // a white puzzle piece, so it shows on the white board
   guideMainLine: '#F2B8CC', // base + mid line of the lower case squared paper (preview-strokes.png)
   welcomeTop: '#FFE08A',
   welcomeBottom: '#FFF6DC',

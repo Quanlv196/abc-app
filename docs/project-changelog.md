@@ -5,6 +5,14 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-18
 
+### Ghép hình: vào màn hoàn thành nhanh hơn, mảnh trắng đổi màu (chưa QA máy thật)
+
+#### Changed
+- `use-puzzle-game.ts`: mảnh cuối chỉ phát tiếng tap (không đọc tên hình), giữ tranh hoàn chỉnh 1 s rồi sang 09 (trước ~4,2 s: tên hình + "Bé ghép xong rồi, đẹp quá!" + fanfare, trùng fanfare của 09). Game không còn phát `feedback.correct` (`puzzleDone`).
+
+#### Fixed
+- Mảnh trắng trên bảng trắng (cánh buồm "Thuyền", thân "Tên lửa"): `visible-piece-color.ts` đổi màu có độ sáng > 0,85 thành `colors.puzzleLightPiece` #C3B1E1 khi tạo session; làm trong code để lần import content sau không làm mất.
+
 ### Confetti màn 09/13: bắn từ 2 góc dưới như pháo hoa, mượt hơn (chưa QA máy thật)
 
 #### Changed

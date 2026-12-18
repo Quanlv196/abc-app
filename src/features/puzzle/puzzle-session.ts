@@ -8,6 +8,7 @@ import type { Point } from '@/content/content-types';
 import type { Puzzle, PuzzlePiece } from '@/content/shape-content-types';
 import type { Rng } from '@/features/games/game-types';
 import { shuffle } from '@/features/games/shuffle';
+import { visiblePieceColor } from './visible-piece-color';
 
 export interface PuzzleSessionState {
   pieces: readonly PuzzlePiece[];
@@ -30,7 +31,8 @@ export interface Box {
 }
 
 export function createPuzzleSession(puzzle: Puzzle, rng: Rng): PuzzleSessionState {
-  return { pieces: puzzle.pieces, tray: shuffle(puzzle.pieces.map((_, i) => i), rng), placed: {}, mistakes: 0, done: false };
+  const pieces = puzzle.pieces.map((p) => ({ ...p, color: visiblePieceColor(p.color) }));
+  return { pieces, tray: shuffle(puzzle.pieces.map((_, i) => i), rng), placed: {}, mistakes: 0, done: false };
 }
 
 export function fits(piece: PuzzlePiece, slot: PuzzlePiece): boolean {

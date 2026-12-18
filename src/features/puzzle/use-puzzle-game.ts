@@ -1,7 +1,8 @@
 /**
  * Runs one "Ghép hình" picture: the session, its sounds ("Bé ghép các hình…", a tap and the
  * shape's name on a snap, a soft "oops" on a wrong drop), "Gợi ý", and at the end the stars
- * saved once, `puzzleDone`, then `onComplete`. Leaving mid-game saves nothing; leaving
+ * saved once, the finished picture shown briefly (tap only, no name), then `onComplete`:
+ * screen 09 does the fanfare, so the puzzle no longer plays its own (`feedback.correct`). Leaving mid-game saves nothing; leaving
  * mid-celebration cancels the late sounds and the navigation.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +14,7 @@ import { audioPlayer } from '@/features/audio/audio-player-service';
 import { preloadRefs, speakClips, speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { diag } from '@/features/diagnostics/diag-log';
-import { playFeedbackRef, preloadFeedback } from '@/features/feedback/feedback-player';
+import { playFeedbackRef } from '@/features/feedback/feedback-player';
 import { learnedIdsOfActiveProfile, saveGameStars } from '@/features/games/active-profile-game-progress';
 import { newSessionId } from '@/features/progress/apply-session-once';
 import type { LessonStars } from '@/features/progress/progress-types';
@@ -24,10 +25,8 @@ import { createPuzzleSession, drop as dropPiece, hintFor, isPiecePlaced, type Pu
 
 const SHAPE_NAME_REF = 'piece.shape.nameAudio';
 const HINT_SFX = 'sfx.hint';
-const AFTER_NAME_MS = 300;
-/** The finished picture stays at least this long, longer when the praise is longer. */
-const MIN_CELEBRATION_MS = 1400;
-const AFTER_PRAISE_MS = 300;
+/** How long the finished picture stays before screen 09. */
+const FINISHED_PICTURE_MS = 1000;
 
 /** Kept while the app runs: "Chơi lại" brings another picture. */
 let lastPuzzleId: string | undefined;
@@ -69,22 +68,18 @@ export function usePuzzleGame(game: BuildPictureGame, puzzle: Puzzle, onComplete
   useScreenAudio(() => {
     preloadRefs([...game.promptSequence, ...game.onPieceSnap.filter((r) => r !== SHAPE_NAME_REF), game.feedback.wrong, HINT_SFX]);
     audioPlayer.preload(puzzle.pieces.flatMap((p) => getShape(p.shape)?.nameAudio.file ?? []));
-    preloadFeedback([game.feedback.correct]);
     void speakRefs(game.promptSequence);
   });
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  /** `onPieceSnap`: sound effects, and the shape's name. Returns how long the name lasts, ms. */
-  const playSnap = (shape: ShapeItem | undefined): number => {
-    let spokenMs = 0;
+  /** `onPieceSnap`: sound effects, and the shape's name unless it is the last piece. */
+  const playSnap = (shape: ShapeItem | undefined, last: boolean) => {
     for (const ref of game.onPieceSnap) {
       if (ref !== SHAPE_NAME_REF) playFeedbackRef(ref);
-      else if (shape) {
-        void speakClips([shape.nameAudio]);
-        spokenMs = shape.nameAudio.duration * 1000;
-      } else diag('puzzle piece without shape', ref);
+      else if (last) continue; // screen 09 speaks next, a name would be cut off
+      else if (shape) void speakClips([shape.nameAudio]);
+      else diag('puzzle piece without shape', ref);
     }
-    return spokenMs;
   };
 
   const drop = (piece: number, center: Point) => {
@@ -96,13 +91,10 @@ export function usePuzzleGame(game: BuildPictureGame, puzzle: Puzzle, onComplete
     if (result === 'wrong') playFeedbackRef(game.feedback.wrong);
     if (result !== 'snapped') return;
     setHint(undefined);
-    const nameMs = playSnap(shapeOf(piece));
+    playSnap(shapeOf(piece), after.done);
     if (!after.done) return;
     const stars = saveGameStars(sessionId, after.mistakes); // once: only the last snap is `done`
-    later(nameMs + AFTER_NAME_MS, () => {
-      const praiseMs = playFeedbackRef(game.feedback.correct);
-      later(Math.max(MIN_CELEBRATION_MS, praiseMs + AFTER_PRAISE_MS), () => onComplete(stars));
-    });
+    later(FINISHED_PICTURE_MS, () => onComplete(stars));
   };
 
   const pieceAtSpot = (spot: number): number | undefined => {
