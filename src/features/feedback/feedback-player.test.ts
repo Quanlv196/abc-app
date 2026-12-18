@@ -5,7 +5,7 @@ import { audioPlayer } from '@/features/audio/audio-player-service';
 import { createFreshInstallRoot, updateSettings } from '@/features/progress/progress-actions';
 import { useProgressStore } from '@/features/progress/progress-store';
 
-import { playBedtime, playFeedback, playFeedbackRef, playLessonDone, playTapSfx } from './feedback-player';
+import { playBedtime, playFeedback, playFeedbackRef, playFeedbackWithVoice, playLessonDone, playTapSfx } from './feedback-player';
 
 // Audio hardware is the only mocked part; the sfx switch, voice picking and content are real.
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -107,5 +107,24 @@ describe('voice picking in a set', () => {
     expect(playFeedback('no-such-set')).toBe(0);
     expect(player.playSfx).not.toHaveBeenCalled();
     expect(player.playVoice).not.toHaveBeenCalled();
+  });
+});
+
+describe('playFeedbackWithVoice (Tìm đồ vật)', () => {
+  const sentence = { file: 'assets/audio/shapes/examples/tam-giac--non-la.mp3', duration: 1.8 };
+
+  it("plays the set's sound effects, then the given sentence instead of a praise", () => {
+    const spoken = playFeedbackWithVoice('feedback.sets.correct', sentence);
+    expect(player.playSfx.mock.calls.map((c) => c[0])).toEqual(sfxFiles('correct'));
+    expect(player.playVoice).toHaveBeenCalledTimes(1);
+    expect(spokenFiles()).toEqual([sentence.file]);
+    expect(spoken).toBe(getFeedback().rules.voiceDelayMs + 1800);
+  });
+
+  it('sfx off: still says the sentence', () => {
+    setSfx(false);
+    playFeedbackWithVoice('feedback.sets.correct', sentence);
+    expect(player.playSfx).not.toHaveBeenCalled();
+    expect(spokenFiles()).toEqual([sentence.file]);
   });
 });

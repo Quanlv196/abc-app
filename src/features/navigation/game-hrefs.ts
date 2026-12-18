@@ -6,8 +6,16 @@ import type { Href } from 'expo-router';
 import type { ChoiceGame } from '@/content/content-types';
 
 export function gameHref(game: ChoiceGame): Href {
-  const pathname = game.type === 'listen_choose' ? '/games/listen-choose' : '/games/count-choose';
-  return { pathname, params: { gameId: game.id } };
+  const params = { gameId: game.id };
+  // A switch, so a new game type without a screen fails `tsc` here.
+  switch (game.type) {
+    case 'listen_choose':
+      return { pathname: '/games/listen-choose', params };
+    case 'count_choose':
+      return { pathname: '/games/count-choose', params };
+    case 'find_object':
+      return { pathname: '/games/find-object', params };
+  }
 }
 
 /** Screen 09 after a game. */

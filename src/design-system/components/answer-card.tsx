@@ -1,9 +1,10 @@
 /**
- * Answer card of the games (Figma "Answer card": white 100×124, solid shadow). Right pick:
+ * Answer card of the games (Figma "Answer card": white 100×124, solid shadow): a big glyph,
+ * or a picture (`art`) with an optional `caption` under it (shapes, objects). Right pick:
  * green border + check, bounces. Wrong pick: yellow border, dimmed, wobbles a little; never
  * red. Silent press: the game answers each pick with its own sound.
  */
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
@@ -16,7 +17,11 @@ import { PressScalePressable } from './press-scale-pressable';
 export type AnswerCardState = 'idle' | 'correct' | 'wrong';
 
 export interface AnswerCardProps {
-  label: string;
+  /** Big glyph ("ă", "3"); ignored when `art` is given. */
+  label?: string;
+  art?: ReactNode;
+  /** Under `art`: up to 4 lines ("Quả / bóng / bầu / dục" on a 320 px phone). */
+  caption?: string;
   accessibilityLabel: string;
   state: AnswerCardState;
   onPress: () => void;
@@ -26,7 +31,7 @@ const BORDER: Record<AnswerCardState, string> = { idle: colors.surface, correct:
 const WOBBLE_PX = 6;
 const WOBBLE_STEP_MS = 80;
 
-export function AnswerCard({ label, accessibilityLabel, state, onPress }: AnswerCardProps) {
+export function AnswerCard({ label, art, caption, accessibilityLabel, state, onPress }: AnswerCardProps) {
   const shift = useSharedValue(0);
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shift.get() }, { scale: scale.get() }] }));
@@ -48,7 +53,12 @@ export function AnswerCard({ label, accessibilityLabel, state, onPress }: Answer
         accessibilityLabel={accessibilityLabel}
         style={[styles.card, { borderColor: BORDER[state] }, state === 'wrong' && styles.dimmed]}
       >
-        <AppText variant="hero">{label}</AppText>
+        {art ?? <AppText variant="hero">{label}</AppText>}
+        {art && caption ? (
+          <AppText variant="body" align="center" numberOfLines={4}>
+            {caption}
+          </AppText>
+        ) : null}
         {state === 'correct' ? (
           <View style={styles.check}>
             <AppIcon name="check" size={20} color={colors.white} />
@@ -62,7 +72,9 @@ export function AnswerCard({ label, accessibilityLabel, state, onPress }: Answer
 const styles = StyleSheet.create({
   slot: { flex: 1, maxWidth: 140 },
   card: {
-    height: 124,
+    flexGrow: 1, // a 1-line caption card as tall as its 2-line neighbour
+    minHeight: 124,
+    padding: 6,
     borderWidth: 5,
     borderRadius: radius.card,
     backgroundColor: colors.surface,

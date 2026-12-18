@@ -10,7 +10,7 @@ import type { ChoiceGame } from '@/content/content-types';
 import { audioPlayer } from '@/features/audio/audio-player-service';
 import { preloadRefs, speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
-import { playFeedbackRef, preloadFeedback } from '@/features/feedback/feedback-player';
+import { playFeedbackRef, playFeedbackWithVoice, preloadFeedback } from '@/features/feedback/feedback-player';
 import { newSessionId } from '@/features/progress/apply-session-once';
 import { useProgressStore } from '@/features/progress/progress-store';
 import type { LessonStars } from '@/features/progress/progress-types';
@@ -78,6 +78,7 @@ export function useGameSession(game: ChoiceGame, onComplete: (stars: LessonStars
 
   useScreenAudio(() => {
     rounds.forEach((r) => preloadRefs(game.promptSequence, { item: r.target }));
+    audioPlayer.preload(rounds.flatMap((r) => r.objects?.[r.target.id]?.audio.file ?? []));
     preloadFeedback([game.feedback.correct, game.feedback.wrong, IDLE_REF]);
     speakPrompt();
   });
@@ -119,7 +120,8 @@ export function useGameSession(game: ChoiceGame, onComplete: (stars: LessonStars
     if (after === before) return;
     idle.disarm();
     const store = useProgressStore.getState();
-    const target = rounds[after.round]!.target;
+    const round = rounds[after.round]!;
+    const { target } = round;
 
     if (!after.answered) {
       store.recordConfusion(target.id, id);
@@ -133,7 +135,11 @@ export function useGameSession(game: ChoiceGame, onComplete: (stars: LessonStars
 
     store.recordItemAttempt(target.id, true);
     const stars = after.done ? saveGame(after.mistakes) : undefined;
-    const praiseMs = playFeedbackRef(game.feedback.correct);
+    // "Tìm đồ vật" answers with the object's sentence instead of a praise.
+    const answerObject = round.objects?.[target.id];
+    const praiseMs = answerObject
+      ? playFeedbackWithVoice(game.feedback.correct, answerObject.audio)
+      : playFeedbackRef(game.feedback.correct);
     timer.current = setTimeout(
       () => {
         if (stars) {

@@ -5,6 +5,7 @@
  */
 import { getFeedback } from '@/content/content-loader';
 import { resolveAudioRef, resolveAudioRefs, type RefContext } from '@/content/content-ref-resolver';
+import type { AudioClip } from '@/content/content-types';
 import type { StickerDef } from '@/content/rewards-content-types';
 import { APP_SOUNDS } from '@/features/audio/app-sound-assets';
 import { audioPlayer } from '@/features/audio/audio-player-service';
@@ -21,26 +22,37 @@ const playSfx: typeof audioPlayer.playSfx = (file, options) => {
   if (useProgressStore.getState().settings.sfxEnabled) audioPlayer.playSfx(file, options);
 };
 
-/** Returns how long the spoken part lasts from now (ms), 0 when nothing is spoken. */
-export function playFeedback(setName: string): number {
-  const feedback = getFeedback();
-  const set = feedback.sets[setName];
-  if (!set) {
-    diag('unknown feedback set', setName);
-    return 0;
-  }
-  (set.sfx ?? []).forEach((key) => {
-    const sfx = feedback.sfx[key];
-    if (sfx) playSfx(sfx.file, { screenBound: true });
+type SpokenClip = Pick<AudioClip, 'file' | 'duration'>;
+
+/** A set by name, logged when the content has no such set. */
+function findSet(setName: string) {
+  const set = getFeedback().sets[setName];
+  if (!set) diag('unknown feedback set', setName);
+  return set;
+}
+
+/** The set's sfx, then `voice` after `voiceDelayMs` (when there were sfx). Spoken ms from now. */
+function playSfxThenVoice(sfxKeys: readonly string[], voice: SpokenClip | undefined): number {
+  const { sfx, rules } = getFeedback();
+  sfxKeys.forEach((key) => {
+    const clip = sfx[key];
+    if (clip) playSfx(clip.file, { screenBound: true });
   });
-  const voice = pickVoiceNoRepeat(set.voices ?? [], lastVoiceBySet.get(setName));
   if (!voice) return 0;
-  lastVoiceBySet.set(setName, voice.id);
-  const delay = set.sfx?.length ? feedback.rules.voiceDelayMs : 0;
+  const delay = sfxKeys.length ? rules.voiceDelayMs : 0;
   audioPlayer.runLater(delay, () => {
     audioPlayer.playVoice([voice]).catch((e: unknown) => diag('feedback voice failed', e));
   });
   return delay + voice.duration * 1000;
+}
+
+/** Returns how long the spoken part lasts from now (ms), 0 when nothing is spoken. */
+export function playFeedback(setName: string): number {
+  const set = findSet(setName);
+  if (!set) return 0;
+  const voice = pickVoiceNoRepeat(set.voices ?? [], lastVoiceBySet.get(setName));
+  if (voice) lastVoiceBySet.set(setName, voice.id);
+  return playSfxThenVoice(set.sfx ?? [], voice);
 }
 
 /**
@@ -52,6 +64,14 @@ export function playFeedbackRef(ref: string): number {
   const clip = resolveAudioRef(ref);
   if (clip) playSfx(clip.file, { screenBound: true });
   return 0;
+}
+
+/**
+ * A set's sfx, then `voice` instead of one of the set's own praises ("Tìm đồ vật": "Nón lá
+ * có hình tam giác."). Returns the length of the spoken part in ms, like `playFeedback`.
+ */
+export function playFeedbackWithVoice(setRef: string, voice: SpokenClip): number {
+  return playSfxThenVoice(findSet(setRef.slice(SET_PREFIX.length))?.sfx ?? [], voice);
 }
 
 /** Load every sound of the given "feedback.sets.<name>" refs, so praise starts at once. */

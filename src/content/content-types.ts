@@ -166,12 +166,21 @@ export interface CountChooseGame extends ChoiceGameBase {
   range: [number, number];
 }
 
-export type ChoiceGame = ListenChooseGame | CountChooseGame;
+/** See a shape, pick the everyday object that has it ("Nón lá" for the triangle). */
+export interface FindObjectGame extends ChoiceGameBase {
+  type: 'find_object';
+  itemType: 'shape';
+  pool: 'learned';
+  /** Not in the package: 3, like the listen games. */
+  minPool?: number;
+}
+
+export type ChoiceGame = ListenChooseGame | CountChooseGame | FindObjectGame;
 
 /** Entries of games.json that are not a ChoiceGame ("trace" is configured by tracing.json). */
 export interface OtherGame {
   id: string;
-  type: 'trace' | 'find_object' | 'sort' | 'build_picture' | 'count_sides';
+  type: 'trace' | 'sort' | 'build_picture' | 'count_sides';
 }
 
 export interface GamesContent {

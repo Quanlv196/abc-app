@@ -20,7 +20,9 @@ export interface ShapeLevelSectionProps {
 export function ShapeLevelSection({ group, statusOf, tileWidth, onOpen }: ShapeLevelSectionProps) {
   return (
     <View style={styles.section}>
-      <AppText variant="counter">{group.name}</AppText>
+      <AppText variant="counter" accessibilityRole="header">
+        {group.name}
+      </AppText>
       <View style={styles.row}>
         {group.shapes.map((shape) => (
           <ShapeTile key={shape.id} shape={shape} status={statusOf(shape.id)} width={tileWidth} onPress={() => onOpen(shape.id)} />

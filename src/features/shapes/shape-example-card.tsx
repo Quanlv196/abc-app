@@ -10,13 +10,14 @@ import { ContentImage } from '@/design-system/components/content-image';
 import { PressScalePressable } from '@/design-system/components/press-scale-pressable';
 import { colors, radius, solidShadow, spacing } from '@/design-system/tokens';
 import { AppText } from '@/design-system/typography';
+import { sentenceCase } from '@/features/learning-item/item-labels';
 
 export function ShapeExampleCard({ example, onPress }: { example: ShapeExample; onPress: () => void }) {
   return (
     <PressScalePressable onPress={onPress} silent accessibilityLabel={example.audio.text} style={styles.card}>
       <ContentImage path={example.image.png} size={104} />
       <AppText variant="body" align="center" numberOfLines={1}>
-        {example.word.charAt(0).toUpperCase() + example.word.slice(1)}
+        {sentenceCase(example.word)}
       </AppText>
       <View style={styles.speaker}>
         <AppIcon name="sound" size={20} color={colors.textPrimary} />

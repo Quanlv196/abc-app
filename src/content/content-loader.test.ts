@@ -43,17 +43,24 @@ describe('content loader', () => {
 });
 
 describe('games', () => {
-  it('lists the three "choose an answer" games, not the tracing ones', () => {
-    expect(getChoiceGames().map((g) => g.id)).toEqual(['game-listen-choose-letter', 'game-listen-choose-number', 'game-count-choose']);
+  it('lists the "choose an answer" games, not the tracing ones', () => {
+    expect(getChoiceGames().map((g) => g.id)).toEqual([
+      'game-listen-choose-letter',
+      'game-listen-choose-number',
+      'game-count-choose',
+      'game-shape-listen-choose',
+      'game-shape-find-object',
+    ]);
     expect(getGame('game-count-choose')?.type).toBe('count_choose');
     expect(getGame('game-trace-letter')).toBeUndefined();
     expect(getGame('nope')).toBeUndefined();
   });
 
-  it('hides the shape games, whose screens do not exist yet, though the package has them', () => {
+  it('hides the shape games that have no screen yet, though the package has them', () => {
     const shapeGames = gamesJson.games.filter((g) => g.id.startsWith('game-shape-'));
     expect(shapeGames).toHaveLength(6);
-    shapeGames.forEach((g) => expect(getGame(g.id)).toBeUndefined());
+    const shown = shapeGames.filter((g) => getGame(g.id)).map((g) => g.type);
+    expect(shown).toEqual(['listen_choose', 'find_object']);
   });
 });
 

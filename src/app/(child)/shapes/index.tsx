@@ -1,26 +1,31 @@
 /**
  * Screen 14 — Hình dạng (mockup `14-be-hoc-hinh`): the 12 shapes in their 3 levels, none
  * locked, a tick on the learned ones and the next one to learn outlined. On focus: "Mình
- * cùng học các hình nhé!". The shortcuts to the shape games come with those games.
+ * cùng học các hình nhé!". Under the shapes: the shape games.
  */
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { getShape, getShapeLevels, getShapes } from '@/content/content-loader';
+import { getChoiceGames, getShape, getShapeLevels, getShapes } from '@/content/content-loader';
 import { AppButton } from '@/design-system/components/app-button';
 import { ScreenContainer } from '@/design-system/components/screen-container';
 import { ScreenHeader } from '@/design-system/components/screen-header';
 import { spacing } from '@/design-system/tokens';
+import { AppText } from '@/design-system/typography';
 import { speakRefs } from '@/features/audio/speak-content-refs';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
+import { gameCardLook } from '@/features/games/game-card-look';
+import { HomeEntryCard } from '@/features/home/home-entry-card';
 import { itemInSentence } from '@/features/learning-item/item-labels';
 import { buildMapNodes, findCurrentNode } from '@/features/learning-map/map-node-layout';
+import { gameHref } from '@/features/navigation/game-hrefs';
 import { itemHref } from '@/features/navigation/learning-item-hrefs';
 import { useActiveProfile } from '@/features/progress/progress-store';
 import { SHAPE_TILE_GAP, ShapeLevelSection } from '@/features/shapes/shape-level-section';
 
 const items = getShapes().map((s) => ({ id: s.id, label: s.name }));
+const shapeGames = getChoiceGames().filter((g) => g.itemType === 'shape');
 /** 4 tiles a row when each gets at least this wide (iPad, landscape phone), else 2. */
 const MIN_WIDE_TILE = 120;
 
@@ -55,6 +60,10 @@ export default function ShapesMapScreen() {
             ))
           : null}
       </View>
+      {shapeGames.length > 0 ? <AppText variant="counter" accessibilityRole="header">Trò chơi hình</AppText> : null}
+      {shapeGames.map((game) => (
+        <HomeEntryCard key={game.id} title={game.title} {...gameCardLook(game)} onPress={() => router.push(gameHref(game))} />
+      ))}
     </ScreenContainer>
   );
 }

@@ -6,8 +6,10 @@ import { getItemsOfType, getNumbers } from '@/content/content-loader';
 import type { ChoiceGame, CountChooseGame, LearningItem, ListenChooseGame } from '@/content/content-types';
 
 import { pickDistractors } from './distractor-picker';
+import { generateFindObjectRounds } from './find-object-rounds';
 import type { GameRound, Rng } from './game-types';
 import { buildLearnedPool } from './learned-pool';
+import { pickTargets } from './pick-round-targets';
 import { shuffle } from './shuffle';
 
 /**
@@ -21,17 +23,6 @@ const SAME_SOUND: readonly (readonly string[])[] = [
 
 function soundsLike(a: LearningItem, b: LearningItem): boolean {
   return a.id !== b.id && SAME_SOUND.some((group) => group.includes(a.id) && group.includes(b.id));
-}
-
-/** Random targets; the same one never comes twice in a row (unless it is the only one). */
-function pickTargets(pool: readonly LearningItem[], rounds: number, rng: Rng): LearningItem[] {
-  const targets: LearningItem[] = [];
-  for (let i = 0; i < rounds; i++) {
-    const options = pool.length > 1 ? pool.filter((item) => item !== targets[i - 1]) : pool;
-    const target = options[Math.floor(rng() * options.length)];
-    if (target) targets.push(target);
-  }
-  return targets;
 }
 
 export function generateListenChooseRounds(
@@ -60,7 +51,12 @@ export function generateCountChooseRounds(game: CountChooseGame, rng: Rng): Game
 }
 
 export function generateRounds(game: ChoiceGame, learnedIds: ReadonlySet<string>, rng: Rng): GameRound[] {
-  return game.type === 'listen_choose'
-    ? generateListenChooseRounds(game, learnedIds, rng)
-    : generateCountChooseRounds(game, rng);
+  switch (game.type) {
+    case 'listen_choose':
+      return generateListenChooseRounds(game, learnedIds, rng);
+    case 'count_choose':
+      return generateCountChooseRounds(game, rng);
+    case 'find_object':
+      return generateFindObjectRounds(game, learnedIds, rng);
+  }
 }

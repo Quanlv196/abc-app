@@ -15,6 +15,11 @@ export function itemLabel(item: LearningItem): string {
   }
 }
 
+/** First letter upper case, for a word on its own: "quả bóng" → "Quả bóng". */
+export function sentenceCase(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
 /** Inside a sentence: "chữ ă", "số 3", "hình tròn". */
 export function itemInSentence(item: LearningItem): string {
   switch (item.type) {

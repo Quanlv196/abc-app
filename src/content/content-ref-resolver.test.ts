@@ -1,5 +1,5 @@
 import { assetRegistry } from './asset-registry.generated';
-import { getChoiceGames, getFeedback, getLetter, getNumber, getShapes, getStickers, getTracing } from './content-loader';
+import { getChoiceGames, getFeedback, getItemsOfType, getLetter, getNumber, getShapes, getStickers, getTracing } from './content-loader';
 import { resolveAudioRef, resolveAudioRefs } from './content-ref-resolver';
 
 const P1_PROMPTS = ['welcome', 'who-is-learning', 'home-question', 'letter-is', 'number-is', 'tap-speaker', 'count-together'];
@@ -37,7 +37,7 @@ describe('content ref resolver (screens 01–09)', () => {
   it('every game prompt, feedback set and feedback sound exists (screen 08)', () => {
     const { sets, sfx } = getFeedback();
     for (const game of getChoiceGames()) {
-      const item = game.itemType === 'letter' ? getLetter('letter-a')! : getNumber('number-1')!;
+      const item = getItemsOfType(game.itemType)[1]!; // [1]: number-0 has no count picture
       const clips = resolveAudioRefs(game.promptSequence, { item });
       expect(clips).toHaveLength(game.promptSequence.length);
       for (const ref of [game.feedback.correct, game.feedback.wrong, 'feedback.sets.thinking']) {

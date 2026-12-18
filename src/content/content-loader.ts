@@ -114,12 +114,11 @@ export function getPrompt(key: string): AudioClip | undefined {
  * Games with a screen. An allow-list: a newer content package may bring types the app cannot
  * play yet, and each would be a broken card in the games hub.
  */
-const CHOICE_GAME_TYPES: readonly string[] = ['listen_choose', 'count_choose'] satisfies ChoiceGame['type'][];
+const CHOICE_GAME_TYPES: readonly string[] = ['listen_choose', 'count_choose', 'find_object'] satisfies ChoiceGame['type'][];
 
-/** The "choose an answer" games, in content order. Shapes wait for their own cards and screens. */
+/** The "choose an answer" games, in content order. */
 export function getChoiceGames(): ChoiceGame[] {
-  return (gamesJson as unknown as GamesContent).games.filter((g): g is ChoiceGame =>
-    CHOICE_GAME_TYPES.includes(g.type) && (g as ChoiceGame).itemType !== 'shape');
+  return (gamesJson as unknown as GamesContent).games.filter((g): g is ChoiceGame => CHOICE_GAME_TYPES.includes(g.type));
 }
 
 export function getGame(id: string): ChoiceGame | undefined {
