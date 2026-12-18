@@ -404,10 +404,14 @@ ngón tay (1 ngón; primary-pointer.ts bỏ ngón thứ 2)
           → trace-evaluator.ts: thuần, O(32)/move, trả TraceEvent[]
   ← TraceEvent: strokeDone, strokeFailed, offPath, progress, glyphDone ...
   → audio: feedback (tracing.json.feedback): sfx.star, feedback.sets.traceDone, sfx.wrong-soft (≤1/s), idle
-  → glyphDone vòng cuối: applyLessonResult(sessionId, mistakes, stars) vào progress store (lưu NGAY)
-  → sau 3 s: router.replace('/lesson-complete', { id, stars })
+  → glyphDone vòng giữa: playFeedbackRef (sfx + voice traceDone), rồi nextRound() sau roundAdvanceDelayMs(spokenMs) = clamp(độ dài voice + 300, 900, 2000) ms (`round-advance-delay.ts`)
+  → glyphDone vòng cuối: playFeedbackSfxOnly (chỉ sfx, không voice; màn 09 có fanfare riêng)
+  → glyphDone vòng cuối: applyLessonResult(sessionId, mistakes, stars) vào progress store (lưu NGAY, trước timer)
+  → sau 800 ms (`LESSON_DONE_MS`): router.replace('/lesson-complete', { id, stars })
   → màn 09: sfx.lesson-complete + sao; "Tiếp" (item kế) hoặc về bản đồ (dismissTo)
 ```
+
+Preload: `use-trace-lesson.ts` nạp voice traceDone lúc mount (`preloadFeedback`); khi vào vòng cuối nạp ảnh màn 09 (`preloadLessonDoneImages`: web `Image.prefetch`, native no-op).
 
 Quy tắc (nguồn: `content/tracing.json`, `traceRulesFor`):
 
@@ -428,13 +432,14 @@ Ghi kết quả:
 - `applyLessonResult` không đổi state nếu `sessionId` đã có trong `appliedSessions` (giữ 20 id): double tap hay render lại không cộng sao hai lần.
 - `totalStars` cộng thêm; `lessons[id].bestStars` giữ mức cao nhất; `items[id]` tăng `attempts` và cộng `mistakes`.
 - Chỉ profile active được ghi. Profile không tồn tại → không đổi gì.
-- Thoát màn 06 trước khi xong bài: không lưu gì (lưu chỉ xảy ra khi glyph cuối xong). Thoát trong 3 s chờ sau glyph cuối: kết quả đã lưu, nhưng không chuyển sang màn 09 (timer bị hủy khi unmount).
+- Thoát màn 06 trước khi xong bài: không lưu gì (lưu chỉ xảy ra khi glyph cuối xong). Thoát trong 800 ms chờ sau glyph cuối: kết quả đã lưu, nhưng không chuyển sang màn 09 (timer bị hủy khi unmount).
 
 Skia và host:
 
 - Chỉ `src/features/tracing/skia/` được import Skia. `tracing-canvas-host.tsx` (native) import thẳng `skia/tracing-canvas`.
 - `tracing-canvas-host.web.tsx`: render placeholder tới khi client, rồi `WithSkiaWeb` tải `/canvaskit.wasm` (đặt trong `public/`) và mới import `skia/`. Static export không chạm Skia.
 - Màn 06 có `ErrorBoundary`: CanvasKit lỗi → "Thử lại" (web: tải lại trang, vì promise đã reject).
+- Card trong `trace-board.tsx` chỉ nảy scale (1 → 1,08 → 1, 400 ms) khi xong vòng. Lúc tô phải ở scale 1: web RNGH đọc toạ độ chạm qua `getBoundingClientRect` của tổ tiên đã transform, scale khác 1 làm điểm chạm lệch.
 
 Sao lưu: không còn màn ẩn `/backup` (đã gỡ ở P5). Module `progress-backup.ts` giữ nguyên; giao diện ở khu phụ huynh, mục 16.5.
 

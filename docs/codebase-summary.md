@@ -112,7 +112,8 @@ abc-app/
 | `src/features/audio/create-audio-player-service.ts` | Logic 2 kênh, generation/voice/owner token | Không import React; nhận `AudioBackend` |
 | `src/features/audio/use-screen-audio.ts` | Hook claim/release audio theo focus màn | Dùng `useIsFocused` của expo-router |
 | `src/features/audio/web-audio-backend.ts` | Web Audio: 1 AudioContext, buffer cache, resume ≤ 300 ms | Chỉ `audio-player-service.web.ts` import |
-| `src/features/feedback/feedback-player.ts` | Mọi sfx (kể cả tap) qua `playSfx`, kiểm `settings.sfxEnabled`; voice `random_no_repeat` sau 250 ms; `playFeedbackWithVoice` đọc câu đồ vật (Tìm đồ vật) | `runLater` nên rời màn là hủy |
+| `src/features/feedback/feedback-player.ts` | Mọi sfx (kể cả tap) qua `playSfx`, kiểm `settings.sfxEnabled`; voice `random_no_repeat` sau 250 ms; `playFeedbackWithVoice` đọc câu đồ vật (Tìm đồ vật); `playFeedbackSfxOnly` chỉ phát sfx (vòng cuối tô) | `runLater` nên rời màn là hủy |
+| `src/features/feedback/preload-lesson-done-images.web.ts` | Nạp ảnh màn 09 (`Image.prefetch`) khi vào vòng cuối tô | Bản `.ts` native là no-op |
 | `src/features/progress/progress-store.ts` | Store zustand persist `abc-progress` v1; `update(reducer)` | `merge` và `onRehydrateStorage` quyết định recovery |
 | `src/features/progress/guarded-progress-storage.ts` | Ghi bị chặn khi read-only; `writeFailed`; backup raw | `MAX_RAW_BACKUPS = 5` |
 | `src/features/progress/progress-recovery-actions.ts` | `replaceAllSaved` (giữ màn khi ghi lỗi), `savePendingProgress`, `restoreFromJson`, `startOver` | Dùng cho màn recovery và khu phụ huynh |
@@ -132,7 +133,8 @@ abc-app/
 | `scripts/generate-asset-registry.mjs` | Sinh registry từ JSON | Lỗi nếu asset không có trong allow-list hoặc trên đĩa |
 | `src/features/tracing/trace-evaluator.ts` | Đánh giá nét (thuần, không React/Skia) | Port `trace-engine.js`; auto-continue không fail nét kế; hình giữ nét khi nhấc tay (`resumeOnLift`) |
 | `src/features/tracing/trace-lesson-session.ts` | Một bài tô: nhiều vòng, tổng lỗi, hint | Gọi evaluator theo vòng |
-| `src/features/tracing/use-trace-lesson.ts` | Hook màn 06: input → session, audio, lưu kết quả, chuyển màn 09 | Lưu `applyLessonResult` một lần khi xong bài |
+| `src/features/tracing/use-trace-lesson.ts` | Hook màn 06: input → session, audio, lưu kết quả, chuyển màn 09 | Lưu `applyLessonResult` một lần khi xong bài; vòng giữa theo `round-advance-delay.ts`, vòng cuối sang màn 09 sau 800 ms |
+| `src/features/tracing/round-advance-delay.ts` | Nhịp chuyển vòng: clamp(độ dài lời khen + 300, 900, 2000) ms | Test: `round-advance-delay.test.ts` |
 | `src/features/tracing/trace-rules-for-profile.ts` | Luật tô theo độ khó và loại item | Hình: `resumeOnLift`, `SHAPE_COMPLETE_AT` 0,95 (chờ QA iPad); chữ/số giữ `tracing.json` |
 | `src/features/tracing/trace-stroke-geometry.ts` | Hình học nét (thuần): khoảng cách, điểm gần nhất phía trước | Dùng bởi `trace-evaluator.ts` |
 | `src/features/tracing/primary-pointer.ts` | Chỉ nhận một ngón (ngón thứ 2 bị bỏ qua) | Dùng bởi `skia/use-trace-gesture.ts` |

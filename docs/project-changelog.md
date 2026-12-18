@@ -5,6 +5,21 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-18
 
+### Tô chữ, nhịp chuyển vòng và màn 09 (commit `97069fb`, có trong preview; chưa QA iPad)
+
+Chuyển vòng tô không còn chờ cố định 2 s; vòng cuối vào màn 09 sau 0,8 s thay vì 3 s. Lời khen phát đủ rồi mới sang vòng kế.
+
+#### Changed
+- Chuyển vòng (thường → hoa): chờ `roundAdvanceDelayMs(spokenMs)` = clamp(độ dài lời khen + 300, 900, 2000) ms (`src/features/tracing/round-advance-delay.ts`). Thực tế 1410–2000 ms khi có lời khen.
+- Vòng cuối: chỉ phát sfx của set traceDone (`playFeedbackSfxOnly`, `feedback-player.ts`), không đọc lời khen (màn 09 có fanfare riêng). Sang màn 09 sau 800 ms (trước 3000 ms). Kết quả vẫn lưu trước khi đặt timer.
+- Preload: `use-trace-lesson.ts` nạp voice traceDone lúc mount; ảnh màn 09 nạp khi vào vòng cuối qua `src/features/feedback/preload-lesson-done-images.web.ts` (`Image.prefetch`; bản `.ts` native là no-op).
+- `trace-board.tsx`: card nảy scale 1 → 1,08 → 1 (140 + 260 ms) khi xong vòng; reset về 1 khi vòng chưa xong.
+
+#### Lưu ý
+- Card chỉ nảy scale lúc xong vòng, không lúc tô. Web RNGH đọc toạ độ chạm qua `getBoundingClientRect` của tổ tiên đã transform; nếu card scale khi đang tô, điểm chạm lệch.
+- Chưa QA iPad (nhịp chuyển vòng, cảm giác nảy, âm vòng cuối).
+- Kiểm trên máy: jest 51 suite / 808 test pass; `tsc` 0 lỗi; `build:web` pass.
+
 ### Hình dạng, phase 4 — Ghép hình (commit `29d497a`, `70231f0` trên main; preview đã deploy, chưa QA iPad)
 
 Bé ghép hình: kéo từng mảnh từ khay vào viền nét đứt của tranh. Tranh chọn ngẫu nhiên từ các hình đã học.
