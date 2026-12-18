@@ -44,7 +44,9 @@ export interface TraceLessonOptions {
 }
 
 export function useTraceLesson({ item, difficulty, onComplete }: TraceLessonOptions) {
-  const [session] = useState(() => createTraceLessonSession(traceRoundsFor(item), traceRulesFor(difficulty, item.type), rules.hintAfterFails));
+  const [session] = useState(() =>
+    createTraceLessonSession(traceRoundsFor(item), (round) => traceRulesFor(difficulty, item.type, round.guides), rules.hintAfterFails),
+  );
   const [sessionId] = useState(newSessionId);
   const [idle] = useState(() => createIdlePrompter(rules.idleHintSeconds * 1000, MAX_IDLE_PROMPTS, promptWhenQuiet));
   const [view, setView] = useState(() => session.view());

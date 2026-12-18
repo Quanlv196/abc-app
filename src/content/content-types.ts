@@ -33,9 +33,16 @@ export interface TraceStroke {
   points?: Point[];
 }
 
+/** Which writing lines of tracing.json a glyph is drawn on (and scored with). */
+export type GuideSetKey = 'guides' | 'guidesLower';
+
 export interface GlyphTrace {
   strokeCount: number;
   strokes: TraceStroke[];
+  /** Letters only (content ≥ 1.5.0): lower case = "guidesLower", upper case = "guides". Numbers: absent = "guides". */
+  guides?: GuideSetKey;
+  /** Letters only: "tap-viet-lop-1" (lower case) or "in-hoa" (upper case). */
+  style?: string;
 }
 
 export interface LetterItem {
@@ -112,10 +119,15 @@ export interface FeedbackContent {
 
 /** The parts of tracing.json the app reads (strokes live on the letters/numbers/shapes). */
 export interface TracingContent {
+  /** Upper case and numbers (print style). */
   guides: { top: number; mid: number; base: number; bottom: number };
+  /** Lower case, Tập viết lớp 1 squared paper: `lines` = 9 lines `li` apart; bold `base` and `mid`. */
+  guidesLower: { li: number; lines: number[]; top: number; mid: number; base: number; bottom: number };
   rules: {
     tolerance: number;
     toleranceEasy: number;
+    /** Lower case strokes are smaller: tolerance for `guidesLower` glyphs. */
+    toleranceLower: number;
     startRadius: number;
     dotRadius: number;
     completeAt: number;

@@ -3,7 +3,7 @@
  * number is the same glyph twice, a shape is traced once. Wraps one evaluator per round,
  * adds up fails over the whole lesson and decides when the hand hint shows.
  */
-import type { LearningItem, Point, TraceStroke } from '@/content/content-types';
+import type { GuideSetKey, LearningItem, Point, TraceStroke } from '@/content/content-types';
 
 import { createTraceEvaluator, type TraceEvaluator } from './trace-evaluator';
 import type { TraceEvent, TraceInput, TraceRules } from './trace-types';
@@ -11,6 +11,8 @@ import type { TraceEvent, TraceInput, TraceRules } from './trace-types';
 export interface TraceRound {
   label: string;
   strokes: readonly TraceStroke[];
+  /** Writing lines the glyph sits on; null = none (shapes). Also picks the tolerance. */
+  guides: GuideSetKey | null;
 }
 
 /** What the screen renders; a new object per read, only changes on stroke/round events. */
@@ -18,6 +20,7 @@ export interface TraceLessonView {
   round: number;
   label: string;
   strokes: readonly TraceStroke[];
+  guides: GuideSetKey | null;
   /** Completed strokes = index of the current stroke. */
   strokeIndex: number;
   /** 0–1 of the current stroke already traced (> 0 only when a paused stroke resumes). */
@@ -42,30 +45,31 @@ export interface TraceLessonSession extends TraceInput {
 export function traceRoundsFor(item: LearningItem): TraceRound[] {
   if (item.type === 'letter') {
     return [
-      { label: item.char, strokes: item.trace.lower.strokes },
-      { label: item.upper, strokes: item.trace.upper.strokes },
+      { label: item.char, strokes: item.trace.lower.strokes, guides: item.trace.lower.guides ?? 'guides' },
+      { label: item.upper, strokes: item.trace.upper.strokes, guides: item.trace.upper.guides ?? 'guides' },
     ];
   }
   // The title already says "hình": "Tô hình" + "tròn".
-  if (item.type === 'shape') return [{ label: item.name.replace(/^Hình /, ''), strokes: item.trace.strokes }];
-  const round = { label: item.digit, strokes: item.trace.strokes };
+  if (item.type === 'shape') return [{ label: item.name.replace(/^Hình /, ''), strokes: item.trace.strokes, guides: null }];
+  const round: TraceRound = { label: item.digit, strokes: item.trace.strokes, guides: item.trace.guides ?? 'guides' };
   return [round, round];
 }
 
 export function createTraceLessonSession(
   rounds: readonly TraceRound[],
-  rules: TraceRules,
+  /** Per round: lower case letters are scored tighter than upper case (tracing.json). */
+  rulesFor: (round: TraceRound) => TraceRules,
   hintAfterFails: number,
 ): TraceLessonSession {
   let round = 0;
   let previousFails = 0; // from finished rounds and restarts
   let strokeFails = 0; // on the current stroke, for the hint
-  let evaluator: TraceEvaluator = createTraceEvaluator(rounds[0]!.strokes, rules);
+  let evaluator: TraceEvaluator = createTraceEvaluator(rounds[0]!.strokes, rulesFor(rounds[0]!));
 
   function newEvaluator(): void {
     previousFails += evaluator.state.fails;
     strokeFails = 0;
-    evaluator = createTraceEvaluator(rounds[round]!.strokes, rules);
+    evaluator = createTraceEvaluator(rounds[round]!.strokes, rulesFor(rounds[round]!));
   }
 
   function track(events: TraceEvent[]): TraceEvent[] {
@@ -90,6 +94,7 @@ export function createTraceLessonSession(
         round,
         label: rounds[round]!.label,
         strokes: rounds[round]!.strokes,
+        guides: rounds[round]!.guides,
         strokeIndex: stroke,
         progress,
         resumePoint: evaluator.resumePoint(),

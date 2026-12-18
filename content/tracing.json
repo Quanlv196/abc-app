@@ -1,5 +1,5 @@
 {
- "version": "1.4.0",
+ "version": "1.5.0",
  "box": {
   "width": 100,
   "height": 100,
@@ -10,13 +10,32 @@
   "mid": 50.8,
   "base": 83.6,
   "bottom": 98.36,
-  "note": "top = đầu chữ hoa và nét cao (b, d, h...), mid = đường giữa chữ thường, base = đường kẻ chân, bottom = đuôi dưới (g, p, q, y). Dấu mũ, dấu trăng của chữ hoa nằm phía trên top."
+  "note": "Dùng cho chữ hoa và chữ số. top = đầu chữ hoa, base = đường kẻ chân. Dấu mũ, dấu trăng của chữ hoa nằm phía trên top."
+ },
+ "guidesLower": {
+  "li": 11.0,
+  "lines": [
+   6.0,
+   17.0,
+   28.0,
+   39.0,
+   50.0,
+   61.0,
+   72.0,
+   83.0,
+   94.0
+  ],
+  "top": 6.0,
+  "mid": 39.0,
+  "base": 61.0,
+  "bottom": 94.0,
+  "note": "Dùng cho chữ thường mẫu Tập viết lớp 1. lines = 9 dòng kẻ ô li, mỗi li cách nhau 11 đơn vị. base = đường kẻ chân, mid = cao 2 li (a, c, o...), top = cao 5 li (b, h, k, l), bottom = sâu 3 li (g, y). Nên kẻ đậm base và mid."
  },
  "strokeFields": {
   "order": "thứ tự nét, bắt đầu từ 1",
   "kind": "line | curve | mixed | dot",
   "d": "đường SVG chuẩn (M, L, C tuyệt đối) để vẽ chữ mờ và nét đã tô",
-  "points": "32 điểm cách đều nhau dọc theo nét, dùng để chấm điểm ngón tay",
+  "points": "các điểm cách đều nhau dọc theo nét (32 điểm, chữ thường và hình khối 48 điểm), dùng để chấm điểm ngón tay",
   "start / end": "điểm bắt đầu (chấm xanh có số) và điểm kết thúc (mũi tên)",
   "startDir": "vectơ hướng đi lúc bắt đầu, để vẽ mũi tên gợi ý",
   "length": "độ dài nét theo đơn vị ô",
@@ -25,6 +44,7 @@
  "rules": {
   "tolerance": 12,
   "toleranceEasy": 16,
+  "toleranceLower": 8,
   "startRadius": 10,
   "dotRadius": 10,
   "completeAt": 0.85,
@@ -98,7 +118,7 @@
   "lowerGlyphs": 29,
   "upperGlyphs": 29,
   "numbers": 11,
-  "strokes": 137,
+  "strokes": 135,
   "shapes": 12,
   "shapeStrokes": 13
  },

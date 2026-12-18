@@ -16,7 +16,15 @@ import { boardGeometry } from './trace-types';
 
 const PULSE = { scale: 1.18, durationMs: 650 };
 
-export function StartDotOverlay({ stroke, at, size }: { stroke: TraceStroke; at: Point; size: number }) {
+interface StartDotOverlayProps {
+  stroke: TraceStroke;
+  at: Point;
+  size: number;
+  /** Shrinks the dot with the glyph (lower case, see `glyphScaleFor`). */
+  glyphScale: number;
+}
+
+export function StartDotOverlay({ stroke, at, size, glyphScale }: StartDotOverlayProps) {
   const pulse = useSharedValue(1);
   useEffect(() => {
     pulse.set(withRepeat(withTiming(PULSE.scale, { duration: PULSE.durationMs }), -1, true));
@@ -25,7 +33,7 @@ export function StartDotOverlay({ stroke, at, size }: { stroke: TraceStroke; at:
 
   const { scale, offset } = boardGeometry(size);
   const { color, radius } = getTracing().style.startDot;
-  const r = radius * scale;
+  const r = radius * glyphScale * scale;
   const [x, y] = at;
   const position = { left: offset + x * scale - r, top: offset + y * scale - r, width: r * 2, height: r * 2, borderRadius: r };
 

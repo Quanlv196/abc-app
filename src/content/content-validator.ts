@@ -45,7 +45,18 @@ export function letterErrors(v: unknown): string[] {
   const okHighlight = Array.isArray(ex.highlight) && ex.highlight.every((i) => Number.isInteger(i) && i >= 0 && i < chars);
   if (!okHighlight) errors.push('example.highlight');
   errors.push(...imageErrors(ex.image, 'example.image'), ...audioErrors(ex.audio, 'example.audio'));
-  return errors;
+  return [...errors, ...traceGuidesErrors(v.trace)];
+}
+
+const GUIDE_SET_KEYS: readonly unknown[] = ['guides', 'guidesLower'];
+
+/** The board draws the lines (and scores with the tolerance) named by `trace.<case>.guides`. */
+function traceGuidesErrors(trace: unknown): string[] {
+  if (!isObj(trace)) return [];
+  return ['lower', 'upper'].filter((c) => {
+    const glyph = trace[c];
+    return isObj(glyph) && glyph.guides !== undefined && !GUIDE_SET_KEYS.includes(glyph.guides);
+  }).map((c) => `trace.${c}.guides`);
 }
 
 export function numberErrors(v: unknown): string[] {

@@ -94,6 +94,13 @@ describe('content validator', () => {
     expect(() => validateLetters(letters, true)).toThrow(/example.highlight/);
     expect(validateLetters({}, false)).toEqual([]);
   });
+
+  it('reports an unknown trace.<case>.guides value', () => {
+    const letters = JSON.parse(JSON.stringify(getLetters())) as { trace: { lower: { guides: string } } }[];
+    letters[0]!.trace.lower.guides = 'bogus';
+    expect(() => validateLetters(letters, true)).toThrow(/trace\.lower\.guides/);
+    expect(validateLetters(letters, false)).toHaveLength(28);
+  });
 });
 
 describe('getNextItem', () => {

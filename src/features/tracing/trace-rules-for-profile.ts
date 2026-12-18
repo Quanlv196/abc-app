@@ -1,9 +1,10 @@
 /**
  * Evaluator rules from `content/tracing.json` for a profile's difficulty
- * ("easy" = wider path tolerance, set per child in the parent area) and the item type.
+ * ("easy" = wider path tolerance, set per child in the parent area), the item type and
+ * the writing lines the glyph sits on (lower case letters are smaller: tighter tolerance).
  */
 import { getTracing } from '@/content/content-loader';
-import type { LearningItem } from '@/content/content-types';
+import type { GuideSetKey, LearningItem } from '@/content/content-types';
 import type { ProfileProgress } from '@/features/progress/progress-types';
 
 import type { TraceRules } from './trace-types';
@@ -15,10 +16,26 @@ import type { TraceRules } from './trace-types';
  */
 export const SHAPE_COMPLETE_AT = 0.95;
 
-export function traceRulesFor(difficulty: ProfileProgress['traceDifficulty'], itemType?: LearningItem['type']): TraceRules {
-  const { tolerance, toleranceEasy, startRadius, dotRadius, completeAt, maxSkip, failAfterOffPathMs } = getTracing().rules;
+type TracingRules = ReturnType<typeof getTracing>['rules'];
+
+/**
+ * The content gives no "easy" tolerance for lower case: widen `toleranceLower` by the
+ * same ratio as upper case (12 → 16), i.e. 8 → 11.
+ */
+function toleranceFor(easy: boolean, guides: GuideSetKey | null | undefined, r: TracingRules): number {
+  if (guides !== 'guidesLower') return easy ? r.toleranceEasy : r.tolerance;
+  return easy ? Math.round((r.toleranceLower * r.toleranceEasy) / r.tolerance) : r.toleranceLower;
+}
+
+export function traceRulesFor(
+  difficulty: ProfileProgress['traceDifficulty'],
+  itemType?: LearningItem['type'],
+  guides?: GuideSetKey | null,
+): TraceRules {
+  const content = getTracing().rules;
+  const { startRadius, dotRadius, completeAt, maxSkip, failAfterOffPathMs } = content;
   const rules = {
-    tolerance: difficulty === 'easy' ? toleranceEasy : tolerance,
+    tolerance: toleranceFor(difficulty === 'easy', guides, content),
     startRadius,
     dotRadius,
     completeAt,

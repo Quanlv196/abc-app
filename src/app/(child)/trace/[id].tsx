@@ -87,7 +87,7 @@ function TraceLesson({ item, difficulty }: { item: LearningItem; difficulty: Pro
       }
     >
       <ScreenHeader title={`Tô ${kind} ${view.label}`} />
-      <TraceBoard view={view} input={input} showGuides={!isShape} />
+      <TraceBoard view={view} input={input} />
       <AppText variant="parentBody" color={colors.textMuted} align="center">
         {isShape ? 'Kéo ngón tay từ chấm xanh theo viền hình' : `Kéo ngón tay từ chấm xanh theo nét ${kind}`}
       </AppText>

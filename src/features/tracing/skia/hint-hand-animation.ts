@@ -1,7 +1,8 @@
 /**
  * Demo hand: loops along the current stroke from `from` (0–1, the part already traced) to its
  * end, or taps in place on a dot, while visible.
- * Returns the transform of a hand drawn on a 24×24 grid whose fingertip is at HAND_TIP.
+ * Returns the transform of a hand drawn on a 24×24 grid whose fingertip is at HAND_TIP,
+ * shrunk by `glyphScale` with the glyph (lower case).
  */
 import { useEffect } from 'react';
 import { Easing, useDerivedValue, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -18,7 +19,7 @@ const MIN_TRAVEL_MS = 900;
 const MS_PER_UNIT = 22; // calm pace: a 100-unit stroke takes ~2.2s
 const PAUSE_MS = 500;
 
-export function useHintHand(stroke: TraceStroke | undefined, visible: boolean, from = 0) {
+export function useHintHand(stroke: TraceStroke | undefined, visible: boolean, from = 0, glyphScale = 1) {
   const travel = useSharedValue(0);
   const length = (stroke?.length ?? 0) * (1 - from);
 
@@ -40,6 +41,8 @@ export function useHintHand(stroke: TraceStroke | undefined, visible: boolean, f
 
   const points = stroke?.points ?? (stroke ? [stroke.center ?? stroke.start] : [[0, 0] as [number, number]]);
 
+  const handScale = HAND_SCALE * glyphScale;
+
   return useDerivedValue(() => {
     const at = (from + travel.get() * (1 - from)) * (points.length - 1);
     const i = Math.min(Math.floor(at), points.length - 1);
@@ -48,11 +51,11 @@ export function useHintHand(stroke: TraceStroke | undefined, visible: boolean, f
     const x = a[0] + (b[0] - a[0]) * (at - i);
     const y = a[1] + (b[1] - a[1]) * (at - i);
     // A dot has nowhere to travel: bob the hand so it reads as "tap here".
-    const bob = points.length === 1 ? Math.sin(travel.get() * Math.PI) * 5 : 0;
+    const bob = points.length === 1 ? Math.sin(travel.get() * Math.PI) * 5 * glyphScale : 0;
     return [
-      { translateX: x - HAND_TIP.x * HAND_SCALE },
-      { translateY: y + bob - HAND_TIP.y * HAND_SCALE },
-      { scale: HAND_SCALE },
+      { translateX: x - HAND_TIP.x * handScale },
+      { translateY: y + bob - HAND_TIP.y * handScale },
+      { scale: handScale },
     ];
   });
 }

@@ -2,9 +2,21 @@
  * Tracing vocabulary shared by the evaluator, the lesson session and the Skia canvas.
  * All points are in the 100×100 trace box (origin top-left, y down).
  */
-import type { Point } from '@/content/content-types';
+import type { GuideSetKey, Point } from '@/content/content-types';
 
 export const TRACE_BOX = 100;
+
+/**
+ * Lower case (Tập viết lớp 1) glyphs are ~22 units tall against ~57 for upper case: their
+ * strokes, start dot, arrow and demo hand are drawn this much smaller, or the 9-unit strokes
+ * would fill the loops of b, h, k, l, g, y and the eyes of a, e (the content keeps one style).
+ */
+export const LOWER_GLYPH_SCALE = 0.6;
+
+/** Drawing scale of a glyph on these writing lines (1 for print lines and shapes). */
+export function glyphScaleFor(guides: GuideSetKey | null): number {
+  return guides === 'guidesLower' ? LOWER_GLYPH_SCALE : 1;
+}
 
 /** Drawn around the box: strokes are 9 units thick, so tails (g, p, q, y) reach past y=100. */
 const BOARD_MARGIN = 4;

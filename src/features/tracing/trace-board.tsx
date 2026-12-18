@@ -10,7 +10,7 @@ import { colors, radius, sizes, solidShadow, spacing } from '@/design-system/tok
 
 import { StartDotOverlay } from './start-dot-overlay';
 import type { TraceLessonView } from './trace-lesson-session';
-import type { TraceInput } from './trace-types';
+import { glyphScaleFor, type TraceInput } from './trace-types';
 import { TracingCanvasHost } from './tracing-canvas-host';
 
 const MAX_HEIGHT_RATIO = 0.55;
@@ -49,17 +49,15 @@ function boardSize(windowWidth: number, windowHeight: number): number {
 export interface TraceBoardProps {
   view: TraceLessonView;
   input: TraceInput;
-  /** Writing lines behind letters and numbers; none behind a shape. */
-  showGuides: boolean;
 }
 
-export function TraceBoard({ view, input, showGuides }: TraceBoardProps) {
+export function TraceBoard({ view, input }: TraceBoardProps) {
   const { width, height } = useWindowDimensions();
   const [locked, setLocked] = useState(() => ({ round: view.round, size: boardSize(width, height) }));
   if (locked.round !== view.round) setLocked({ round: view.round, size: boardSize(width, height) });
   const bounceStyle = useRoundDoneBounce(view.roundDone);
 
-  const { strokes, strokeIndex, progress, resumePoint, showHint } = view;
+  const { strokes, guides, strokeIndex, progress, resumePoint, showHint } = view;
   const current = strokes[strokeIndex];
   // A dot is tapped on its centre; a stroke starts (or goes on) at the evaluator's point.
   const dotAt = current?.kind === 'dot' ? (current.center ?? current.start) : resumePoint;
@@ -71,11 +69,11 @@ export function TraceBoard({ view, input, showGuides }: TraceBoardProps) {
           strokes={strokes}
           strokeIndex={strokeIndex}
           progress={progress}
-          showGuides={showGuides}
+          guides={guides}
           showHint={showHint}
           input={input}
         />
-        {current && dotAt ? <StartDotOverlay stroke={current} at={dotAt} size={locked.size} /> : null}
+        {current && dotAt ? <StartDotOverlay stroke={current} at={dotAt} size={locked.size} glyphScale={glyphScaleFor(guides)} /> : null}
       </View>
     </Animated.View>
   );

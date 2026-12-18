@@ -5,7 +5,7 @@
  *  - Auto-continue: when a stroke completes with the finger already on the next start
  *    dot, the next stroke starts by itself. Such a stroke can complete but never FAIL:
  *    strokes complete at 85%, so the child is usually still finishing the previous one,
- *    and its end may lead away ("R") or rest right beside a short hook ("ơ", "Ư").
+ *    and its end may lead away ("R") or rest right beside the next start ("a", "g", "q").
  *  - Moves are walked in small steps from the previous finger position. `maxSkip` is a
  *    limit per step, so without this a quick stroke (few touch events) was rejected.
  *  - `resumeOnLift` (shapes, whose outline is one long stroke): lifting, failing or an

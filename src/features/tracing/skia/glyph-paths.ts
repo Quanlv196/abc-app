@@ -20,19 +20,24 @@ export function buildStrokeShapes(strokes: readonly TraceStroke[]): StrokeShape[
 
 const ARROW = { gap: 7, length: 9, head: 3.5 };
 
-/** Small arrow just past the start dot, pointing along the stroke's first direction. */
-export function buildStartArrow(stroke: TraceStroke): SkPath | null {
+/**
+ * Small arrow just past the start dot, pointing along the stroke's first direction.
+ * `glyphScale` shrinks it with the glyph (lower case).
+ */
+export function buildStartArrow(stroke: TraceStroke, glyphScale = 1): SkPath | null {
   if (!stroke.startDir) return null;
   const [dx, dy] = stroke.startDir;
   const [sx, sy] = stroke.start;
+  const gap = ARROW.gap * glyphScale;
+  const head = ARROW.head * glyphScale;
+  const tipAt = gap + ARROW.length * glyphScale;
   const at = (along: number, side: number): [number, number] => [sx + dx * along - dy * side, sy + dy * along + dx * side];
-  const tip = at(ARROW.gap + ARROW.length, 0);
-  const neck = ARROW.gap + ARROW.length - ARROW.head;
+  const tip = at(tipAt, 0);
   return Skia.PathBuilder.Make()
-    .moveTo(...at(ARROW.gap, 0))
+    .moveTo(...at(gap, 0))
     .lineTo(...tip)
-    .moveTo(...at(neck, ARROW.head))
+    .moveTo(...at(tipAt - head, head))
     .lineTo(...tip)
-    .lineTo(...at(neck, -ARROW.head))
+    .lineTo(...at(tipAt - head, -head))
     .build();
 }

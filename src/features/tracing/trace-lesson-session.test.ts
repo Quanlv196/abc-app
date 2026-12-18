@@ -5,7 +5,8 @@ import { createTraceLessonSession, traceRoundsFor, type TraceLessonSession } fro
 import { traceRulesFor } from './trace-rules-for-profile';
 
 const HINT_AFTER = 2;
-const letterSession = (id: string) => createTraceLessonSession(traceRoundsFor(getLetter(id)!), traceRulesFor('normal'), HINT_AFTER);
+const letterSession = (id: string) =>
+  createTraceLessonSession(traceRoundsFor(getLetter(id)!), (r) => traceRulesFor('normal', 'letter', r.guides), HINT_AFTER);
 
 let clock = 0;
 function traceStroke(s: TraceLessonSession, stroke: TraceStroke, portion = 1): void {
@@ -19,10 +20,29 @@ const failOnce = (s: TraceLessonSession) => traceStroke(s, s.view().strokes[s.vi
 
 describe('trace lesson session', () => {
   it('letters go lower → upper, numbers repeat the same glyph, shapes are traced once', () => {
-    expect(traceRoundsFor(getLetter('letter-aw')!).map((r) => r.label)).toEqual(['ă', 'Ă']);
+    expect(traceRoundsFor(getLetter('letter-aw')!).map((r) => [r.label, r.guides])).toEqual([
+      ['ă', 'guidesLower'],
+      ['Ă', 'guides'],
+    ]);
     const rounds = traceRoundsFor(getNumber('number-10')!);
-    expect(rounds.map((r) => r.label)).toEqual(['10', '10']);
-    expect(traceRoundsFor(getShape('shape-trai-tim')!)).toEqual([{ label: 'trái tim', strokes: getShape('shape-trai-tim')!.trace.strokes }]);
+    expect(rounds.map((r) => [r.label, r.guides])).toEqual([
+      ['10', 'guides'],
+      ['10', 'guides'],
+    ]);
+    expect(traceRoundsFor(getShape('shape-trai-tim')!)).toEqual([
+      { label: 'trái tim', strokes: getShape('shape-trai-tim')!.trace.strokes, guides: null },
+    ]);
+  });
+
+  it('scores each round with its own rules and shows its writing lines', () => {
+    const rounds = traceRoundsFor(getLetter('letter-c')!);
+    const rulesFor = jest.fn((r: (typeof rounds)[number]) => traceRulesFor('normal', 'letter', r.guides));
+    const s = createTraceLessonSession(rounds, rulesFor, HINT_AFTER);
+    expect(s.view().guides).toBe('guidesLower');
+    traceGlyph(s);
+    s.nextRound();
+    expect(s.view().guides).toBe('guides');
+    expect(rulesFor.mock.calls.map(([r]) => r.label)).toEqual(['c', 'C']);
   });
 
   it('runs both rounds and adds up fails', () => {

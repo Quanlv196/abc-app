@@ -26,6 +26,15 @@ describe('traceRulesFor', () => {
     expect(easy).toEqual({ ...shared, tolerance: toleranceEasy });
   });
 
+  it('lower case (guidesLower) uses toleranceLower, and on easy widens it like upper case', () => {
+    const { tolerance, toleranceEasy, toleranceLower } = getTracing().rules;
+    expect(traceRulesFor('normal', 'letter', 'guidesLower').tolerance).toBe(8);
+    expect(traceRulesFor('easy', 'letter', 'guidesLower').tolerance).toBe(11); // 8 × 16 / 12, rounded
+    expect(toleranceLower).toBe(8);
+    expect(traceRulesFor('normal', 'letter', 'guides').tolerance).toBe(tolerance);
+    expect(traceRulesFor('easy', 'number', 'guides').tolerance).toBe(toleranceEasy);
+  });
+
   it('a hand 14 units off the line is accepted on easy and rejected on normal', () => {
     const offBy14 = (difficulty: 'easy' | 'normal') => {
       const ev = createTraceEvaluator([VERTICAL], traceRulesFor(difficulty));

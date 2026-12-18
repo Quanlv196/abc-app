@@ -4,18 +4,19 @@
  * and is never accepted when traced backwards. Jitter is seeded → reproducible.
  */
 import { getLetters, getNumbers } from '@/content/content-loader';
-import type { Point, TraceStroke } from '@/content/content-types';
+import type { GlyphTrace, Point } from '@/content/content-types';
 
 import { createSeededRandom } from './seeded-random';
 import { createTraceEvaluator } from './trace-evaluator';
 import { traceRulesFor } from './trace-rules-for-profile';
 
-const glyphs: [string, TraceStroke[]][] = [
-  ...getLetters().flatMap((l): [string, TraceStroke[]][] => [
-    [l.char, l.trace.lower.strokes],
-    [l.upper, l.trace.upper.strokes],
+/** Label + the glyph (strokes and writing lines: lower case is scored tighter). */
+const glyphs: [string, GlyphTrace][] = [
+  ...getLetters().flatMap((l): [string, GlyphTrace][] => [
+    [l.char, l.trace.lower],
+    [l.upper, l.trace.upper],
   ]),
-  ...getNumbers().map((n): [string, TraceStroke[]] => [n.digit, n.trace.strokes]),
+  ...getNumbers().map((n): [string, GlyphTrace] => [n.digit, n.trace]),
 ];
 
 const FRAME_MS = 16;
@@ -27,10 +28,10 @@ interface FingerOptions {
   samples?: number; // touch events per stroke (default: every point)
 }
 
-function trace(strokes: TraceStroke[], { jitter = 0, reverse = false, lingerMs = 0, samples }: FingerOptions) {
+function trace({ strokes, guides }: GlyphTrace, { jitter = 0, reverse = false, lingerMs = 0, samples }: FingerOptions) {
   const random = createSeededRandom(20261215);
   const shaky = (p: Point): Point => [p[0] + (random() * 2 - 1) * jitter, p[1] + (random() * 2 - 1) * jitter];
-  const evaluator = createTraceEvaluator(strokes, traceRulesFor('normal'));
+  const evaluator = createTraceEvaluator(strokes, traceRulesFor('normal', 'letter', guides));
   let t = 0;
   for (const s of strokes) {
     if (!s.points) {
@@ -54,19 +55,19 @@ describe('every glyph in the content package', () => {
     expect(glyphs).toHaveLength(69);
   });
 
-  it.each(glyphs)('%s: shaky finger (±4) finishes with 0 fails', (_label, strokes) => {
-    expect(trace(strokes, { jitter: 4 })).toMatchObject({ finished: true, fails: 0 });
+  it.each(glyphs)('%s: shaky finger (±4) finishes with 0 fails', (_label, glyph) => {
+    expect(trace(glyph, { jitter: 4 })).toMatchObject({ finished: true, fails: 0 });
   });
 
-  it.each(glyphs)('%s: resting a second on each stroke end is never a fail', (_label, strokes) => {
-    expect(trace(strokes, { jitter: 4, lingerMs: 1000 })).toMatchObject({ finished: true, fails: 0 });
+  it.each(glyphs)('%s: resting a second on each stroke end is never a fail', (_label, glyph) => {
+    expect(trace(glyph, { jitter: 4, lingerMs: 1000 })).toMatchObject({ finished: true, fails: 0 });
   });
 
-  it.each(glyphs)('%s: a quick flick (5 touch events per stroke) finishes with 0 fails', (_label, strokes) => {
-    expect(trace(strokes, { jitter: 1, samples: 5 })).toMatchObject({ finished: true, fails: 0 });
+  it.each(glyphs)('%s: a quick flick (5 touch events per stroke) finishes with 0 fails', (_label, glyph) => {
+    expect(trace(glyph, { jitter: 1, samples: 5 })).toMatchObject({ finished: true, fails: 0 });
   });
 
-  it.each(glyphs)('%s: traced backwards is not accepted', (_label, strokes) => {
-    expect(trace(strokes, { reverse: true }).finished).toBe(false);
+  it.each(glyphs)('%s: traced backwards is not accepted', (_label, glyph) => {
+    expect(trace(glyph, { reverse: true }).finished).toBe(false);
   });
 });
