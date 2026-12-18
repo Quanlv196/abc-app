@@ -3,6 +3,43 @@
 Định dạng: theo ngày, nhóm Added / Changed / Fixed / Security. Mốc phát hành chưa có tag git.
 Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0–2 bên dưới chưa commit.
 
+## 2026-12-18
+
+### Hình dạng, phase 2 — học hình và tô hình (branch `feat/shapes`, chưa commit, chưa phát hành)
+
+Bé có bản đồ hình, màn học từng hình và tô hình. Tô hình không còn mất hết nét khi nhấc tay: nét giữ tiến độ và đi tiếp từ chỗ dừng. Chữ và số không đổi.
+
+#### Added
+- Màn 14 `/shapes` (`src/app/(child)/shapes/index.tsx`): 12 hình chia 3 cấp, không khóa; hình đã học có dấu tick, hình kế tiếp có viền.
+- Màn 15 `/shapes/[id]` (`src/app/(child)/shapes/[id].tsx`): tên, mô tả, chip "4 cạnh"/"4 góc" (hình có đếm), đồ vật ví dụ (chạm để nghe), nút "Tô hình".
+- `src/features/shapes/`: `shape-tile.tsx`, `shape-level-section.tsx`, `shape-example-card.tsx`.
+- `getShapeLevels()` (`content-loader.ts`): nhóm hình theo `level`, bỏ nhóm rỗng.
+- `speakClips()` (`speak-content-refs.ts`): phát clip có sẵn trên kênh voice (câu ví dụ của hình không có ref riêng).
+- `trace-stroke-geometry.ts`: hình học nét thuần (khoảng cách, điểm gần nhất phía trước), tách khỏi evaluator.
+- `TraceRules.resumeOnLift?` (chỉ hình). Test mới: `trace-evaluator-resume.test.ts`, `trace-evaluator-all-shapes.test.ts`.
+
+#### Changed
+- `traceRulesFor(difficulty, itemType)`: hình có `completeAt` = `SHAPE_COMPLETE_AT` 0,95 và `resumeOnLift` = true. Chữ và số giữ luật từ `content/tracing.json` (0,85).
+- Tô hình: nhấc tay, fail hoặc hủy đều giữ phần đã tô, đi tiếp từ `resumePoint()`. Lệch quá 400 ms vẫn tính 1 lỗi nhưng không xóa phần đã tô. "Tô lại từ đầu" xóa hết.
+- Canvas: phần đã tô vẽ bằng `<Path end={progress}>`; prop `showGuides` ẩn dòng kẻ vở (hình không có); chấm xanh dời tới chỗ dừng; mũi tên ẩn khi đã tô dở; bàn tay gợi ý chạy từ chỗ dừng.
+- Trang chủ: 5 thẻ, thêm "Hình dạng" sau "Số", hiện `x / 12 hình`.
+- Báo cáo phụ huynh (màn 11): thêm "Hình dạng" vào tổng quan; khối "Chữ và số bé hay nhầm" đổi tên thành "Bé hay nhầm".
+- `/trace/[id]` export tĩnh cả `shape-*` (`generateStaticParams`).
+
+#### Lưu ý
+- Với hình, nhấc tay không tính lỗi (chỉ lệch quá 400 ms mới tính 1 lỗi), nên hình dễ đạt 3 sao hơn chữ. Chưa chốt có cần chỉnh sau QA iPad.
+- `SHAPE_COMPLETE_AT` 0,95 là giá trị tạm, chờ QA iPad (ghi trong comment code).
+
+#### Verified (trên máy)
+- jest 46 suite / 752 test pass; `tsc` 0 lỗi; lint 0 error / 14 warning (như trước); `build:web` pass; precache 22,1 MB (571 URL).
+- Mutation test của tester: 3/3 mutation bị test mới bắt.
+- Smoke Chrome headless (touch qua CDP) luồng hình vuông: tô ~45%, nhấc tay, chấm dời tới chỗ dừng, đặt lại và tô tiếp, hoàn thành 3 sao; /home "1 / 12 hình"; /shapes có tick. 0 lỗi console.
+
+#### Chưa kiểm
+- QA iPad (touch thật, nhấc tay bằng ngón thật). Chưa deploy. Chưa commit.
+- Chưa kiểm trong UI: "Tô lại từ đầu", audio thật, 10 hình còn lại (smoke chỉ 2 hình).
+- Phase 3 (nghe chọn hình, tìm đồ vật), 4 (ghép hình), 5 (hardening, QA, phát hành) chưa làm.
+
 ## 2026-12-16
 
 ### Hình dạng, phase 1 — data v1.4.0 và nền tiến độ (branch `feat/shapes`, chưa phát hành)

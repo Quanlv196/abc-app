@@ -19,7 +19,7 @@ Hình = **learning item thứ ba** (`ShapeItem`, id `shape-*`) bên cạnh chữ
 |---|-------|--------|--------|------|
 | 0 | Gate: QA MVP trước khi code | **Skipped** (user đã self-test, 2026-12-16) | — | [phase-00](./phase-00-mvp-ipad-qa-gate.md) |
 | 1 | Import v1.4.0, nén PNG, content layer, sanitize, rule sticker | **Done** trên máy (2026-12-16) | 20m | [phase-01](./phase-01-content-import-and-progress-foundation.md) |
-| 2 | Bản đồ hình, học hình, tô hình (nhấc tay tô tiếp), 03/09/11 | Pending | 25m | [phase-02](./phase-02-shape-lessons-and-resumable-tracing.md) |
+| 2 | Bản đồ hình, học hình, tô hình (nhấc tay tô tiếp), 03/09/11 | **Code xong trên máy (2026-12-18), chờ QA iPad** (chưa commit, chưa deploy) | 25m | [phase-02](./phase-02-shape-lessons-and-resumable-tracing.md) |
 | 3 | Nghe chọn hình, Tìm đồ vật | Pending | 15m | [phase-03](./phase-03-listen-choose-and-find-object-games.md) |
 | 4 | Ghép hình (spike kéo thả trên iPad trước) | Pending | 35m | [phase-04](./phase-04-build-picture-puzzle-game.md) |
 | 5 | Hardening, QA iPad, phát hành, docs | Pending | 25m | [phase-05](./phase-05-hardening-ipad-qa-and-docs.md) |
@@ -39,6 +39,7 @@ Effort = ước tính thời gian agent code + chạy test/build. **Không** g�
 5. Tô hình: nhấc tay giữ tiến độ. Luật chữ/số không đổi.
 6. Luồng: thẻ → tô 1 lần → thưởng. `lessonFlow` không đọc.
 7. Nén PNG palette khi import; giữ `MAX_PRECACHE_BYTES` = 23 MB.
+8. (2026-12-18) Tô hình giữ viền mờ `guideStroke` (đường để bé tô theo); chỉ ẩn đường kẻ vở.
 
 ## Constraints
 - Như MVP: chạm ≥ 64, spacing ≥ 16, ≤ 3 lựa chọn, sai không gắt, file < 200 dòng, kebab-case, logic thuần có jest test.
@@ -56,3 +57,7 @@ Effort = ước tính thời gian agent code + chạy test/build. **Không** g�
 ## Unresolved Questions
 - Project claude.ai (`chan_018S4jAJVQNupZghd3c28nRd`) chưa đọc được. Có yêu cầu nào ngoài gói 1612 không?
 - `completeAt` cho hình (đề xuất 0,95): chốt sau QA iPad P2.
+- P2: thứ tự audio màn tô hình (câu hướng dẫn trước hay tên hình trước?).
+- P2: chấp nhận nhấc tay → dễ đạt 3 sao; giữ hay siết lại sau QA?
+
+**Việc còn lại (bắt buộc hoàn thành để kết thúc plan):** QA iPad P2 và chốt `SHAPE_COMPLETE_AT` → P3 → P4 → P5 (hardening, QA iPad, phát hành, docs). Phase 2 chưa xong cho đến khi QA iPad pass.

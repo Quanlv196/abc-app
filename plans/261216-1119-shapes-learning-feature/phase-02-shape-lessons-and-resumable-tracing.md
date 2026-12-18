@@ -6,7 +6,8 @@
 - Code: `src/features/tracing/`, `src/app/(child)/letters/[id].tsx`, `src/features/learning-map/`
 
 ## Overview
-- Priority: P1 · Status: **Pending** · Blocked by: P1
+- Priority: P1 · Status: **Code xong trên máy (2026-12-18), chờ QA iPad** · Blocked by: P1 (đã xong)
+- Chưa làm: QA iPad, chốt `SHAPE_COMPLETE_AT`, deploy preview/production.
 - Trọn một bài hình: trang chủ → bản đồ → thẻ hình → tô → hoàn thành → sticker.
 
 ## Key Insights
@@ -54,6 +55,8 @@ Create
 - `src/features/shapes/shape-tile.tsx`, `shape-level-section.tsx`, `shape-example-card.tsx`
 - (P1 đã tạo `src/features/learning-item/item-labels.ts`: `itemLabel`, `itemInSentence`. Dùng lại, không tạo mới.)
 - `src/features/tracing/trace-evaluator-resume.test.ts`, `trace-evaluator-all-shapes.test.ts`
+- Đã tạo thêm: `src/features/tracing/trace-stroke-geometry.ts` (26 dòng; `trace-evaluator.ts` còn 199 dòng, sát ngưỡng 200)
+- Đã tạo: `src/features/shapes/shape-tile.tsx`, `shape-level-section.tsx`, `shape-example-card.tsx`
 
 Modify
 - `src/features/tracing/`: `trace-types.ts`, `trace-evaluator.ts` (179 dòng, tách helper nếu > 200), `trace-rules-for-profile.ts`, `trace-lesson-session.ts`, `use-trace-lesson.ts`, `trace-board.tsx`, `start-dot-overlay.tsx`, `tracing-canvas-host*.tsx`, `skia/tracing-canvas.tsx`, `skia/hint-hand-animation.ts`
@@ -71,15 +74,27 @@ Modify
 7. Audio: vào `/shapes` phát `prompts.shapes-intro`; vào bài phát `prompts.shape-is` → `item.nameAudio` → `item.description.audio`.
 8. Thẻ trang chủ. Kiểm cuộn với 5 thẻ ở cả hai chiều xoay.
 9. `serve:dist`: `/shapes` và `/shapes/shape-tron` trả 200, không 308 sai; SW install đủ.
-10. Deploy preview (hỏi user) hoặc tunnel, QA iPad nhanh: hình tròn, vuông, ngôi sao, trái tim. Chốt `SHAPE_COMPLETE_AT`.
+10. Deploy preview (hỏi user) hoặc tunnel, QA iPad nhanh: hình tròn, vuông, ngôi sao, trái tim. Chốt `SHAPE_COMPLETE_AT`. **Chưa làm — bước còn lại duy nhất của P2.**
 
 ## Todo List
-- [ ] Evaluator resume + test
-- [ ] Test 12 hình
-- [ ] Canvas vẽ phần đã tô, dời chấm, ẩn đường kẻ
-- [ ] Label/href helper, 09, 11
-- [ ] `/shapes`, `/shapes/[id]`, thẻ trang chủ
-- [ ] Kiểm `serve:dist`, QA iPad nhanh
+- [x] Evaluator resume + test (`resumeOnLift?`, `resumePoint()`, pause/stop, takeover theo `anchor`; chạm không tô thì không giữ progress; tách `trace-stroke-geometry.ts`; test tracing cũ không sửa, git diff rỗng)
+- [x] Test 12 hình (`trace-evaluator-all-shapes.test.ts`: ±4 normal/easy, nhấc tay 3 lần 0 lỗi, tô ngược không xong, lệch resumePoint < 2 đơn vị, không tự khép trước 95%; mutation test 3/3 bị bắt)
+- [x] Canvas vẽ phần đã tô (`<Path end={progress}>`), dời chấm tới resumePoint, ẩn đường kẻ (`showGuides`; viền mờ hình giữ lại theo quyết định user 2026-12-18), mũi tên ẩn khi progress > 0, bàn tay chạy từ progress
+- [x] Label/href helper, 09, 11 (bỏ cast `/shapes/[id]`, cột "Hình dạng", tiêu đề "Bé hay nhầm")
+- [x] `/shapes`, `/shapes/[id]`, thẻ trang chủ (chưa có thẻ trò chơi — P3)
+- [~] Kiểm `serve:dist`: làm một phần (route 200, SW precache đủ, smoke Chrome headless 0 lỗi console; chưa kiểm SW install trên Safari; `/shapes` không `/` trả 404 giống `/letters`)
+- [ ] QA iPad nhanh (hình tròn, vuông, ngôi sao, trái tim) và chốt `SHAPE_COMPLETE_AT` — **chưa làm, bắt buộc trước khi phát hành**
+
+## Verification (2026-12-18)
+- jest 46 suite / 752 test pass; tsc 0 lỗi; lint 0 error / 14 warning; `build:web` pass.
+- Precache 22,1 MB (≤ 23 MB). 12 `shapes/shape-*`, 12 `trace/shape-*` có trong SW.
+- Smoke Chrome headless (CDP touch): home → `/shapes` → `/shapes/shape-vuong` → tô có nhấc tay giữa chừng → màn 09 "Bé đã tô xong hình vuông" 3 sao → ✓ trên map, "1 / 12 hình".
+- Chưa có bằng chứng: iPad thật, Safari SW install, deploy.
+
+## Unresolved
+- Thứ tự audio màn tô hình: câu hướng dẫn trước hay tên hình trước?
+- Chấp nhận nhấc tay → dễ đạt 3 sao hơn: giữ nguyên hay siết lại sau QA?
+- `SHAPE_COMPLETE_AT` 0,95 có giữ sau QA iPad không?
 
 ## Success Criteria
 - Hoàn thành 1 bài hình ≥ 2 sao → sticker tương ứng ở màn 13.

@@ -1,6 +1,6 @@
 # Lộ trình dự án
 
-> Cập nhật: 2026-12-16 · Nguồn: [plan MVP](../plans/261214-0921-kids-alphabet-numbers-mvp/plan.md). Tổng công ước tính ~191h (gồm contingency 25h).
+> Cập nhật: 2026-12-18 · Nguồn: [plan MVP](../plans/261214-0921-kids-alphabet-numbers-mvp/plan.md). Tổng công ước tính ~191h (gồm contingency 25h).
 
 ## Trạng thái các phase
 
@@ -22,7 +22,7 @@
 | # | Phase | Trạng thái |
 |---|---|---|
 | 1 | Data v1.4.0, nén PNG, content layer, tiến độ, rule sticker | **Xong trên máy** |
-| 2 | Bản đồ hình, học hình, tô hình | Chưa làm |
+| 2 | Bản đồ hình (màn 14), học hình (màn 15), tô hình có nhấc tay | **Code xong trên máy — chưa QA iPad** |
 | 3 | Nghe chọn hình, Tìm đồ vật | Chưa làm |
 | 4 | Ghép hình | Chưa làm |
 | 5 | Hardening, QA iPad, phát hành | Chưa làm |
@@ -213,6 +213,7 @@
 | Figma MCP hết quota (Starter) | Snapshot màn 02–13 thiếu màu/font/variant | Nâng plan hoặc đợi reset quota; hoặc user xác nhận giá trị |
 | Expo Go chưa ghi version | Chỉ ảnh hưởng dev | Ghi README sau khi cài |
 | 15 file audio chưa nghe soát (user chọn bỏ qua) | Rủi ro nhẹ: phát hiện sai khi dùng | User gửi file thay; copy đè, `npm run content:registry`, `npm test` (xem [deployment-guide mục 13](./deployment-guide.md#13-audio-cần-lưu-ý)) |
+| Hình: tô và nhấc tay chưa test trên iPad; `SHAPE_COMPLETE_AT` 0,95 là giá trị tạm | Chặn chốt hình phase 2; nhấc tay có thể lệch trên cảm ứng thật | QA iPad theo plan hình phase 2; chỉnh hằng số trong `trace-rules-for-profile.ts` nếu cần |
 | Giọng đọc edge-tts không chính thức | Rủi ro pháp lý/ổn định nguồn | Chỉ dùng trong gia đình (xem [system-architecture.md](./system-architecture.md#12-quyết-định-kiến-trúc-và-giới-hạn)) |
 
 ## Lịch sử thay đổi
@@ -227,3 +228,4 @@
 | 2026-12-15 | P5 code xong (khu phụ huynh, giới hạn thời gian, Nghỉ thôi; gỡ `/backup`, `/coming-soon`; chưa deploy, chưa QA iPad) |
 | 2026-12-16 | P6 làm trên máy xong (precache 21,9 MB, SW cold start, audit 0 lỗ hổng, docs); chờ deploy, QA iPad, Expo Go |
 | 2026-12-16 | Hình dạng phase 1 xong trên máy (data v1.4.0, precache 21,3 MB); chưa có màn học hình |
+| 2026-12-18 | Hình dạng phase 2 code xong trên máy (màn 14, 15, tô hình có nhấc tay; jest 46 suite / 752 test); chưa QA iPad, chưa deploy |

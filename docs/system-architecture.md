@@ -325,6 +325,8 @@ Sau khi thêm hoặc đổi file trong `src/app/`: chạy `npx expo customize ts
 | `/letters/[id]` | `src/app/(child)/letters/[id].tsx` | 05 Học một chữ (`7:127`) | Phase 1 |
 | `/numbers` | `src/app/(child)/numbers/index.tsx` | Bản đồ số (không có màn Figma riêng) | Phase 1 |
 | `/numbers/[id]` | `src/app/(child)/numbers/[id].tsx` | 07 Học một số (`7:179`) | Phase 1 |
+| `/shapes` | `src/app/(child)/shapes/index.tsx` | 14 Hình dạng (`14-be-hoc-hinh`) | Hình phase 2 (code xong, chưa QA iPad) |
+| `/shapes/[id]` | `src/app/(child)/shapes/[id].tsx` | 15 Học một hình | Hình phase 2 (code xong, chưa QA iPad) |
 | `/trace/[id]` | `src/app/(child)/trace/[id].tsx` | 06 Tô chữ/số | Phase 2 (code xong) |
 | `/games` | `src/app/(child)/games/index.tsx` | Hub trò chơi (dùng thẻ trang chủ, không có màn Figma riêng) | Phase 3 (code xong) |
 | `/games/listen-choose` | `src/app/(child)/games/listen-choose.tsx` | 08 Nghe và chọn (`?gameId=`) | Phase 3 (code xong) |
@@ -409,10 +411,11 @@ Quy tắc (nguồn: `content/tracing.json`, `traceRulesFor`):
 | Mục | Giá trị |
 |---|---|
 | Hệ tọa độ | Box 100×100; mọi nét đổi về đây. Vẽ có lề 4 đơn vị (đuôi g, p, q, y) |
-| Nét xong | `completeAt` 0.85 của nét; tô kín phần còn lại |
+| Nét xong | `completeAt` 0.85 của nét; tô kín phần còn lại. Hình: `SHAPE_COMPLETE_AT` 0.95 (chờ QA iPad) |
 | Dung sai | `tolerance` 12; độ khó `easy`: `toleranceEasy` 16 (`ProfileProgress.traceDifficulty`) |
 | Bước đi mỗi move | `maxSkip` 0.15 độ dài nét; đi theo bước `WALK_STEP` 2 |
-| Lệch nét | Quá `failAfterOffPathMs` 400 ms → xóa nét, tính 1 lỗi (`strokeFailed`) |
+| Lệch nét | Quá `failAfterOffPathMs` 400 ms → chữ/số: xóa nét, tính 1 lỗi (`strokeFailed`); hình: giữ phần đã tô, vẫn tính 1 lỗi |
+| Nhấc tay giữa nét | Chữ/số: quá 10% nét thì tính 1 lỗi và xóa nét. Hình (`resumeOnLift`): không tính lỗi, giữ tiến độ, đi tiếp từ `resumePoint()`; fail và hủy cũng giữ tiến độ. "Tô lại từ đầu" (`restartRound`) xóa hết |
 | Gợi ý | Sau `hintAfterFails` 2 lỗi trên một nét → hoạt ảnh bàn tay; im `idleHintSeconds` 6 s → `idle` sfx, tối đa 3 lần, không khi đang có voice |
 | Auto-continue | Nét kế bắt đầu luôn khi ngón đã ở start dot; nét này không thể fail (chỉ reset) |
 | Sao | `stars.rule`: 0 lỗi → 3 sao; ≤2 lỗi → 2 sao; còn lại → 1 sao (`starsFromRule`) |

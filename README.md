@@ -4,7 +4,7 @@ Expo (SDK 58, Expo Router, TS strict) app dạy 29 chữ cái tiếng Việt + s
 Bé dùng bản **PWA** (static export, "Thêm vào MH chính" trên iPad, offline bằng Workbox).
 Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-kids-alphabet-numbers-mvp/plan.md](plans/261214-0921-kids-alphabet-numbers-mvp/plan.md).
 
-**Trạng thái (2026-12-16):**
+**Trạng thái (2026-12-18):**
 
 | Phase | Trạng thái |
 |---|---|
@@ -16,7 +16,9 @@ Expo Go chỉ dùng để dev (best-effort). Kế hoạch: [plans/261214-0921-ki
 | P5 Khu phụ huynh: cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, "Nghỉ thôi" | Code xong, chưa deploy, chưa test trên iPad, chưa nghe âm thật |
 | P6 Content QA, PWA hardening, docs | Làm trên máy xong: precache 21,9 MB, SW cập nhật ở cold start, audit 0 lỗ hổng. Chưa deploy, chưa QA iPad, chưa Expo Go, chưa nghe audio thật |
 
-Mục **Hình dạng** (12 hình, đang làm trên branch `feat/shapes`): xong phase 1 trên máy (data v1.4.0, nén PNG, content layer, tiến độ, 13 sticker mới); bé chưa có màn học hình. [Plan](plans/261216-1119-shapes-learning-feature/plan.md).
+Mục **Hình dạng** (12 hình, branch `feat/shapes`, chưa commit): phase 1 và phase 2 xong trên máy. Phase 1: data v1.4.0, nén PNG, content layer, tiến độ, 13 sticker mới. Phase 2: màn 14 `/shapes` (3 cấp), màn 15 `/shapes/[id]`, tô hình có nhấc tay giữ tiến độ (`SHAPE_COMPLETE_AT` 0,95). Chưa QA iPad, chưa deploy; phase 3–5 chưa làm. [Plan](plans/261216-1119-shapes-learning-feature/plan.md).
+
+Đã kiểm (Hình phase 2, 2026-12-18, trên máy): jest 46 suite / 752 test pass, `tsc` 0 lỗi, lint 0 error / 14 warning, `build:web` pass, precache 22,1 MB (571 URL), smoke Chrome headless luồng hình vuông pass (tô, nhấc tay, tô tiếp, 3 sao). Chưa QA iPad, chưa deploy.
 
 Đã kiểm (P6, trên máy): jest 42 suite / 642 test pass, `tsc` 0 lỗi, lint 0 error / 14 warning (13 `require()` trong test, 1 `eslint-disable` thừa ở `asset-registry.generated.ts`), `build:web:prod` pass, smoke Chrome headless qua `serve:dist` 40/40 (chạy 5 lần). Chưa có kết quả trên Safari iPad, chưa có audio thật, chưa deploy bản P2–P6. Audio có 15 file cần người nghe (không nghe soát theo lựa chọn của user): [deployment-guide mục 13](docs/deployment-guide.md#13-audio-cần-lưu-ý).
 Snapshot Figma chỉ partial (Figma MCP hết quota sau màn 01): xem [docs/design-system/figma-snapshots/](docs/design-system/figma-snapshots/README.md).
