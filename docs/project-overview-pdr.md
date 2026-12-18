@@ -36,6 +36,7 @@ Trạng thái: **Có** = đã code · **Kế hoạch** = chưa code (xem [projec
 | Học | Tô chữ / tô số (engine Skia) | 06 | Code xong (P2), chờ QA iPad |
 | Học | Hoàn thành bài (sao, tiếp tục, "Mở quà" khi có sticker) | 09 | Code xong (P2–P4), chờ QA iPad |
 | Trò chơi | Nghe và chọn (chữ/số), Đếm và chọn | 08 | Code xong (P3), chờ QA iPad |
+| Trò chơi | Ghép hình (tranh từ hình đã học) | 17 | Code xong (hình phase 4), preview đã deploy, chờ QA iPad |
 | Phần thưởng | Sticker, streak, bộ sưu tập, nhận sticker mới | 12, 13 | Code xong (P4), chờ QA iPad, chưa nghe âm thật |
 | Phụ huynh | Cổng, báo cáo, cài đặt, sao lưu/khôi phục, giới hạn thời gian, Nghỉ thôi | 10, 11, Nghỉ thôi | Code xong (P5), chờ QA iPad |
 | Hardening | Content QA, PWA hardening, docs hoàn thiện; QA iPad cuối và Expo Go smoke test | — | Làm trên máy xong (P6), chờ deploy, QA iPad, Expo Go |

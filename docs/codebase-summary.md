@@ -1,6 +1,6 @@
 # Tóm tắt codebase
 
-> Cập nhật: 2026-12-18 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2–6 code xong (tô chữ, trò chơi, sticker, khu phụ huynh, PWA hardening; chưa deploy, chưa QA iPad). Hình dạng phase 1–3 code xong trên máy (chưa QA iPad, chưa commit). `src/` có 215 file (`find src -type f`, gồm test và 1 fixture JSON).
+> Cập nhật: 2026-12-18 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2–6 code xong (tô chữ, trò chơi, sticker, khu phụ huynh, PWA hardening; chưa deploy, chưa QA iPad). Hình dạng phase 1–4 code xong (Ghép hình phase 4 commit trên main, preview đã deploy; chưa QA iPad). `src/` có 230 file (`find src -type f`, gồm test và 1 fixture JSON).
 
 Tài liệu tổng hợp từ việc đọc source trực tiếp. Chưa sinh `repomix-output.xml` (xem mục 6).
 
@@ -28,17 +28,18 @@ abc-app/
 │   │       ├── shapes/index.tsx    # 14 Hình dạng (`/shapes`, 3 cấp, khối trò chơi hình)
 │   │       ├── shapes/[id].tsx     # 15 Học một hình (`/shapes/[id]`)
 │   │       ├── trace/[id].tsx      # 06 Tô chữ/số (chữ: thường → hoa; số: ×2)
-│   │       ├── games/index.tsx     # Hub trò chơi (`/games`, 5 thẻ từ content)
+│   │       ├── games/index.tsx     # Hub trò chơi (`/games`, 6 thẻ từ `getPlayableGames()`)
 │   │       ├── games/listen-choose.tsx # 08 Nghe và chọn (`?gameId=`)
 │   │       ├── games/count-choose.tsx  # 08 Đếm và chọn (`?gameId=`)
 │   │       ├── games/find-object.tsx   # 16 Tìm đồ vật (`?gameId=`)
+│   │       ├── games/build-picture.tsx # 17 Ghép hình (`?gameId=`)
 │   │       ├── lesson-complete.tsx # 09 Hoàn thành bài (`?id=` hoặc `?gameId=`; sao, "Mở quà" khi có sticker)
 │   │       └── stickers/
 │   │           ├── index.tsx       # 12 Bộ sưu tập (`/stickers`, x/48)
 │   │           └── new.tsx         # 13 Nhận sticker mới (`/stickers/new`)
 │   ├── content/                    # Lớp nội dung (đọc content/*.json)
 │   │   ├── content-types.ts        # Kiểu: LearningItem (chữ, số, hình), AudioClip, FeedbackContent...
-│   │   ├── content-loader.ts       # getLetters, getNumbers, getShapes, getShapeLevels, getPuzzles, getItemsOfType, getStickers, getSticker, getPrompt, getFeedback
+│   │   ├── content-loader.ts       # getLetters, getNumbers, getShapes, getShapeLevels, getPuzzles, getItemsOfType, getStickers, getSticker, getPrompt, getFeedback, getPlayableGames, getGame, getPuzzleSnapTolerance
 │   │   ├── content-validator.ts    # Kiểm shape bằng tay (letterErrors, numberErrors, validateItems)
 │   │   ├── shape-content-types.ts  # Kiểu shapes.json: ShapeItem, Puzzle, PuzzlePiece
 │   │   ├── shape-content-validator.ts # Kiểm hình và tranh ghép (shapeErrors, puzzleErrors)
@@ -56,6 +57,7 @@ abc-app/
 │   │   ├── feedback/               # playFeedback, chọn voice không lặp; playSfx (mọi sfx đi qua đây)
 │   │   ├── games/                  # Trò chơi 08 và 16: sinh câu hỏi, reducer, hook phiên, thẻ hub (`game-card-look`); components/
 │   │   ├── home/                   # HomeEntryCard (5 mục trang chủ)
+│   │   ├── puzzle/                 # Ghép hình (màn 17): luật thả, chọn tranh, layout (thuần); SVG, hook kéo thả
 │   │   ├── learning-map/           # Lưới bản đồ chữ/số, layout ô
 │   │   ├── learning-item/          # Glyph card, từ tô sáng, lưới đếm vật
 │   │   ├── navigation/             # Href: route index lồng nhau, /trace, /lesson-complete theo item, game-hrefs (`/games/*`)
@@ -146,7 +148,13 @@ abc-app/
 | `src/features/games/distractor-picker.ts` | Chọn đáp án nhiễu | `DISTRACTOR_STRATEGY = 'random'` (hằng) |
 | `src/features/games/game-session-reducer.ts` | Trạng thái một game (thuần): khóa khi chọn, đếm sai | Lần chọn đầu khóa đồng bộ |
 | `src/features/games/use-game-session.ts` | Hook phiên game: tiếng, lưu sai ngay, lưu sao khi xong | Gọi `onComplete` một lần |
-| `src/features/navigation/game-hrefs.ts` | Href `/games/*` (listen-choose, count-choose, find-object; kèm `gameId`) và `/lesson-complete` cho game | Hub: `GAMES_HUB_HREF` trong `index-route-hrefs.ts` |
+| `src/features/navigation/game-hrefs.ts` | Href `/games/*` (listen-choose, count-choose, find-object, build-picture; kèm `gameId`) và `/lesson-complete` cho game | Hub: `GAMES_HUB_HREF` trong `index-route-hrefs.ts` |
+| `src/features/games/active-profile-game-progress.ts` | `learnedIdsOfActiveProfile`, `saveGameStars` dùng chung cho hai hook game | Ghi sao qua `applyGameResult` |
+| `src/features/puzzle/puzzle-session.ts` | Luật thả (thuần): snapped / wrong / outside; hoán đổi mảnh cùng hình, cỡ, xoay; gần ô trống của chính nó (2 × `snapTolerance`) không tính lỗi | `snapTolerance` từ `shapes.json` (mặc định 8) |
+| `src/features/puzzle/puzzle-picker.ts` | Chọn tranh ngẫu nhiên từ hình đã học; không lặp tranh vừa chơi; không có thì cấp 1 | Thuần |
+| `src/features/puzzle/puzzle-layout.ts` | Layout bảng và khay (dưới hoặc cạnh); ô chạm ≥ 64 px | Thuần; xoay màn tính lại trừ lúc giữ mảnh |
+| `src/features/puzzle/use-piece-drag-gesture.ts` | Kéo một ngón (RNGH v3), vị trí trong shared value | `touchAction` none |
+| `src/features/puzzle/use-puzzle-game.ts` | Hook màn 17: âm, gợi ý, lưu sao một lần | Dùng `applyGameResult` qua helper games |
 | `src/features/progress/progress-backup.ts` | `exportProgressJson` (có `lastBackupAt`); `importProgressJson` = thay toàn bộ, có raw backup và rollback | Dùng bởi `parent-report/backup-panel.tsx` |
 | `src/features/rewards/apply-rewards.ts` | Bước thưởng sau mỗi bài/game: streak → sticker mới → hàng đợi | Gọi trong `applySessionOnce`; nạp catalog từ content |
 | `src/features/rewards/streak-rules.ts` | `nextStreak(streakDays, lastActiveDate, today)` | Ngày local (`local-date-key.ts`) |
@@ -204,6 +212,7 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | `src/features/tracing/*.test.ts`, `rewards/star-rules.test.ts` | Evaluator (1 bài, mọi glyph, mọi hình, auto-continue, resume khi nhấc tay), session, pointer, idle, rules theo độ khó và loại item, sao |
 | `src/features/progress/apply-lesson-result.test.ts`, `apply-game-result.test.ts` | Ghi kết quả bài và game (idempotent) |
 | `src/features/games/*.test.ts` | Sinh câu hỏi (seed), chọn nhiễu, pool đã học, reducer game, câu Tìm đồ vật (`find-object-rounds.test.ts`) |
+| `src/features/puzzle/*.test.ts` | Luật thả (session), chọn tranh (picker), layout (≥ 64 px, khớp màn iPad) |
 | `src/features/rewards/*.test.ts` | Streak, luật sticker (7 loại), apply-rewards, hàng đợi màn 13 |
 
 Số liệu đo ngày 2026-12-18 (Hình phase 3, trên máy): `npm test` 47 suite, 766 test pass; lint 0 error, 14 warning.

@@ -5,7 +5,29 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-18
 
-### Hình dạng, phase 3 — nghe chọn hình và tìm đồ vật (branch `feat/shapes`, chưa commit, chưa phát hành)
+### Hình dạng, phase 4 — Ghép hình (commit `29d497a`, `70231f0` trên main; preview đã deploy, chưa QA iPad)
+
+Bé ghép hình: kéo từng mảnh từ khay vào viền nét đứt của tranh. Tranh chọn ngẫu nhiên từ các hình đã học.
+
+#### Added
+- Màn 17 `/games/build-picture` (`src/app/(child)/games/build-picture.tsx`, `?gameId=`); trò `game-shape-build` (`type: build_picture`).
+- `src/features/puzzle/`: `puzzle-session.ts` (luật thả: snapped / wrong / outside), `puzzle-picker.ts`, `puzzle-layout.ts` (bảng và khay, ô chạm ≥ 64 px), `shape-svg.tsx` (react-native-svg), `puzzle-board.tsx`, `puzzle-tray.tsx`, `draggable-piece.tsx`, `hint-blink.tsx`, `use-piece-drag-gesture.ts`, `use-puzzle-game.ts`; có test.
+- `src/features/games/active-profile-game-progress.ts` (`learnedIdsOfActiveProfile`, `saveGameStars`) dùng chung cho hai hook game.
+- Token `colors.dashedOutline`.
+
+#### Changed
+- `content-loader.ts`: `getPlayableGames()` (allow-list, hub và `/shapes`), `getGame()` trả `PlayableGame`, `getPuzzleSnapTolerance()` đọc `puzzleRules.snapTolerance` (mặc định 8).
+- Hub `/games` có 6 thẻ; `/shapes` có Ghép hình trong khối "Trò chơi hình".
+- Màn 09 "Chơi lại" mở một tranh khác.
+
+#### Fixed
+- Xoay màn: layout tính lại, trừ lúc đang giữ mảnh; sao không bị khen che bởi nút loa.
+- Mảnh nhỏ thả gần ô trống của chính nó (trong 2 × `snapTolerance`) không tính lỗi.
+
+#### Lưu ý
+- Chưa QA iPad thật (kéo một ngón, xoay màn, âm). Jest 50 suite / 799 test pass (báo cáo tester 2026-12-18).
+
+### Hình dạng, phase 3 — nghe chọn hình và tìm đồ vật (commit `3ca654d` trên main, có trong preview, chưa phát hành)
 
 Bé chơi hai trò hình: nghe rồi chọn hình, và xem hình rồi chạm đồ vật có hình đó. Hub trò chơi có 5 thẻ; `/shapes` có khối "Trò chơi hình".
 
@@ -38,7 +60,7 @@ Bé chơi hai trò hình: nghe rồi chọn hình, và xem hình rồi chạm đ
 - QA iPad (âm thật, ảnh đồ vật trên màn nhỏ). Chưa deploy. Chưa commit.
 - Phase 4 (ghép hình) và 5 (hardening, QA, phát hành) chưa làm.
 
-### Hình dạng, phase 2 — học hình và tô hình (branch `feat/shapes`, chưa commit, chưa phát hành)
+### Hình dạng, phase 2 — học hình và tô hình (commit `5c2bd47` trên main, có trong preview, chưa phát hành)
 
 Bé có bản đồ hình, màn học từng hình và tô hình. Tô hình không còn mất hết nét khi nhấc tay: nét giữ tiến độ và đi tiếp từ chỗ dừng. Chữ và số không đổi.
 
@@ -75,7 +97,7 @@ Bé có bản đồ hình, màn học từng hình và tô hình. Tô hình khô
 
 ## 2026-12-16
 
-### Hình dạng, phase 1 — data v1.4.0 và nền tiến độ (branch `feat/shapes`, chưa phát hành)
+### Hình dạng, phase 1 — data v1.4.0 và nền tiến độ (commit `d9abb3d` trên main, chưa phát hành)
 
 Bé chỉ thấy một thay đổi: album có 48 ô, 13 sticker mới còn khóa vì chưa có màn học hình.
 

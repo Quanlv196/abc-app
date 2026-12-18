@@ -4,7 +4,7 @@ description: "Thêm mục học hình (bản đồ, học, tô, 3 trò, sticker,
 status: in-progress
 priority: P2
 effort: 2h
-branch: feat/shapes
+branch: main
 tags: [feature, frontend, mobile, pwa]
 created: 2026-12-16
 ---
@@ -19,9 +19,9 @@ Hình = **learning item thứ ba** (`ShapeItem`, id `shape-*`) bên cạnh chữ
 |---|-------|--------|--------|------|
 | 0 | Gate: QA MVP trước khi code | **Skipped** (user đã self-test, 2026-12-16) | — | [phase-00](./phase-00-mvp-ipad-qa-gate.md) |
 | 1 | Import v1.4.0, nén PNG, content layer, sanitize, rule sticker | **Done** trên máy (2026-12-16) | 20m | [phase-01](./phase-01-content-import-and-progress-foundation.md) |
-| 2 | Bản đồ hình, học hình, tô hình (nhấc tay tô tiếp), 03/09/11 | **Code xong trên máy (2026-12-18), chờ QA iPad** (chưa commit, chưa deploy) | 25m | [phase-02](./phase-02-shape-lessons-and-resumable-tracing.md) |
-| 3 | Nghe chọn hình, Tìm đồ vật | **Code xong trên máy (2026-12-18), chờ QA iPad** (chưa commit, chưa deploy) | 15m | [phase-03](./phase-03-listen-choose-and-find-object-games.md) |
-| 4 | Ghép hình (spike kéo thả trên iPad trước) | Pending | 35m | [phase-04](./phase-04-build-picture-puzzle-game.md) |
+| 2 | Bản đồ hình, học hình, tô hình (nhấc tay tô tiếp), 03/09/11 | **Code xong (2026-12-18), chờ QA iPad** (commit `5c2bd47` trên main, có trong preview) | 25m | [phase-02](./phase-02-shape-lessons-and-resumable-tracing.md) |
+| 3 | Nghe chọn hình, Tìm đồ vật | **Code xong (2026-12-18), chờ QA iPad** (commit `3ca654d` trên main, có trong preview) | 15m | [phase-03](./phase-03-listen-choose-and-find-object-games.md) |
+| 4 | Ghép hình (spike kéo thả trên iPad trước) | **Code xong trên máy + preview (2026-12-18), chờ QA iPad** (commit `29d497a`, `70231f0` trên main; chưa production) | 35m | [phase-04](./phase-04-build-picture-puzzle-game.md) |
 | 5 | Hardening, QA iPad, phát hành, docs | Pending | 25m | [phase-05](./phase-05-hardening-ipad-qa-and-docs.md) |
 
 Effort = ước tính thời gian agent code + chạy test/build. **Không** gồm thời gian user QA iPad, đây mới là nút thắt.
@@ -63,4 +63,4 @@ Effort = ước tính thời gian agent code + chạy test/build. **Không** g�
 - P2: thứ tự audio màn tô hình (câu hướng dẫn trước hay tên hình trước?).
 - P2: chấp nhận nhấc tay → dễ đạt 3 sao; giữ hay siết lại sau QA?
 
-**Việc còn lại (bắt buộc hoàn thành để kết thúc plan):** QA iPad P2 và chốt `SHAPE_COMPLETE_AT` → P3 → P4 → P5 (hardening, QA iPad, phát hành, docs). Phase 2 chưa xong cho đến khi QA iPad pass.
+**Việc còn lại (bắt buộc hoàn thành để kết thúc plan):** QA iPad P2, P3, P4 (spike kéo thả + 7 tranh, trên preview) và chốt `SHAPE_COMPLETE_AT` → P5 (hardening, QA iPad, phát hành, docs). Phase 2 và 4 chưa xong cho đến khi QA iPad pass.

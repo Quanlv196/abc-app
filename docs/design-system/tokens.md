@@ -19,6 +19,7 @@ Tất cả giá trị giao diện đi qua `tokens.ts`. Không hardcode màu, c�
 | `colors.textMuted` | `#8A7F96` | Chữ phụ |
 | `colors.lineSoft` | `#F1E4CF` | Viền và bóng của thẻ trắng |
 | `colors.gray300` | `#E6E1EA` | Ô chữ khóa |
+| `colors.dashedOutline` | `#B8AEC6` | Viền nét đứt của ô trống tranh ghép (màn 17) |
 | `colors.welcomeTop` / `welcomeBottom` | `#FFE08A` / `#FFF6DC` | Gradient nền màn 01 |
 
 `swatches` ghép màu nền và bóng cho nút/ô: `swatches.orange = { fill, shadow }`. Các tên hợp lệ: `orange`, `blue`, `green`, `pink`, `yellow`, `white`.

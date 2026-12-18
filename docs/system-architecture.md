@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> Cập nhật: 2026-12-18 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu. Phase 3 code xong: trò chơi 08 và hub `/games`. Hình dạng phase 3 code xong trên máy: trò chơi hình, màn 16 (mục 14). Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09. Phase 5 code xong: khu phụ huynh (cổng, báo cáo, sao lưu, giới hạn thời gian, "Nghỉ thôi"; mục 16). Phase 6 làm trên máy xong: precache 21,9 MB, cập nhật SW ở cold start (mục 3.2), audit 0 lỗ hổng. Tất cả chưa deploy, chưa QA iPad, chưa nghe âm thật (xem [project-roadmap.md](./project-roadmap.md)).
+> Cập nhật: 2026-12-18 · Trạng thái: Phase 0–1 xong (chờ QA iPad). Phase 2 code xong: tô chữ/số, màn 09, sao lưu. Phase 3 code xong: trò chơi 08 và hub `/games`. Hình dạng phase 3 code xong trên máy: trò chơi hình, màn 16 (mục 14). Hình dạng phase 4 code xong: Ghép hình, màn 17 (mục 14.1), preview đã deploy. Phase 4 code xong: sticker, streak, màn 12–13, "Mở quà" ở 09. Phase 5 code xong: khu phụ huynh (cổng, báo cáo, sao lưu, giới hạn thời gian, "Nghỉ thôi"; mục 16). Phase 6 làm trên máy xong: precache 21,9 MB, cập nhật SW ở cold start (mục 3.2), audit 0 lỗ hổng. Tất cả chưa deploy, chưa QA iPad, chưa nghe âm thật (xem [project-roadmap.md](./project-roadmap.md)).
 
 ## 1. Tổng quan
 
@@ -42,6 +42,7 @@ App là **static site** (không server, không backend). Bé dùng PWA cài từ
 - [Lưu trữ tiến độ](#7-lưu-trữ-tiến-độ)
 - [Tô chữ và kết thúc bài (Phase 2)](#13-tô-chữ-và-kết-thúc-bài-phase-2)
 - [Trò chơi (Phase 3)](#14-trò-chơi-phase-3)
+- [Ghép hình (hình phase 4)](#141-ghép-hình-hình-phase-4)
 - [Phần thưởng: sticker, streak, màn 12–13 (Phase 4)](#15-phần-thưởng-sticker-streak-màn-1213-phase-4)
 - [Khu phụ huynh và giới hạn thời gian (Phase 5)](#16-khu-phụ-huynh-và-giới-hạn-thời-gian-phase-5)
 - [Standalone guard](#8-standalone-guard)
@@ -157,7 +158,7 @@ content-loader / validator / ref-resolver → màn học, feedback, trò chơi
 
 PNG trong repo đã nén nên **không khớp** sha256 trong `content/manifest.json`: sha chỉ kiểm trên file gốc lúc import. v1.4.0: 180 PNG, 4,99 → 0,86 MB.
 
-Trò chơi: `getChoiceGames()` là allow-list (`listen_choose`, `count_choose`, `find_object`; game hình là `listen_choose` với `itemType: shape`). Data có thể mang loại trò app chưa chơi được.
+Trò chơi: `getPlayableGames()` là allow-list (`listen_choose`, `count_choose`, `find_object`, `build_picture`; game hình là `listen_choose` với `itemType: shape`). Data có thể mang loại trò app chưa chơi được.
 
 Allow-list duy nhất: `scripts/content-asset-allow-list.mjs` (dùng cho importer và registry):
 
@@ -332,6 +333,7 @@ Sau khi thêm hoặc đổi file trong `src/app/`: chạy `npx expo customize ts
 | `/games/listen-choose` | `src/app/(child)/games/listen-choose.tsx` | 08 Nghe và chọn (`?gameId=`) | Phase 3 (code xong) |
 | `/games/count-choose` | `src/app/(child)/games/count-choose.tsx` | 08 Đếm và chọn (`?gameId=`) | Phase 3 (code xong) |
 | `/games/find-object` | `src/app/(child)/games/find-object.tsx` | 16 Tìm đồ vật (`16-tim-do-vat`, `?gameId=`) | Hình phase 3 (code xong, chưa QA iPad) |
+| `/games/build-picture` | `src/app/(child)/games/build-picture.tsx` | 17 Ghép hình (`17-ghep-hinh`, `?gameId=`) | Hình phase 4 (code xong, preview đã deploy, chưa QA iPad) |
 | `/lesson-complete` | `src/app/(child)/lesson-complete.tsx` | 09 Hoàn thành bài (`?id=` sau bài tô, `?gameId=` sau game) | Phase 2–4 (code xong; P4: confetti, huy hiệu, nút "Mở quà") |
 | `/stickers` | `src/app/(child)/stickers/index.tsx` | 12 Bộ sưu tập (`22:223`) | Phase 4 (code xong) |
 | `/stickers/new` | `src/app/(child)/stickers/new.tsx` | 13 Nhận sticker mới (`22:345`) | Phase 4 (code xong) |
@@ -438,7 +440,7 @@ Sao lưu: không còn màn ẩn `/backup` (đã gỡ ở P5). Module `progress-b
 
 ## 14. Trò chơi (Phase 3)
 
-Hub `/games` có năm thẻ (từ `content/games.json` qua `getChoiceGames()`): **Nghe và chọn** (chữ, số hoặc hình; `/games/listen-choose`), **Đếm và chọn** (số 1–10; `/games/count-choose`), **Tìm đồ vật cùng hình** (`type: find_object`; `/games/find-object`). Ba route nhận `?gameId=`. Hai trò hình cũng hiện trong khối "Trò chơi hình" của `/shapes`. Mục `type: "trace"` trong `games.json` không được đọc: tô chữ/số dùng `tracing.json` (mục 13).
+Hub `/games` có sáu thẻ (từ `content/games.json` qua `getPlayableGames()`): **Nghe và chọn** (chữ, số hoặc hình; `/games/listen-choose`), **Đếm và chọn** (số 1–10; `/games/count-choose`), **Tìm đồ vật cùng hình** (`type: find_object`; `/games/find-object`), **Ghép hình** (`type: build_picture`; `/games/build-picture`, mục 14.1). Các route game nhận `?gameId=`. Các trò hình và Ghép hình cũng hiện trong khối "Trò chơi hình" của `/shapes`. Mục `type: "trace"` trong `games.json` không được đọc: tô chữ/số dùng `tracing.json` (mục 13).
 
 Luồng một lượt chơi:
 
@@ -494,6 +496,39 @@ Quyết định và giới hạn:
 - Các trường `games.json` và `rewards.json` không được code đọc: `distractors`, `starsPerRound`, `rewards.gameRoundStars`, `feedback.roundDone`, `feedback.legacyPrompts`, `objectSource`, và của Tìm đồ vật: `answerFrom`, `distractorsFrom`, `onCorrectPlay`. `pool` cố định là `learned`. Giữ hay xóa các trường này là việc riêng, không ảnh hưởng hành vi.
 - Hai lưới đếm: `CountingObjectsGrid` (`features/learning-item/`, bấm để đếm, màn 07) và `CountObjectsGrid` (`features/games/components/`, chỉ hiển thị). Trùng ý, có thể gộp sau.
 - Chưa QA iPad, chưa có âm thật trên Safari. Chỉ smoke headless Chrome.
+
+### 14.1 Ghép hình (hình phase 4)
+
+Màn 17 `/games/build-picture` (`?gameId=`), trò `game-shape-build`. Tranh lấy từ `shapes.json` (`puzzles`: 7 tranh, 3–6 mảnh). `puzzleRules`: khung 100×100, `snapTolerance` 8 (đọc qua `getPuzzleSnapTolerance()`, mặc định 8).
+
+```
+/shapes hoặc /games → thẻ → /games/build-picture?gameId=…
+  → usePuzzleGame
+      → chọn tranh (puzzle-picker): chỉ hình đã học; không lặp tranh vừa chơi; không có tranh nào thì cấp 1
+      → createPuzzleSession(tranh, Math.random)    mảnh xáo trên khay, đã xoay sẵn
+      → kéo một ngón → drop(state, mảnh, tâm, snapTolerance)  (puzzle-session, thuần)
+          snapped → hút vào ô, gọi tên hình
+          wrong   → mistakes +1, mảnh về khay
+          outside → về khay, không tính lỗi
+      → đủ mọi ô → saveGameStars(sessionId, mistakes) → applyGameResult (một lần)
+  → /lesson-complete (09): "Chơi lại" mở tranh khác
+```
+
+Luật thả (`puzzle-session.ts`):
+
+| Kết quả | Điều kiện | Xử lý |
+|---|---|---|
+| `snapped` | Tâm mảnh trong `snapTolerance` của tâm một ô trống khớp (gần nhất) | Hút vào ô |
+| `outside` | Trong hộp một ô trống khớp, hoặc gần ô đó (trong 2 × `snapTolerance`) | Về khay, không tính lỗi |
+| `wrong` | Trong hộp một ô trống không khớp | `mistakes` +1, về khay |
+| `outside` | Chỗ khác | Về khay |
+
+- Khớp = cùng `shape`, `width`, `height`, `rotation`. Hai ô cùng loại thì mảnh nào vào ô nào cũng được (xe hai bánh đổi chỗ).
+- Ô khớp được xét trước, nên ô cửa nằm trên tường không làm mảnh đúng chỗ bị tính lỗi.
+- Gợi ý (`hintFor`): ô trống đầu tiên theo thứ tự vẽ (`order`) và mảnh trên khay khớp với nó; cả hai nhấp nháy.
+- Xoay màn: layout (`puzzle-layout.ts`) tính lại, trừ lúc đang giữ mảnh.
+- Cử chỉ: gesture thủ công RNGH v3, một ngón (`primary-pointer`), `touchAction` none; vị trí mảnh nằm trong shared value. Hình vẽ bằng `react-native-svg` (không Skia).
+- Chưa QA iPad thật (kéo một ngón, xoay màn, âm). `snapTolerance` 8 chưa đo trên cảm ứng thật.
 
 ## 15. Phần thưởng: sticker, streak, màn 12–13 (Phase 4)
 

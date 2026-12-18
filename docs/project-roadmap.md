@@ -17,14 +17,14 @@
 
 ## Sau MVP: mục Hình dạng
 
-[Plan](../plans/261216-1119-shapes-learning-feature/plan.md), branch `feat/shapes`.
+[Plan](../plans/261216-1119-shapes-learning-feature/plan.md), commit thẳng lên `main`.
 
 | # | Phase | Trạng thái |
 |---|---|---|
 | 1 | Data v1.4.0, nén PNG, content layer, tiến độ, rule sticker | **Xong trên máy** |
 | 2 | Bản đồ hình (màn 14), học hình (màn 15), tô hình có nhấc tay | **Code xong trên máy — chưa QA iPad** |
 | 3 | Nghe chọn hình, Tìm đồ vật (màn 16, hub 5 thẻ) | **Code xong trên máy — chưa QA iPad** |
-| 4 | Ghép hình | Chưa làm |
+| 4 | Ghép hình (màn 17, trò `build_picture`) | **Code xong trên máy, preview đã deploy — chưa QA iPad** |
 | 5 | Hardening, QA iPad, phát hành | Chưa làm |
 
 ## Phase 0: đã xong và còn lại
@@ -112,6 +112,22 @@
 - [ ] Deploy preview cùng bản P2 (chờ token Cloudflare).
 - [ ] Gộp hai lưới đếm (`CountingObjectsGrid`, `CountObjectsGrid`) nếu thấy trùng ý.
 - [ ] Quyết định giữ hay xóa các trường `games.json`/`rewards.json` không được đọc (xem [system-architecture mục 14](./system-architecture.md#14-trò-chơi-phase-3)).
+
+## Hình dạng phase 4: đã làm và còn lại
+
+**Đã làm (code xong, commit trên main `29d497a`, `70231f0`; preview đã deploy, chưa QA iPad)**
+
+- [x] Màn 17 `/games/build-picture` (`?gameId=`): viền nét đứt, mảnh xáo trên khay, kéo một ngón; hút đúng chỗ thì gọi tên hình.
+- [x] Luật thả thuần (`puzzle-session.ts`) và chọn tranh thuần (`puzzle-picker.ts`), có test; `snapTolerance` đọc từ `shapes.json`.
+- [x] Xoay màn tính lại layout, trừ lúc đang giữ mảnh; ô chạm ≥ 64 px.
+- [x] Gợi ý nhấp nháy một ô và mảnh của nó; sao ghi một lần khi xong tranh.
+- [x] Hub `/games` và `/shapes` có Ghép hình; màn 09 "Chơi lại" mở tranh khác.
+- [x] Jest 50 suite / 799 test pass; `tsc` 0 lỗi (báo cáo tester 2026-12-18).
+
+**Còn lại**
+
+- [ ] QA iPad thật: kéo một ngón, xoay màn, âm, gợi ý.
+- [ ] Đo lại `snapTolerance` (mặc định 8) trên cảm ứng thật.
 
 ## Phase 4: đã làm và còn lại
 
@@ -231,3 +247,4 @@
 | 2026-12-16 | Hình dạng phase 1 xong trên máy (data v1.4.0, precache 21,3 MB); chưa có màn học hình |
 | 2026-12-18 | Hình dạng phase 2 code xong trên máy (màn 14, 15, tô hình có nhấc tay; jest 46 suite / 752 test); chưa QA iPad, chưa deploy |
 | 2026-12-18 | Hình dạng phase 3 code xong trên máy (Nghe chọn hình, Tìm đồ vật ở màn 16, hub 5 thẻ; jest 47 suite / 766 test); chưa QA iPad, chưa deploy, chưa commit |
+| 2026-12-18 | Hình dạng phase 4 code xong (Ghép hình, màn 17; commit `29d497a`, `70231f0`; jest 50 suite / 799 test); preview đã deploy, chưa QA iPad |

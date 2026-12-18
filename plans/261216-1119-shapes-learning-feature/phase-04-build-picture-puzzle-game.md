@@ -5,7 +5,7 @@
 - Data: `content/shapes.json` → `puzzles`, `puzzleRules` · Tham khảo: `src/features/tracing/skia/use-trace-gesture.ts`
 
 ## Overview
-- Priority: P2 · Status: **Pending** · Blocked by: P1, P2
+- Priority: P2 · Status: **Code xong trên máy + preview (2026-12-18), chờ QA iPad** (commit `29d497a`, `70231f0` trên main; preview, chưa production) · Blocked by: P1, P2
 - Cơ chế kéo thả mới, rủi ro cao nhất plan. **Spike 1 tranh trên iPad trước khi làm đủ.**
 
 ## Key Insights
@@ -16,6 +16,9 @@
 - `ScreenContainer` bọc `ScrollView`: kéo dọc sẽ cuộn màn. Cần `touchAction="none"` (web) và activate gesture ngay (native), như canvas tô.
 - `sw-update-manager.web.ts` đã coi `/games/*` là đang làm việc → không reload giữa ván.
 - `puzzleDone` là set feedback riêng; màn 09 vẫn phát `lessonDone` sau đó.
+- **Lệch (a)** — xoay iPad: khung re-fit khi xoay, **không** khóa kích thước như `TraceBoard`. Không re-fit khi đang giữ mảnh. Lý do: state puzzle theo đơn vị picture nên re-fit an toàn; khóa làm khay không tới được sau khi xoay.
+- **Lệch (b)** — thả trong 2 × `snapTolerance` của ô trống khớp → `outside` (không lỗi), vì cửa sổ, mắt cá, cherry nhỏ hơn tolerance.
+- Chưa đo trên iPad thật: spike kéo thả đã test bằng Puppeteer (emulated iPad 768×1024 và 1024×768), chưa phải thiết bị thật.
 
 ## Requirements
 Functional
@@ -43,12 +46,14 @@ fits(piece, slot) = piece.shape === slot.shape && piece.width === slot.width && 
 - Mảnh thả lệch nhưng vẫn nằm trong chính ô khớp của nó: `outside`, không tính lỗi, kể cả khi cũng đè lên ô khác.
 - Vẽ mảnh đã đặt theo `order` (cửa trên tường), mảnh đang kéo trên cùng.
 - Vị trí kéo nằm trong shared value; React chỉ render khi thả.
+- **Thêm (d)** — gợi ý: phát `sfx.hint` và đọc tên hình của ô. Viền gợi ý giữ màu xanh cho tới khi có snap.
 
 ## Related Code Files
 Create (`src/features/puzzle/`)
 - `puzzle-session.ts` (+ test), `puzzle-picker.ts` (+ test), `puzzle-layout.ts` (+ test: khung, khay, vùng chạm)
 - `use-puzzle-game.ts`, `puzzle-board.tsx`, `draggable-piece.tsx`, `shape-svg.tsx`
 - `src/app/(child)/games/build-picture.tsx`
+- Thêm ngoài kế hoạch: `puzzle-tray.tsx`, `hint-blink.tsx`, `use-piece-drag-gesture.ts`, `features/games/active-profile-game-progress.ts`
 
 Modify
 - `src/content/content-types.ts` (`BuildPictureGame`), `content-loader.ts` (`getGame` nhận `build_picture`; tách `PlayableGame` khỏi `ChoiceGame`)
@@ -65,10 +70,10 @@ Modify
 
 ## Todo List
 - [ ] Spike kéo thả đạt trên iPad
-- [ ] Session + picker + layout, có test
-- [ ] Board, mảnh, khay, gợi ý
-- [ ] Nối hub, `/shapes`, 09
-- [ ] QA 7 tranh
+- [x] Session + picker + layout, có test
+- [x] Board, mảnh, khay, gợi ý
+- [x] Nối hub, `/shapes`, 09
+- [ ] QA 7 tranh (iPad, user làm trên preview)
 
 ## Success Criteria
 - Cả 7 tranh ghép xong được trên iPad ở hai chiều xoay.
@@ -76,7 +81,12 @@ Modify
 
 ## Risk Assessment
 - Kéo thả khó với bé 3 tuổi: có thể nới `snapTolerance` sau QA.
-- Xoay iPad giữa ván: khóa kích thước khung như `TraceBoard`.
+- Xoay iPad giữa ván: đã xử lý bằng re-fit, không khóa (lệch (a)). Chờ QA xác nhận.
+- **M2** (review): "thả sai ô" dùng bounding box, gồm góc trống của tam giác/tròn. Quyết định sản phẩm sau QA iPad.
+
+## Unresolved Questions
+- `ScrollView` có xung đột với kéo thả trên iPad thật không? Chỉ mới test emulated, cần QA thiết bị thật (bước 1 và bước 7).
+- M2: thả sai ô có dùng hình thật (bỏ góc trống) thay bounding box không? Chốt sau QA iPad.
 
 ## Security Considerations
 - `unitPath` từ content đóng gói, không từ người dùng. Không `dangerouslySetInnerHTML`.
