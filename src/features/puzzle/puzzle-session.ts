@@ -72,7 +72,8 @@ function emptySlots(state: PuzzleSessionState): number[] {
  * Drop a piece with its centre at `center`:
  *  1. the nearest empty slot it fits, within `tolerance` of that slot's centre → snapped;
  *  2. still inside the box of an empty slot it fits (a door dropped a bit off, even if it
- *     also lies on the wall) → outside, no mistake;
+ *     also lies on the wall), or a near miss of one (within 2 × `tolerance`: the window, the
+ *     fish eye and the cherry are smaller than the tolerance) → outside, no mistake;
  *  3. inside the box of an empty slot it does not fit → wrong;
  *  4. anywhere else → outside.
  * Fitting slots come first, so overlapping slots (the door in the wall) never count a mistake
@@ -98,7 +99,8 @@ export function drop(
     const done = Object.keys(placed).length === state.pieces.length;
     return { state: { ...state, placed, done }, result: 'snapped' };
   }
-  if (fitting.some((i) => inBox(slotBox(state.pieces[i]!), center))) return { state, result: 'outside' };
+  const nearOwnPlace = (i: number) => distance(i) <= tolerance * 2 || inBox(slotBox(state.pieces[i]!), center);
+  if (fitting.some(nearOwnPlace)) return { state, result: 'outside' };
   const onWrongSlot = empty.some((i) => !fitting.includes(i) && inBox(slotBox(state.pieces[i]!), center));
   if (onWrongSlot) return { state: { ...state, mistakes: state.mistakes + 1 }, result: 'wrong' };
   return { state, result: 'outside' };

@@ -90,6 +90,13 @@ export function usePieceDragGesture(layout: PuzzleLayout, pieces: readonly Puzzl
     },
 
     onTouchesUp: (e: GestureTouchEvent) => {
+      // Drop where the finger left the screen: the last move may be a few px behind.
+      const hold = held.current;
+      const up = e.changedTouches.find((t) => pointer.isPrimary(t.id));
+      if (hold && up) {
+        x.set(up.x + hold.dx);
+        y.set(up.y + hold.dy);
+      }
       if (e.changedTouches.some((t) => pointer.release(t.id))) {
         const piece = letGo();
         if (piece !== undefined) handlers.drop(piece, toPictureUnits(layout, [x.get(), y.get()]));

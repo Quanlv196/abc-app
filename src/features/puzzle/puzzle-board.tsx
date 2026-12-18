@@ -13,7 +13,7 @@ import { slotsInDrawingOrder, type PuzzleSessionState } from './puzzle-session';
 import { ShapeSvg, type ShapeOutline } from './shape-svg';
 
 /** The mockup's outline: soft purple dashes over a half-white fill. */
-const OUTLINE: ShapeOutline = { color: '#B8AEC6', width: 2.5, dash: [8, 6] };
+const OUTLINE: ShapeOutline = { color: colors.dashedOutline, width: 2.5, dash: [8, 6] };
 const HINT_OUTLINE: ShapeOutline = { color: colors.blue, width: 5, dash: [8, 6] };
 const OUTLINE_FILL_OPACITY = 0.7;
 

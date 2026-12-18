@@ -19,6 +19,7 @@ export const colors = {
   textMuted: '#8A7F96',
   lineSoft: '#F1E4CF', // also the shadow of white surfaces
   gray300: '#E6E1EA',
+  dashedOutline: '#B8AEC6', // empty place of a puzzle piece (mockup 17)
   welcomeTop: '#FFE08A',
   welcomeBottom: '#FFF6DC',
   white: '#FFFFFF',

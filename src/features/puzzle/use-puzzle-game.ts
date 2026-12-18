@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 
-import { getPuzzles, getPuzzleSnapTolerance, getRewards, getShape } from '@/content/content-loader';
+import { getPuzzles, getPuzzleSnapTolerance, getShape } from '@/content/content-loader';
 import type { BuildPictureGame, Point } from '@/content/content-types';
 import type { Puzzle, ShapeItem } from '@/content/shape-content-types';
 import { audioPlayer } from '@/features/audio/audio-player-service';
@@ -14,10 +14,9 @@ import { preloadRefs, speakClips, speakRefs } from '@/features/audio/speak-conte
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
 import { diag } from '@/features/diagnostics/diag-log';
 import { playFeedbackRef, preloadFeedback } from '@/features/feedback/feedback-player';
+import { learnedIdsOfActiveProfile, saveGameStars } from '@/features/games/active-profile-game-progress';
 import { newSessionId } from '@/features/progress/apply-session-once';
-import { useProgressStore } from '@/features/progress/progress-store';
 import type { LessonStars } from '@/features/progress/progress-types';
-import { starsFromRule } from '@/features/rewards/star-rules';
 
 import type { PuzzleHint } from './puzzle-board';
 import { pickPuzzle } from './puzzle-picker';
@@ -35,11 +34,7 @@ let lastPuzzleId: string | undefined;
 
 /** The picture of this game, picked once per screen for the active profile. */
 export function usePickedPuzzle(): Puzzle | undefined {
-  const [puzzle] = useState(() => {
-    const { profiles, activeProfileId } = useProgressStore.getState();
-    const lessons = profiles.find((p) => p.profileId === activeProfileId)?.lessons ?? {};
-    return pickPuzzle(getPuzzles(), new Set(Object.keys(lessons)), lastPuzzleId, Math.random);
-  });
+  const [puzzle] = useState(() => pickPuzzle(getPuzzles(), learnedIdsOfActiveProfile(), lastPuzzleId, Math.random));
   useEffect(() => {
     if (puzzle) lastPuzzleId = puzzle.id; // an effect: a strict-mode double pick must not count
   }, [puzzle]);
@@ -92,13 +87,6 @@ export function usePuzzleGame(game: BuildPictureGame, puzzle: Puzzle, onComplete
     return spokenMs;
   };
 
-  /** Runs once: only the last snap reaches `done`. Saved before the celebration. */
-  const saveGame = (mistakes: number): LessonStars => {
-    const stars = starsFromRule(mistakes, getRewards().stars.rule);
-    useProgressStore.getState().applyGameResult({ sessionId, stars, now: new Date().toISOString() });
-    return stars;
-  };
-
   const drop = (piece: number, center: Point) => {
     setLifted(undefined);
     const before = current.current;
@@ -110,7 +98,7 @@ export function usePuzzleGame(game: BuildPictureGame, puzzle: Puzzle, onComplete
     setHint(undefined);
     const nameMs = playSnap(shapeOf(piece));
     if (!after.done) return;
-    const stars = saveGame(after.mistakes);
+    const stars = saveGameStars(sessionId, after.mistakes); // once: only the last snap is `done`
     later(nameMs + AFTER_NAME_MS, () => {
       const praiseMs = playFeedbackRef(game.feedback.correct);
       later(Math.max(MIN_CELEBRATION_MS, praiseMs + AFTER_PRAISE_MS), () => onComplete(stars));
@@ -141,6 +129,7 @@ export function usePuzzleGame(game: BuildPictureGame, puzzle: Puzzle, onComplete
     drop,
     cancel: () => setLifted(undefined),
     showHint,
-    repeatPrompt: () => void speakRefs(game.promptSequence),
+    // Not during the celebration: the voice is latest-wins and would cut the praise.
+    repeatPrompt: () => void (current.current.done || speakRefs(game.promptSequence)),
   };
 }

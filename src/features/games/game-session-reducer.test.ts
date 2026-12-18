@@ -1,11 +1,12 @@
 import { getGame } from '@/content/content-loader';
-import type { ListenChooseGame } from '@/content/content-types';
 import { createSeededRandom } from '@/features/tracing/seeded-random';
 
 import { INITIAL_GAME_STATE, reduceGame, type GameAction, type GameState } from './game-session-reducer';
 import { generateRounds } from './question-generator';
 
-const rounds = generateRounds(getGame('game-listen-choose-letter') as ListenChooseGame, new Set(), createSeededRandom(1));
+const game = getGame('game-listen-choose-letter');
+if (game?.type !== 'listen_choose') throw new Error('game-listen-choose-letter missing');
+const rounds = generateRounds(game, new Set(), createSeededRandom(1));
 const run = (actions: GameAction[], from: GameState = INITIAL_GAME_STATE) =>
   actions.reduce((s, a) => reduceGame(s, a, rounds), from);
 const right = (round: number): GameAction => ({ type: 'pick', id: rounds[round]!.target.id });

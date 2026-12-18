@@ -5,7 +5,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { getFeedback, getRewards } from '@/content/content-loader';
+import { getFeedback } from '@/content/content-loader';
 import type { ChoiceGame } from '@/content/content-types';
 import { audioPlayer } from '@/features/audio/audio-player-service';
 import { preloadRefs, speakRefs } from '@/features/audio/speak-content-refs';
@@ -14,9 +14,9 @@ import { playFeedbackRef, playFeedbackWithVoice, preloadFeedback } from '@/featu
 import { newSessionId } from '@/features/progress/apply-session-once';
 import { useProgressStore } from '@/features/progress/progress-store';
 import type { LessonStars } from '@/features/progress/progress-types';
-import { starsFromRule } from '@/features/rewards/star-rules';
 import { createIdlePrompter } from '@/features/tracing/idle-prompter';
 
+import { learnedIdsOfActiveProfile, saveGameStars } from './active-profile-game-progress';
 import { INITIAL_GAME_STATE, reduceGame, type GameAction, type GameState } from './game-session-reducer';
 import type { GameRound } from './game-types';
 import { generateRounds } from './question-generator';
@@ -40,9 +40,7 @@ export interface GameSession {
 }
 
 function roundsForActiveProfile(game: ChoiceGame): GameRound[] {
-  const { profiles, activeProfileId } = useProgressStore.getState();
-  const lessons = profiles.find((p) => p.profileId === activeProfileId)?.lessons ?? {};
-  return generateRounds(game, new Set(Object.keys(lessons)), Math.random);
+  return generateRounds(game, learnedIdsOfActiveProfile(), Math.random);
 }
 
 function nudgeWhenQuiet(): boolean {
@@ -108,11 +106,7 @@ export function useGameSession(game: ChoiceGame, onComplete: (stars: LessonStars
   }, []);
 
   /** Runs once: the reducer reaches `done` a single time. Saved before the celebration. */
-  const saveGame = (mistakes: number): LessonStars => {
-    const stars = starsFromRule(mistakes, getRewards().stars.rule);
-    useProgressStore.getState().applyGameResult({ sessionId, stars, now: new Date().toISOString() });
-    return stars;
-  };
+  const saveGame = (mistakes: number): LessonStars => saveGameStars(sessionId, mistakes);
 
   const pick = (id: string) => {
     const before = current.current;

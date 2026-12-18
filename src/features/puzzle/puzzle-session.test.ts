@@ -112,6 +112,20 @@ describe('puzzle session', () => {
     expect(slotsInDrawingOrder(state)).toEqual([0, 1, 2, 3]);
   });
 
+  it('a near miss of a piece smaller than the tolerance, on a bigger empty slot, is no mistake', () => {
+    // Window 12×12 at (34, 60), dropped 9 off, on the empty wall.
+    let house = session('puzzle-ngoi-nha');
+    house = expectDrop(house, 3, [43, 60], 'outside');
+    // Fish eye 9×9 at (26.5, 46.5), 9.5 off, on the empty body; cherry 10×10 at (50, 11), 9 off, on the scoop.
+    const fish = session('puzzle-con-ca');
+    expectDrop(fish, 2, [36, 46.5], 'outside');
+    const iceCream = session('puzzle-que-kem');
+    expectDrop(iceCream, 2, [50, 20], 'outside');
+    // Further off it is a mistake again.
+    expect(drop(house, 3, [51, 60], tolerance).result).toBe('wrong');
+    expect(house.mistakes).toBe(0);
+  });
+
   it('a placed piece or a finished picture does not move', () => {
     let state = session('puzzle-que-kem');
     state = expectDrop(state, 0, centerOf(state.pieces[0]!), 'snapped');

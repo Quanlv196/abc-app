@@ -2,11 +2,11 @@
  * Screen 17 — Ghép hình (mockup `17-ghep-hinh`, `?gameId=`): a picture's dashed outline, the
  * pieces shuffled in the tray, already turned. Drag a piece onto its place: it snaps in and
  * its shape is named. "Gợi ý" blinks a place and its piece. The finished picture → screen 09.
- * Board and tray sizes are fixed when the screen opens: turning the iPad never rescales a
- * picture half built.
+ * Board and tray fit the screen again when the iPad turns (a picture half built is kept in
+ * picture units, so nothing moves on it), but never while a piece is held.
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,19 +37,24 @@ export default function BuildPictureScreen() {
   return <BuildPicture key={game.id} game={game} puzzle={puzzle} />;
 }
 
-function useLockedLayout(pieceCount: number) {
+function usePlayLayout(pieceCount: number, holding: boolean) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [layout] = useState(() => {
-    const column = Math.min(width - spacing.lg * 2, sizes.contentMaxWidth);
-    return puzzleLayout(availablePlayArea(column, height, insets.top + insets.bottom), pieceCount);
-  });
+  const column = Math.min(width - spacing.lg * 2, sizes.contentMaxWidth);
+  const insetsHeight = insets.top + insets.bottom;
+  const fitted = useMemo(
+    () => puzzleLayout(availablePlayArea(column, height, insetsHeight), pieceCount),
+    [column, height, insetsHeight, pieceCount],
+  );
+  const [layout, setLayout] = useState(fitted);
+  // The lifted piece's position is in px of the old layout: wait until it is dropped.
+  if (!holding && layout !== fitted) setLayout(fitted);
   return layout;
 }
 
 function BuildPicture({ game, puzzle }: { game: BuildPictureGame; puzzle: Puzzle }) {
   const play = usePuzzleGame(game, puzzle, (stars) => router.replace(gameCompleteHref(game, stars)));
-  const layout = useLockedLayout(puzzle.pieces.length);
+  const layout = usePlayLayout(puzzle.pieces.length, play.lifted !== undefined);
   const { gesture, drag } = usePieceDragGesture(layout, puzzle.pieces, play);
   const placedCount = Object.keys(play.state.placed).length;
   const liftedPiece = play.lifted === undefined ? undefined : puzzle.pieces[play.lifted];
