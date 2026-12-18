@@ -5,6 +5,12 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-18
 
+### Confetti màn 09/13: bắn từ 2 góc dưới như pháo hoa, mượt hơn (chưa QA máy thật)
+
+#### Changed
+- `falling-confetti-pieces.ts`: thay rơi thẳng từ trên bằng 2 ống pháo ở góc dưới; quỹ đạo vật lý (drag 2.2/s, vận tốc rơi giới hạn 0,42 H/s) trong worklet `confettiPose`, mảnh chữ nhật lật (scaleY), đung đưa khi rơi. 40 mảnh, 2 đợt. Phủ toàn màn: đỉnh bay 30–96 % chiều cao, mỗi ống bắn xa 6–100 % chiều ngang (rải đều bằng dãy Halton cơ số 3/5 + jitter).
+- `falling-confetti.tsx`: một clock `withTiming` tuyến tính chung cho mọi mảnh (thay 36 animation `withDelay` riêng), chỉ animate `transform` (bỏ `opacity`) để mượt trên iPad PWA.
+
 ### Sao 1–3 trên bản đồ, thẻ tiến độ 2 cột, confetti rơi (chưa commit; chưa QA máy thật)
 
 Plan: `plans/261218-1649-map-stars-progress-cards-confetti/`. Không đổi schema progress (dùng `bestStars` sẵn có).

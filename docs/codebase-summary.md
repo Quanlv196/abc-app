@@ -165,7 +165,7 @@ abc-app/
 | `src/features/rewards/dev-reward-actions.tsx` | Nút QA "DEV: …" trên màn 12 | Chỉ dev server: `require` sau `__DEV__` |
 | `src/features/progress/sanitize-progress.ts` | Bỏ id nội dung không còn; `pendingCelebrations` chỉ giữ sticker đang sở hữu | Chạy khi hydrate và `replaceAll` |
 | `src/design-system/components/sticker-cell.tsx` | Ô sticker: sở hữu / mới / chưa mở | Màn 12 |
-| `src/design-system/components/falling-confetti.tsx` | Confetti rơi toàn màn 2 đợt rồi tự gỡ, không nhận chạm, tắt khi Reduce Motion | Màn 09 và 13 (prop `overlay` của `ScreenContainer`) |
+| `src/design-system/components/falling-confetti.tsx` | Pháo giấy bắn từ 2 góc dưới lên rồi rơi, tự gỡ, không nhận chạm, tắt khi Reduce Motion | Màn 09 và 13 (prop `overlay` của `ScreenContainer`) |
 | `src/design-system/components/star-rating.tsx` | 3 ô sao theo `bestStars` | Tile map chữ/số, tile hình |
 | `src/design-system/components/new-dot.tsx` | Chấm hồng "mới" ở góc | Ô 12, thẻ 03 |
 
