@@ -51,7 +51,7 @@ abc-app/
 │   │   ├── tokens.ts               # Màu, font, radius, shadow, spacing, size (từ Figma 0:1)
 │   │   ├── typography.tsx          # AppText (variant từ typeScale)
 │   │   ├── use-press-feedback.ts   # Tap sfx + haptic (native) khi nhấn
-│   │   └── components/             # Component dùng chung (gồm answer-card, sticker-cell, new-dot, confetti-burst), xem design-system/components.md
+│   │   └── components/             # Component dùng chung (gồm answer-card, sticker-cell, new-dot, falling-confetti, star-rating), xem design-system/components.md
 │   ├── features/                   # Logic theo tính năng (không import route)
 │   │   ├── audio/                  # Audio 2 kênh, unlock, backend native/web
 │   │   ├── feedback/               # playFeedback, chọn voice không lặp; playSfx (mọi sfx đi qua đây)
@@ -165,7 +165,8 @@ abc-app/
 | `src/features/rewards/dev-reward-actions.tsx` | Nút QA "DEV: …" trên màn 12 | Chỉ dev server: `require` sau `__DEV__` |
 | `src/features/progress/sanitize-progress.ts` | Bỏ id nội dung không còn; `pendingCelebrations` chỉ giữ sticker đang sở hữu | Chạy khi hydrate và `replaceAll` |
 | `src/design-system/components/sticker-cell.tsx` | Ô sticker: sở hữu / mới / chưa mở | Màn 12 |
-| `src/design-system/components/confetti-burst.tsx` | Hình confetti nở một lần, không nhận chạm | Màn 09 và 13 |
+| `src/design-system/components/falling-confetti.tsx` | Confetti rơi toàn màn 2 đợt rồi tự gỡ, không nhận chạm, tắt khi Reduce Motion | Màn 09 và 13 (prop `overlay` của `ScreenContainer`) |
+| `src/design-system/components/star-rating.tsx` | 3 ô sao theo `bestStars` | Tile map chữ/số, tile hình |
 | `src/design-system/components/new-dot.tsx` | Chấm hồng "mới" ở góc | Ô 12, thẻ 03 |
 
 File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là bản native hoặc no-op. Quy ước chi tiết: [code-standards.md](./code-standards.md).

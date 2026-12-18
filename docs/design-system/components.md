@@ -20,7 +20,8 @@ Component dùng chung cho màn học. Quy tắc: component chỉ nhận props c�
 | `PressScalePressable` | `components/press-scale-pressable.tsx` | `onPress?`, `style?`, `accessibilityLabel`, `disabled?`, `silent?`, `children` | Thẻ 02, ô chữ 05, ô map | Pressable animated (scale), vùng chạm = vùng nhìn thấy |
 | `StickerCell` | `components/sticker-cell.tsx` | `name`, `image`, `state` (`locked` \| `new` \| `seen`), `onPress` | 12 | Ô 98×138 (Figma 102; 98 + gap 16 để đủ 3 cột từ 375 px). Sở hữu: hình + tên, nảy và gọi `onPress` (màn đọc tên), chấm mới nếu `new`. Chưa mở: hình xám, "Chưa mở", chỉ âm tap |
 | `NewDot` | `components/new-dot.tsx` | (không) | `StickerCell`, `HomeEntryCard` | Chấm hồng 24 px ở góc trên phải của phần tử cha |
-| `ConfettiBurst` | `components/confetti-burst.tsx` | `path`, `size` | 09, 13 | Hình confetti nở một lần (spring), đặt đầu tiên trong container tương đối, không nhận chạm |
+| `FallingConfetti` | `components/falling-confetti.tsx` (+ `falling-confetti-pieces.ts` pure) | (không) | 09, 13 (qua `ScreenContainer.overlay`) | 36 mảnh màu token rơi toàn màn, 2 đợt, tự gỡ sau ~4,4 s, không nhận chạm, tắt khi Reduce Motion |
+| `StarRating` | `components/star-rating.tsx` | `value` (1–3), `size` | Map chữ/số 04 (14 px), map hình 14 (20 px) | 3 ô sao: đầy vàng tới `bestStars`, còn lại `lineSoft`. Ẩn với screen reader (label nằm ở tile) |
 | `AnswerCard` | `components/answer-card.tsx` | `label`, `accessibilityLabel`, `state` (`idle` \| `correct` \| `wrong`), `onPress` | 08 (qua `AnswerChoicesRow`) | Thẻ đáp án cao 124, rộng tối đa 140, viền 5, bóng đặc. Đúng: viền xanh, dấu check, nảy. Sai: viền vàng, mờ, lắc; không đỏ. `silent` (game tự phát âm) |
 
 Ngoài bảng:

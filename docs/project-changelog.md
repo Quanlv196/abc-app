@@ -5,6 +5,21 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-18
 
+### Sao 1–3 trên bản đồ, thẻ tiến độ 2 cột, confetti rơi (chưa commit; chưa QA máy thật)
+
+Plan: `plans/261218-1649-map-stars-progress-cards-confetti/`. Không đổi schema progress (dùng `bestStars` sẵn có).
+
+#### Added
+- `StarRating` (3 ô sao đầy/rỗng); `FallingConfetti` + `falling-confetti-pieces.ts` (pure, có test); prop `overlay` của `ScreenContainer`.
+
+#### Changed
+- Map chữ/số (04) và map hình (14): mục đã học hiện 1–3 sao theo `lessons[id].bestStars` (trước: luôn 1 sao / dấu tick). Map chữ/số tăng row gap thêm 8 px cho dải sao; a11y label "x, n trên 3 sao".
+- Màn PH 11: thẻ Chữ cái / Số / Hình dạng `flexWrap` + `flexBasis` 128 → điện thoại 2 + 1 (thẻ 3 full width), iPad 3/hàng; label 1 dòng.
+- Màn 09 và 13: ảnh confetti nở (spring) thay bằng confetti rơi; 09 không rơi lại khi quay về từ màn quà.
+
+#### Removed
+- `confetti-burst.tsx`; preload web bỏ ảnh `lessonDone.confetti` (asset vẫn còn trong content, follow-up xoá).
+
 ### Tô chữ thường mẫu Tập viết lớp 1, content 1.5.0 (chưa commit; chưa QA máy thật)
 
 Import `data-source/abc-app-data-1812.zip`: 29 chữ thường vẽ lại theo mẫu Tập viết lớp 1 trên ô li 9 dòng; râu ơ, ư, Ơ, Ư viết từ trên xuống. Chỉ `letters.json`, `tracing.json`, `manifest.json` đổi; tổng nét chữ/số 137 → 135 (b, r còn 1 nét).
