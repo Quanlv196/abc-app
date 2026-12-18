@@ -67,6 +67,20 @@ export function playFeedbackRef(ref: string): number {
 }
 
 /**
+ * Only the sound effects of a feedback ref, no voice: "feedback.sets.<name>" plays the set's
+ * sfx, any other ref ("sfx.<key>") plays as usual.
+ */
+export function playFeedbackSfxOnly(ref: string): void {
+  if (ref.startsWith(SET_PREFIX)) playSetSfx(ref.slice(SET_PREFIX.length));
+  else playFeedbackRef(ref);
+}
+
+/** All sfx of a set by name, together. */
+function playSetSfx(setName: string): void {
+  (findSet(setName)?.sfx ?? []).forEach((key) => playFeedbackRef(`sfx.${key}`));
+}
+
+/**
  * A set's sfx, then `voice` instead of one of the set's own praises ("Tìm đồ vật": "Nón lá
  * có hình tam giác."). Returns the length of the spoken part in ms, like `playFeedback`.
  */
@@ -86,10 +100,10 @@ export function preloadFeedback(refs: readonly string[]): void {
 
 /** All sfx of a set together, then the given voices one after another. */
 function celebrate(setName: string, voiceRefs: readonly string[], context?: RefContext): void {
-  const { rules, sets } = getFeedback();
+  const { rules } = getFeedback();
   const clips = resolveAudioRefs(voiceRefs, context);
   audioPlayer.preload(clips.map((c) => c.file));
-  (sets[setName]?.sfx ?? []).forEach((key) => playFeedbackRef(`sfx.${key}`));
+  playSetSfx(setName);
   audioPlayer.runLater(rules.voiceDelayMs, () => {
     audioPlayer.playVoice(clips, rules.voiceDelayMs).catch((e: unknown) => diag(`${setName} voice failed`, e));
   });

@@ -5,7 +5,15 @@ import { audioPlayer } from '@/features/audio/audio-player-service';
 import { createFreshInstallRoot, updateSettings } from '@/features/progress/progress-actions';
 import { useProgressStore } from '@/features/progress/progress-store';
 
-import { playBedtime, playFeedback, playFeedbackRef, playFeedbackWithVoice, playLessonDone, playTapSfx } from './feedback-player';
+import {
+  playBedtime,
+  playFeedback,
+  playFeedbackRef,
+  playFeedbackSfxOnly,
+  playFeedbackWithVoice,
+  playLessonDone,
+  playTapSfx,
+} from './feedback-player';
 
 // Audio hardware is the only mocked part; the sfx switch, voice picking and content are real.
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -126,5 +134,34 @@ describe('playFeedbackWithVoice (Tìm đồ vật)', () => {
     playFeedbackWithVoice('feedback.sets.correct', sentence);
     expect(player.playSfx).not.toHaveBeenCalled();
     expect(spokenFiles()).toEqual([sentence.file]);
+  });
+});
+
+describe('playFeedbackSfxOnly', () => {
+  it('a set ref plays each of its sfx in order and no voice', () => {
+    playFeedbackSfxOnly('feedback.sets.correct');
+    expect(player.playSfx.mock.calls.map((c) => c[0])).toEqual(sfxFiles('correct'));
+    expect(player.playVoice).not.toHaveBeenCalled();
+    expect(player.runLater).not.toHaveBeenCalled();
+  });
+
+  it('a sfx ref plays that single sound effect', () => {
+    playFeedbackSfxOnly('sfx.star');
+    expect(player.playSfx.mock.calls.map((c) => c[0])).toEqual([getFeedback().sfx.star!.file]);
+    expect(player.playVoice).not.toHaveBeenCalled();
+  });
+
+  it('sfx switch off: silent', () => {
+    setSfx(false);
+    playFeedbackSfxOnly('feedback.sets.correct');
+    playFeedbackSfxOnly('sfx.star');
+    expect(player.playSfx).not.toHaveBeenCalled();
+    expect(player.playVoice).not.toHaveBeenCalled();
+  });
+
+  it('an unknown set plays nothing', () => {
+    playFeedbackSfxOnly('feedback.sets.no-such-set');
+    expect(player.playSfx).not.toHaveBeenCalled();
+    expect(player.playVoice).not.toHaveBeenCalled();
   });
 });

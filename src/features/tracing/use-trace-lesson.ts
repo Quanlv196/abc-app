@@ -8,21 +8,24 @@ import { useEffect, useRef, useState } from 'react';
 import { getTracing } from '@/content/content-loader';
 import type { LearningItem } from '@/content/content-types';
 import { audioPlayer } from '@/features/audio/audio-player-service';
-import { playFeedbackRef } from '@/features/feedback/feedback-player';
+import { playFeedbackRef, playFeedbackSfxOnly, preloadFeedback } from '@/features/feedback/feedback-player';
+import { preloadLessonDoneImages } from '@/features/feedback/preload-lesson-done-images';
 import { newSessionId } from '@/features/progress/apply-session-once';
 import { useProgressStore } from '@/features/progress/progress-store';
 import type { LessonStars, ProfileProgress } from '@/features/progress/progress-types';
 import { starsFromRule } from '@/features/rewards/star-rules';
 
 import { createIdlePrompter } from './idle-prompter';
+import { roundAdvanceDelayMs } from './round-advance-delay';
 import { createTraceLessonSession, traceRoundsFor } from './trace-lesson-session';
 import { traceRulesFor } from './trace-rules-for-profile';
 import type { TraceEvent, TraceInput } from './trace-types';
 
-/** Time to enjoy the finished glyph (and hear the praise) before moving on. */
-const ROUND_DONE_MS = 2000;
-/** Longer after the last glyph: leaving the screen stops the voice (longest praise 2.8 s). */
-const LESSON_DONE_MS = 3000;
+/**
+ * After the last glyph only its sfx play, no praise: screen 09 brings its own fanfare and
+ * voice, so a short beat to see the finished glyph is enough.
+ */
+const LESSON_DONE_MS = 800;
 const OFF_PATH_SFX_EVERY_MS = 1000;
 const MAX_IDLE_PROMPTS = 3;
 
@@ -49,6 +52,7 @@ export function useTraceLesson({ item, difficulty, onComplete }: TraceLessonOpti
   const lastOffPathSfx = useRef(-Infinity);
 
   useEffect(() => {
+    preloadFeedback([feedback.glyphDone]); // praise starts at once, so its timing holds
     idle.arm();
     return () => {
       idle.disarm();
@@ -56,19 +60,28 @@ export function useTraceLesson({ item, difficulty, onComplete }: TraceLessonOpti
     };
   }, [idle]);
 
+  // Entering the last glyph (at mount for a one-round lesson): warm screen 09's pictures.
+  const lessonDonePreloaded = useRef(false);
+  useEffect(() => {
+    if (lessonDonePreloaded.current || !session.isLastRound()) return;
+    lessonDonePreloaded.current = true;
+    preloadLessonDoneImages();
+  }, [session, view.round]);
+
   const refresh = () => setView(session.view());
 
   /** Runs once per glyph: the session emits `glyphDone` a single time per round. */
   const finishRound = () => {
-    playFeedbackRef(feedback.glyphDone);
     if (!session.isLastRound()) {
+      const spokenMs = playFeedbackRef(feedback.glyphDone);
       roundTimer.current = setTimeout(() => {
         session.nextRound();
         refresh();
         idle.arm();
-      }, ROUND_DONE_MS);
+      }, roundAdvanceDelayMs(spokenMs));
       return;
     }
+    playFeedbackSfxOnly(feedback.glyphDone);
     // Save now, not after the celebration: leaving early must not lose the lesson.
     const mistakes = session.totalFails();
     const stars = starsFromRule(mistakes, starRules.rule);
