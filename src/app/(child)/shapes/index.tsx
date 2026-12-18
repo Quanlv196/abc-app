@@ -1,6 +1,6 @@
 /**
  * Screen 14 — Hình dạng (mockup `14-be-hoc-hinh`): the 12 shapes in their 3 levels, none
- * locked, a tick on the learned ones and the next one to learn outlined. On focus: "Mình
+ * locked, 1–3 stars (best result) on the learned ones and the next one to learn outlined. On focus: "Mình
  * cùng học các hình nhé!". Under the shapes: the shape games.
  */
 import { router } from 'expo-router';
@@ -56,7 +56,14 @@ export default function ShapesMapScreen() {
       <View style={styles.sections} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
         {rowWidth > 0
           ? getShapeLevels().map((group) => (
-              <ShapeLevelSection key={group.level} group={group} statusOf={statusOf} tileWidth={tileWidth(rowWidth)} onOpen={open} />
+              <ShapeLevelSection
+                key={group.level}
+                group={group}
+                statusOf={statusOf}
+                starsOf={(id) => lessons?.[id]?.bestStars}
+                tileWidth={tileWidth(rowWidth)}
+                onOpen={open}
+              />
             ))
           : null}
       </View>

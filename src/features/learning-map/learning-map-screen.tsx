@@ -38,7 +38,7 @@ export function LearningMapScreen({ title, items, caption, buttonLabel, hrefFor 
       footer={current ? <AppButton label={buttonLabel(current.label)} icon="play" onPress={() => open(current.id)} /> : undefined}
     >
       <ScreenHeader title={title} />
-      <LearningMap nodes={nodes} onOpen={open} />
+      <LearningMap nodes={nodes} starsOf={(id) => lessons?.[id]?.bestStars} onOpen={open} />
       <AppText variant="parentBody" color={colors.textMuted} align="center">
         {caption(learned, current?.label)}
       </AppText>

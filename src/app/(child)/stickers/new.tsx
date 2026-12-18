@@ -12,8 +12,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { getFeedback, getSticker } from '@/content/content-loader';
 import type { StickerDef } from '@/content/rewards-content-types';
 import { AppButton } from '@/design-system/components/app-button';
-import { ConfettiBurst } from '@/design-system/components/confetti-burst';
 import { ContentImage } from '@/design-system/components/content-image';
+import { FallingConfetti } from '@/design-system/components/falling-confetti';
 import { PressScalePressable } from '@/design-system/components/press-scale-pressable';
 import { ScreenContainer } from '@/design-system/components/screen-container';
 import { goBackOrHome } from '@/design-system/components/screen-header';
@@ -79,12 +79,13 @@ function StickerReveal({ sticker, waiting, profileId }: StickerRevealProps) {
     setLeaving(true);
   };
 
-  const { sets, images } = getFeedback();
+  const { sets } = getFeedback();
   const mascot = sets.stickerUnlock?.image?.png;
   const { description } = sticker.unlock;
 
   return (
     <ScreenContainer
+      overlay={<FallingConfetti />}
       footer={
         <View style={styles.actions}>
           <View style={styles.mainActions}>
@@ -100,7 +101,6 @@ function StickerReveal({ sticker, waiting, profileId }: StickerRevealProps) {
       }
     >
       <View style={styles.stage}>
-        {images['confetti-burst'] ? <ConfettiBurst path={images['confetti-burst'].png} size={460} /> : null}
         <AppText variant="hero" align="center">
           Sticker mới!
         </AppText>

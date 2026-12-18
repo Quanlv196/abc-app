@@ -15,6 +15,8 @@ export interface ScreenContainerProps {
   footer?: ReactNode;
   background?: string;
   decorated?: boolean;
+  /** Drawn last over the whole screen (e.g. `FallingConfetti`); must not take touches. */
+  overlay?: ReactNode;
 }
 
 const DECOR = [
@@ -24,7 +26,7 @@ const DECOR = [
   { size: 70, right: 0, top: 160, color: colors.green },
 ] as const;
 
-export function ScreenContainer({ children, footer, background = colors.bgCream, decorated = true }: ScreenContainerProps) {
+export function ScreenContainer({ children, footer, background = colors.bgCream, decorated = true, overlay }: ScreenContainerProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { backgroundColor: background }]}>
@@ -47,6 +49,7 @@ export function ScreenContainer({ children, footer, background = colors.bgCream,
         <View style={styles.column}>{children}</View>
       </ScrollView>
       {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.lg }]}>{footer}</View> : null}
+      {overlay}
     </View>
   );
 }

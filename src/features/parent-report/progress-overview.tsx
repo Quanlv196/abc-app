@@ -14,10 +14,16 @@ import { topConfusedPairs } from './progress-report';
 import { ReportCard } from './report-card';
 import { WeekUsageCard } from './week-usage-card';
 
+/**
+ * Narrowest a stat card may get. Column = screen − 2×24 margin (max 600): a 320–390px phone
+ * fits 2 cards + gap (≥ 2×128 + 12), not 3 → the 3rd wraps and grows full width; iPad fits 3.
+ */
+const STAT_MIN_WIDTH = 128;
+
 function StatCard({ label, done, total, color }: { label: string; done: number; total: number; color: string }) {
   return (
     <View style={styles.stat}>
-      <AppText variant="caption" color={colors.textMuted}>
+      <AppText variant="caption" color={colors.textMuted} numberOfLines={1}>
         {label}
       </AppText>
       <AppText variant="title">{`${done}/${total}`}</AppText>
@@ -64,9 +70,10 @@ export function ProgressOverview({ profile }: { profile: ProfileProgress }) {
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', gap: spacing.sm },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   stat: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: STAT_MIN_WIDTH,
     paddingVertical: spacing.md,
     paddingHorizontal: 18,
     borderRadius: radius.card,

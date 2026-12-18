@@ -1,5 +1,5 @@
 /**
- * Screen 09 — Hoàn thành bài (Figma `8:193`): confetti, badge, cheering mascot, stars. While
+ * Screen 09 — Hoàn thành bài (Figma `8:193`): falling confetti, badge, cheering mascot, stars. While
  * a new sticker waits the main button is "Mở quà" (13), offered once: back from there (also
  * after "Để sau"), or without a gift, it goes onwards (next item, or the same game again).
  * Home icon: map, or games hub. Opened with `?id=` after a lesson, `?gameId=` after a game.
@@ -12,8 +12,8 @@ import { StyleSheet, View } from 'react-native';
 import { getFeedback, getGame, getLearningItem, getNextItem } from '@/content/content-loader';
 import type { LearningItem, PlayableGame } from '@/content/content-types';
 import { AppButton } from '@/design-system/components/app-button';
-import { ConfettiBurst } from '@/design-system/components/confetti-burst';
 import { ContentImage } from '@/design-system/components/content-image';
+import { FallingConfetti } from '@/design-system/components/falling-confetti';
 import { IconButton } from '@/design-system/components/icon-button';
 import { ScreenContainer } from '@/design-system/components/screen-container';
 import { StarCounter } from '@/design-system/components/star-counter';
@@ -81,6 +81,7 @@ export default function LessonCompleteScreen() {
 
   return (
     <ScreenContainer
+      overlay={returned ? null : <FallingConfetti />} // back from the gift: no second shower
       footer={
         <View style={styles.actions}>
           <IconButton icon="home" onPress={back.go} accessibilityLabel={back.label} />
@@ -96,7 +97,6 @@ export default function LessonCompleteScreen() {
         <StarCounter />
       </View>
       <View style={styles.center}>
-        {lessonDone?.confetti ? <ConfettiBurst path={lessonDone.confetti.png} size={520} /> : null}
         {badge ? <ContentImage path={badge.png} size={224} style={styles.badge} accessibilityLabel={badge.text} /> : null}
         {lessonDone?.image ? <ContentImage path={lessonDone.image.png} size={180} accessibilityLabel="Bạn linh vật reo hò" /> : null}
         <AppText variant="hero" align="center">
