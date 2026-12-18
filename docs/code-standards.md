@@ -106,7 +106,7 @@
 | Loại | Công cụ | Phạm vi |
 |---|---|---|
 | Unit (logic thuần) | jest + jest-expo (`npm test`) | Service audio, feedback, progress (normalize/sanitize/actions/hydrate/apply-result/backup/recovery), tracing (evaluator, session, pointer, rules), sao, streak và luật sticker (rewards), layout bản đồ, ngày local, cổng phụ huynh (phép cộng, cooldown, phiên), giờ học (giới hạn, grace), báo cáo tuần |
-| Integrity dữ liệu | `src/content/content-integrity.test.ts` | Mọi asset trong registry tồn tại; số lượng 29 chữ, 11 số, 12 hình, 48 sticker, 137 + 13 nét; `confusableWith` và `unlock.lessonId` trỏ đúng |
+| Integrity dữ liệu | `src/content/content-integrity.test.ts` | Mọi asset trong registry tồn tại; số lượng 29 chữ, 11 số, 12 hình, 48 sticker, 135 + 13 nét; chữ thường dùng `guidesLower`, râu ơ/ư/Ơ/Ư viết từ trên xuống; `confusableWith` và `unlock.lessonId` trỏ đúng |
 | Golden fixture | `src/features/progress/fixtures/progress-v1.json` | Đổi shape tiến độ phải bump version + thêm fixture |
 | Hệ thống | Giả lập CF local + Chrome headless (`serve:dist`) | Header, CSP, 308/404, hydrate, SW |
 | QA thủ công | iPad Safari (PWA từ icon) | Audio, tô, offline, update, kịch bản gián đoạn |

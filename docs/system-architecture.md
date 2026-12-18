@@ -419,7 +419,9 @@ Quy tắc (nguồn: `content/tracing.json`, `traceRulesFor`):
 |---|---|
 | Hệ tọa độ | Box 100×100; mọi nét đổi về đây. Vẽ có lề 4 đơn vị (đuôi g, p, q, y) |
 | Nét xong | `completeAt` 0.85 của nét; tô kín phần còn lại. Hình: `SHAPE_COMPLETE_AT` 0.95 (chờ QA iPad) |
-| Dung sai | `tolerance` 12; độ khó `easy`: `toleranceEasy` 16 (`ProfileProgress.traceDifficulty`) |
+| Dung sai | `tolerance` 12; độ khó `easy`: `toleranceEasy` 16 (`ProfileProgress.traceDifficulty`). Chữ thường (`guidesLower`): `toleranceLower` 8, easy = round(8 × 16 / 12) = 11 |
+| Dòng kẻ theo glyph | `trace.<case>.guides` của từng glyph chọn khung (`TraceRound.guides`, `view.guides`): `guides` (chữ hoa, số: 4 dòng in) hoặc `guidesLower` (chữ thường Tập viết lớp 1: 9 dòng ô li, base + mid liền màu `colors.guideMainLine`; `skia/guide-lines.tsx`); hình: `null`. Rules tạo theo từng round (`rulesFor(round)`) |
+| Cỡ vẽ chữ thường | `LOWER_GLYPH_SCALE` 0.6 (`glyphScaleFor`, `trace-types.ts`) nhân độ dày nét, mũi tên, tay gợi ý, chấm bắt đầu; vùng chạm (`startRadius`, `dotRadius`) giữ nguyên |
 | Bước đi mỗi move | `maxSkip` 0.15 độ dài nét; đi theo bước `WALK_STEP` 2 |
 | Lệch nét | Quá `failAfterOffPathMs` 400 ms → chữ/số: xóa nét, tính 1 lỗi (`strokeFailed`); hình: giữ phần đã tô, vẫn tính 1 lỗi |
 | Nhấc tay giữa nét | Chữ/số: quá 10% nét thì tính 1 lỗi và xóa nét. Hình (`resumeOnLift`): không tính lỗi, giữ tiến độ, đi tiếp từ `resumePoint()`; fail và hủy cũng giữ tiến độ. "Tô lại từ đầu" (`restartRound`) xóa hết |

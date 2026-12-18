@@ -5,6 +5,20 @@ Repo có một commit nền `f78e06a feat: init base`; mọi thay đổi Phase 0
 
 ## 2026-12-18
 
+### Tô chữ thường mẫu Tập viết lớp 1, content 1.5.0 (chưa commit; chưa QA máy thật)
+
+Import `data-source/abc-app-data-1812.zip`: 29 chữ thường vẽ lại theo mẫu Tập viết lớp 1 trên ô li 9 dòng; râu ơ, ư, Ơ, Ư viết từ trên xuống. Chỉ `letters.json`, `tracing.json`, `manifest.json` đổi; tổng nét chữ/số 137 → 135 (b, r còn 1 nét).
+
+#### Changed
+- Khung và luật theo glyph: `TraceRound.guides` / `view.guides` lấy từ `trace.<case>.guides`; session nhận `rulesFor(round)`; `traceRulesFor(difficulty, itemType, guides)`: chữ thường tolerance 8, easy 11.
+- Canvas: bỏ prop `showGuides` (`TraceBoard`, `TracingCanvas`), thay bằng `guides`; `skia/guide-lines.tsx` vẽ 4 dòng in hoặc 9 dòng ô li (base + mid màu `colors.guideMainLine` #F2B8CC).
+- `LOWER_GLYPH_SCALE` 0.6 cho nét, mũi tên, tay gợi ý, chấm bắt đầu của chữ thường.
+- Validator: `trace.<case>.guides` phải là `guides` | `guidesLower`.
+
+#### Lưu ý
+- Chưa QA máy thật: chữ thường nhỏ trên phone (board ~320 px); auto-continue ở h, k, m, n (start nét 2 cách 85% nét 1 chỉ 1,6–10 đơn vị, `startRadius` 10 không co); chữ số trên chấm bắt đầu ~9 px.
+- Kiểm trên máy: jest 51 suite pass; `tsc` 0 lỗi; eslint 0 lỗi.
+
 ### Tô chữ, nhịp chuyển vòng và màn 09 (commit `97069fb`, có trong preview; chưa QA iPad)
 
 Chuyển vòng tô không còn chờ cố định 2 s; vòng cuối vào màn 09 sau 0,8 s thay vì 3 s. Lời khen phát đủ rồi mới sang vòng kế.

@@ -196,7 +196,7 @@ File có hậu tố `.web.ts(x)` là bản web; file không có hậu tố là b
 | Số (`numbers.json`) | 11 (0–10) |
 | Hình (`shapes.json`) | 12 (3 cấp, 19 đồ vật ví dụ, 7 tranh ghép) |
 | Sticker | 48 |
-| Nét tô | 137 chữ/số + 13 hình |
+| Nét tô | 135 chữ/số + 13 hình (content 1.5.0: chữ thường mẫu Tập viết lớp 1) |
 | Audio | 229 file mp3 (prompts 29, sfx 10, feedback voices 30, sticker voices 48, hình 43) |
 
 | Test file | Phạm vi |
