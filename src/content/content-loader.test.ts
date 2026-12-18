@@ -1,6 +1,6 @@
 import gamesJson from '../../content/games.json';
 
-import { getChoiceGames, getGame, getLearningItem, getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt, getShapeLevels, getShapes } from './content-loader';
+import { getChoiceGames, getGame, getLearningItem, getPlayableGames, getLetter, getLetters, getNextItem, getNumber, getNumbers, getPrompt, getShapeLevels, getShapes } from './content-loader';
 import { validateLetters, validateNumbers } from './content-validator';
 
 describe('content loader', () => {
@@ -52,6 +52,8 @@ describe('games', () => {
       'game-shape-find-object',
     ]);
     expect(getGame('game-count-choose')?.type).toBe('count_choose');
+    expect(getPlayableGames().map((g) => g.id)).toEqual([...getChoiceGames().map((g) => g.id), 'game-shape-build']);
+    expect(getGame('game-shape-build')?.type).toBe('build_picture');
     expect(getGame('game-trace-letter')).toBeUndefined();
     expect(getGame('nope')).toBeUndefined();
   });
@@ -60,7 +62,7 @@ describe('games', () => {
     const shapeGames = gamesJson.games.filter((g) => g.id.startsWith('game-shape-'));
     expect(shapeGames).toHaveLength(6);
     const shown = shapeGames.filter((g) => getGame(g.id)).map((g) => g.type);
-    expect(shown).toEqual(['listen_choose', 'find_object']);
+    expect(shown).toEqual(['listen_choose', 'find_object', 'build_picture']);
   });
 });
 

@@ -1,6 +1,7 @@
 /**
  * Types of `content/shapes.json`: the 12 shapes and the pictures built from them.
- * Not read by the app: `lessonFlow`, `levels[].unlock` (nothing is locked), `puzzleRules`.
+ * Not read by the app: `lessonFlow`, `levels[].unlock` (nothing is locked), `puzzles[].outline`,
+ * `puzzleRules` except `snapTolerance` (pieces come already turned; same shape AND size swap).
  */
 import type { AudioClip, GlyphTrace, ImageRef } from './content-types';
 

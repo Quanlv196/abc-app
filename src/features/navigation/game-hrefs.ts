@@ -3,9 +3,9 @@
  */
 import type { Href } from 'expo-router';
 
-import type { ChoiceGame } from '@/content/content-types';
+import type { PlayableGame } from '@/content/content-types';
 
-export function gameHref(game: ChoiceGame): Href {
+export function gameHref(game: PlayableGame): Href {
   const params = { gameId: game.id };
   // A switch, so a new game type without a screen fails `tsc` here.
   switch (game.type) {
@@ -15,10 +15,12 @@ export function gameHref(game: ChoiceGame): Href {
       return { pathname: '/games/count-choose', params };
     case 'find_object':
       return { pathname: '/games/find-object', params };
+    case 'build_picture':
+      return { pathname: '/games/build-picture', params };
   }
 }
 
 /** Screen 09 after a game. */
-export function gameCompleteHref(game: ChoiceGame, stars: number): Href {
+export function gameCompleteHref(game: PlayableGame, stars: number): Href {
   return { pathname: '/lesson-complete', params: { gameId: game.id, stars } };
 }

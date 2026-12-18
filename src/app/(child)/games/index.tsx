@@ -3,7 +3,7 @@
  */
 import { router } from 'expo-router';
 
-import { getChoiceGames } from '@/content/content-loader';
+import { getPlayableGames } from '@/content/content-loader';
 import { ScreenContainer } from '@/design-system/components/screen-container';
 import { ScreenHeader } from '@/design-system/components/screen-header';
 import { useScreenAudio } from '@/features/audio/use-screen-audio';
@@ -16,7 +16,7 @@ export default function GamesHubScreen() {
   return (
     <ScreenContainer>
       <ScreenHeader title="Trò chơi" />
-      {getChoiceGames().map((game) => (
+      {getPlayableGames().map((game) => (
         <HomeEntryCard key={game.id} title={game.title} {...gameCardLook(game)} onPress={() => router.push(gameHref(game))} />
       ))}
     </ScreenContainer>

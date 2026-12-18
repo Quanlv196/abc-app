@@ -177,13 +177,30 @@ export interface FindObjectGame extends ChoiceGameBase {
 
 export type ChoiceGame = ListenChooseGame | CountChooseGame | FindObjectGame;
 
-/** Entries of games.json that are not a ChoiceGame ("trace" is configured by tracing.json). */
+/** Drag shapes into the outline of a picture (`shapes.json` puzzles), one picture a game. */
+export interface BuildPictureGame {
+  id: string;
+  type: 'build_picture';
+  title: string;
+  itemType: 'puzzle';
+  /** Content refs: "prompts.<key>". */
+  promptSequence: string[];
+  /** Content refs: "sfx.<key>", "piece.shape.nameAudio" (the snapped piece's shape). */
+  onPieceSnap: string[];
+  /** `correct`: "feedback.sets.<name>" at the end; `wrong`: "sfx.<key>" on a wrong drop. */
+  feedback: { correct: string; wrong: string };
+}
+
+/** Every game with a screen. */
+export type PlayableGame = ChoiceGame | BuildPictureGame;
+
+/** Entries of games.json without a screen ("trace" is configured by tracing.json). */
 export interface OtherGame {
   id: string;
-  type: 'trace' | 'sort' | 'build_picture' | 'count_sides';
+  type: 'trace' | 'sort' | 'count_sides';
 }
 
 export interface GamesContent {
-  games: (ChoiceGame | OtherGame)[];
+  games: (PlayableGame | OtherGame)[];
   prompts: Record<string, AudioClip>;
 }

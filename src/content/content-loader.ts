@@ -18,6 +18,7 @@ import type {
   LearningItem,
   LetterItem,
   NumberItem,
+  PlayableGame,
   TracingContent,
 } from './content-types';
 import { validateLetters, validateNumbers } from './content-validator';
@@ -51,6 +52,7 @@ export function getShapes(): readonly ShapeItem[] {
 }
 
 const SHAPE_LEVELS: readonly ShapeLevel[] = [1, 2, 3];
+const DEFAULT_SNAP_TOLERANCE = 8;
 
 /**
  * The shapes grouped by `level` for the shapes map, levels in order, empty ones left out.
@@ -69,6 +71,12 @@ export function getShapeLevels(): readonly ShapeLevelGroup[] {
 export function getPuzzles(): readonly Puzzle[] {
   puzzles ??= validatePuzzles(shapesJson.puzzles as unknown, new Set(getShapes().map((s) => s.id)));
   return puzzles;
+}
+
+/** Snap distance (picture units, box 100) of "Ghép hình" (`puzzleRules.snapTolerance`). */
+export function getPuzzleSnapTolerance(): number {
+  const value: unknown = shapesJson.puzzleRules.snapTolerance;
+  return typeof value === 'number' && value > 0 ? value : DEFAULT_SNAP_TOLERANCE;
 }
 
 export function getLetter(id: string): LetterItem | undefined {
@@ -115,14 +123,22 @@ export function getPrompt(key: string): AudioClip | undefined {
  * play yet, and each would be a broken card in the games hub.
  */
 const CHOICE_GAME_TYPES: readonly string[] = ['listen_choose', 'count_choose', 'find_object'] satisfies ChoiceGame['type'][];
+const PLAYABLE_GAME_TYPES: readonly string[] = [...CHOICE_GAME_TYPES, ...(['build_picture'] satisfies PlayableGame['type'][])];
+
+const allGames = () => (gamesJson as unknown as GamesContent).games;
 
 /** The "choose an answer" games, in content order. */
 export function getChoiceGames(): ChoiceGame[] {
-  return (gamesJson as unknown as GamesContent).games.filter((g): g is ChoiceGame => CHOICE_GAME_TYPES.includes(g.type));
+  return allGames().filter((g): g is ChoiceGame => CHOICE_GAME_TYPES.includes(g.type));
 }
 
-export function getGame(id: string): ChoiceGame | undefined {
-  return getChoiceGames().find((g) => g.id === id);
+/** Every game with a screen (the hub's cards), in content order. */
+export function getPlayableGames(): PlayableGame[] {
+  return allGames().filter((g): g is PlayableGame => PLAYABLE_GAME_TYPES.includes(g.type));
+}
+
+export function getGame(id: string): PlayableGame | undefined {
+  return getPlayableGames().find((g) => g.id === id);
 }
 
 export function getRewards(): RewardsContent {

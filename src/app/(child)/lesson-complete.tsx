@@ -10,7 +10,7 @@ import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { getFeedback, getGame, getLearningItem, getNextItem } from '@/content/content-loader';
-import type { ChoiceGame, LearningItem } from '@/content/content-types';
+import type { LearningItem, PlayableGame } from '@/content/content-types';
 import { AppButton } from '@/design-system/components/app-button';
 import { ConfettiBurst } from '@/design-system/components/confetti-burst';
 import { ContentImage } from '@/design-system/components/content-image';
@@ -45,11 +45,11 @@ function finishedLesson(item: LearningItem): Finished {
   };
 }
 
-function finishedGame(game: ChoiceGame): Finished {
+function finishedGame(game: PlayableGame): Finished {
   return {
     text: `Bé đã chơi xong ${game.title}`,
     back: { label: 'Về trò chơi', go: () => router.dismissTo(GAMES_HUB_HREF) },
-    next: { label: 'Chơi lại', go: () => router.replace(gameHref(game)) }, // new screen = new questions
+    next: { label: 'Chơi lại', go: () => router.replace(gameHref(game)) }, // new screen = new questions, another picture
   };
 }
 

@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { getChoiceGames, getShape, getShapeLevels, getShapes } from '@/content/content-loader';
+import { getPlayableGames, getShape, getShapeLevels, getShapes } from '@/content/content-loader';
 import { AppButton } from '@/design-system/components/app-button';
 import { ScreenContainer } from '@/design-system/components/screen-container';
 import { ScreenHeader } from '@/design-system/components/screen-header';
@@ -25,7 +25,7 @@ import { useActiveProfile } from '@/features/progress/progress-store';
 import { SHAPE_TILE_GAP, ShapeLevelSection } from '@/features/shapes/shape-level-section';
 
 const items = getShapes().map((s) => ({ id: s.id, label: s.name }));
-const shapeGames = getChoiceGames().filter((g) => g.itemType === 'shape');
+const shapeGames = getPlayableGames().filter((g) => g.itemType === 'shape' || g.type === 'build_picture');
 /** 4 tiles a row when each gets at least this wide (iPad, landscape phone), else 2. */
 const MIN_WIDE_TILE = 120;
 
